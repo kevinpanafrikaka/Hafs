@@ -1,0 +1,189 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HAFS · Administration</title><link rel="stylesheet" href="/admin/assets/style.css"><script type="module" src="/admin/assets/app.js"></script></head>
+<body class="auth-page"><main>
+<section id="access" aria-labelledby="access-title">
+ <div class="access-brand">
+  <img class="access-logo" src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198">
+ </div>
+ <div class="access-panel">
+  <div class="access-inner">
+   <h1 id="access-title">Administration</h1>
+   <div id="session-pending"><p id="session-status" class="access-intro" role="status">Vérification de votre session…</p><button id="session-retry" type="button" hidden>Réessayer</button></div>
+   <p id="access-message" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+ </div>
+</section>
+<section id="dashboard" hidden aria-label="Administration HAFS">
+ <div class="dash-mobile"><img src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198"><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="dash-sidebar">Menu</button></div>
+ <div id="menu-overlay" aria-hidden="true"></div>
+ <aside id="dash-sidebar" class="dash-sidebar" aria-label="Navigation et compte">
+  <div class="dash-brand"><img src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198"></div>
+  <nav class="dash-nav" aria-label="Administration">
+   <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><svg aria-hidden="true" viewBox="0 0 24 24"><rect class="tile-one" x="3" y="3" width="7" height="7" rx="1.25"/><rect class="tile-two" x="14" y="3" width="7" height="7" rx="1.25"/><rect class="tile-three" x="3" y="14" width="7" height="7" rx="1.25"/><rect class="tile-four" x="14" y="14" width="7" height="7" rx="1.25"/></svg>Vue d’ensemble</button>
+   <button type="button" data-view="products" aria-controls="view-products"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5.5" y="9" width="13" height="12" rx="2.75"/><path d="M9 9V6h6v3M9 13h6M9 16h4"/><path class="sprayer" d="M10 6V3h5"/></svg>Produits</button>
+   <button type="button" data-view="orders" aria-controls="view-orders"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h4"/></svg>Commandes</button>
+   <button type="button" data-view="settings" aria-controls="view-settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><rect class="slider-one" x="7" y="3" width="3" height="4" rx="1" fill="var(--icon-bg)"/><rect class="slider-two" x="14" y="10" width="3" height="4" rx="1" fill="var(--icon-bg)"/><rect class="slider-three" x="9" y="17" width="3" height="4" rx="1" fill="var(--icon-bg)"/></svg>Réglages</button>
+
+  </nav>
+  <div class="dash-account"><button type="button" id="logout"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path class="logout-arrow" d="M9 12h11m-4-4 4 4-4 4"/></svg>Se déconnecter</button></div>
+ </aside>
+ <div id="dash-main" class="dash-main">
+  <div class="dash-content">
+   <p id="message" role="status" aria-live="polite"></p>
+   <section id="view-overview" class="dash-view" aria-labelledby="title-overview">
+    <header class="dash-header"><div><h1 id="title-overview" tabindex="-1">Vue d’ensemble</h1><p>Suivez l’état du catalogue et retrouvez les dernières actions.</p></div><button type="button" id="overview-add" aria-controls="editor-panel">Ajouter un produit</button></header>
+    <dl class="dash-stats">
+     <div><dt>Fiches enregistrées</dt><dd id="count-total">0</dd></div>
+     <div><dt>Produits publiés</dt><dd id="count-live">0</dd></div>
+     <div><dt>Brouillons à publier</dt><dd id="count-drafts">0</dd></div>
+    </dl>
+    <section class="dash-card" aria-labelledby="recent-heading"><div class="dash-card-top"><h2 id="recent-heading">Dernières actions</h2><button type="button" class="secondary" data-open-view="history">Voir l’historique</button></div><p id="recent-empty" class="dash-muted">Aucune action pour le moment.</p><ul id="recent-events" class="dash-list"></ul></section>
+   </section>
+   <section id="view-products" class="dash-view" aria-labelledby="title-products" hidden>
+    <header class="dash-header"><div><h1 id="title-products" tabindex="-1">Produits</h1><p>Créez, prévisualisez et publiez vos fiches produits.</p></div><button type="button" id="new" hidden>Ajouter un produit</button></header>
+    <div class="dash-products">
+     <section id="product-list-panel" class="admin-product-list" aria-label="Catalogue de produits">
+      <div class="admin-product-toolbar">
+       <div class="admin-filter-buttons" role="group" aria-label="Statut de publication">
+        <button type="button" data-filter="all" aria-pressed="true">Tous</button>
+        <button type="button" data-filter="draft" aria-pressed="false">Brouillons</button>
+        <button type="button" data-filter="published" aria-pressed="false">Publiés</button>
+        <button type="button" data-filter="pending" aria-pressed="false">À republier</button>
+       </div>
+       <div class="admin-filter-tools">
+        <input id="product-search" type="search" maxlength="100" aria-label="Rechercher un produit" placeholder="Rechercher…" hidden>
+        <select id="product-category-filter" aria-label="Filtrer par catégorie" hidden></select>
+        <details class="catalogue-categories"><summary>Catégories</summary><form id="add-category"><label>Nouvelle catégorie<input name="label" required minlength="2" maxlength="48"></label><button type="submit" class="secondary">Créer la catégorie</button></form></details>
+       </div>
+      </div>
+      <p id="product-result-count" class="admin-product-result" role="status"></p>
+      <div id="products-empty" class="admin-product-empty">
+       <svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="11" width="18" height="17" rx="4"/><path d="M12 11V5h8v6M12 19h8M13 23h6"/></svg>
+       <h2>Aucun produit pour l’instant</h2><button type="button" id="new-empty">Ajouter un produit</button>
+      </div>
+      <div id="products-no-results" class="admin-product-empty" hidden><h2>Aucun produit ne correspond</h2><button type="button" id="clear-product-filters" class="secondary">Réinitialiser les filtres</button></div>
+      <ul id="items" class="admin-product-grid" aria-label="Fiches produits" hidden></ul>
+     </section>
+     <section id="editor-panel" class="dash-card dash-editor admin-editor" aria-labelledby="editor-title" hidden>
+      <div class="dash-card-top admin-editor-head"><div><h2 id="editor-title" tabindex="-1">Ajouter un produit</h2><p>Enregistrez d’abord un brouillon. La publication se fait séparément.</p></div><button type="button" id="close-editor" class="secondary">Retour à la liste</button></div>
+      <form id="editor">
+       <div class="admin-editor-layout">
+        <div class="admin-editor-fields">
+         <fieldset><legend>Informations</legend>
+          <label for="product-name">Nom<input id="product-name" name="name" maxlength="100" placeholder="Fleur de Brume" required></label>
+          <div class="form-grid admin-editor-row"><label>Catégorie<select name="category" required></select></label><label>Prix (GNF)<input name="price" type="number" min="1" max="999999999" step="1" inputmode="numeric" placeholder="260000"></label><label>Stock<input name="stock" type="number" min="0" max="9999999" step="1" inputmode="numeric" placeholder="0"></label><input name="availability" type="hidden"></div>
+          <label for="product-notes">Description ou notes olfactives<textarea id="product-notes" name="notes" maxlength="450" rows="4" placeholder="Décrivez le produit et ce qui le distingue." aria-describedby="product-notes-count"></textarea></label>
+          <p id="product-notes-count" class="admin-editor-count">0 / 450 caractères</p>
+         </fieldset>
+         <fieldset class="admin-editor-photo"><legend>Photo</legend>
+          <div class="admin-photo-picker">
+           <div class="admin-photo-thumb" aria-hidden="true">
+            <svg id="photo-picker-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-4 3 2 4-4 4 4"/></svg>
+            <img id="photo-picker-preview" alt="" width="64" height="80" hidden>
+           </div>
+           <button type="button" class="secondary" id="choose-photo" aria-describedby="upload-status">Choisir une image</button>
+           <input id="upload" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+          <input name="image" type="hidden"><p id="upload-status" class="dash-muted product-help" role="status"></p>
+         </fieldset>
+         <button type="button" class="secondary" id="preview" aria-controls="card">Voir l’aperçu</button>
+        </div>
+        <aside id="card" class="admin-editor-preview" aria-labelledby="card-title">
+         <div class="admin-preview-heading"><h2 id="card-title" tabindex="-1">Aperçu</h2></div>
+         <article class="admin-preview-card">
+          <div class="admin-preview-image"><img id="photo" alt="" width="480" height="480" hidden><span id="preview-no-photo">La photo apparaîtra ici</span></div>
+          <div class="admin-preview-body"><p id="preview-category"></p><h3 id="preview-name">Nom</h3><p id="preview-notes">La description apparaîtra ici.</p><div class="admin-preview-meta"><strong id="preview-price">Prix à renseigner</strong><span id="preview-stock">Stock à renseigner</span></div></div>
+         </article>
+        </aside>
+        <div class="admin-editor-save">
+         <div class="admin-editor-cta"><button id="save-draft" type="submit">Enregistrer</button><button type="button" id="publish" class="secondary" aria-describedby="publish-status" disabled>Publier</button></div>
+         <p id="publish-status" class="dash-muted"></p>
+         <p id="draft-save-error" class="hafs-action-error" role="alert" hidden></p>
+        </div>
+       </div>
+      </form>
+     </section>
+    </div>
+   </section>
+   <section id="view-orders" class="dash-view" aria-labelledby="title-orders" hidden>
+    <header class="dash-header"><div><h1 id="title-orders" tabindex="-1">Commandes</h1><p>Suivez les livraisons et les paiements à la réception.</p></div><button id="orders-refresh" class="secondary" type="button">Actualiser</button></header>
+    <div id="orders-list" class="dash-card">
+     <label for="order-filter">Statut de livraison</label><select id="order-filter"><option value="all">Toutes les commandes</option><option value="new">Reçues</option><option value="preparing">En préparation</option><option value="shipping">En livraison</option><option value="delivered">Livrées</option><option value="cancelled">Annulées</option></select>
+     <p id="orders-status" role="status" class="dash-muted"></p><ul id="orders-items" class="dash-list"></ul>
+     <div class="actions" id="orders-pages" hidden><button class="secondary" type="button" id="orders-prev">Page précédente</button><button class="secondary" type="button" id="orders-next">Page suivante</button></div>
+    </div>
+    <section id="order-detail" class="dash-card" aria-labelledby="order-title" hidden>
+     <div class="dash-card-top"><h2 id="order-title" tabindex="-1">Commande</h2><button class="secondary" type="button" id="orders-back">Retour aux commandes</button></div>
+     <dl id="order-customer" class="order-customer"></dl><h3>Articles</h3><ul id="order-lines" class="dash-list"></ul><p id="order-total"></p>
+     <form id="order-form"><div class="form-grid"><label>Livraison<select name="fulfillment"></select></label><label>Paiement<select name="payment"><option value="unpaid">À encaisser</option><option value="paid">Encaissé</option></select></label></div><button type="submit">Enregistrer les statuts</button></form>
+    </section>
+   </section>
+   <section id="view-settings" class="dash-view" aria-labelledby="site-heading" hidden>
+    <header class="dash-header"><h1 id="site-heading" tabindex="-1">Réglages</h1></header>
+    <form id="site" class="dash-card site-settings" novalidate>
+     <div class="site-tabs" role="tablist" aria-label="Rubriques des réglages">
+      <button id="site-tab-contact" type="button" role="tab" aria-selected="true" aria-controls="site-panel-contact">Coordonnées</button>
+      <button id="site-tab-social" type="button" role="tab" aria-selected="false" aria-controls="site-panel-social" tabindex="-1">Réseaux sociaux</button>
+     </div>
+     <fieldset id="site-fields" class="site-fields" disabled>
+      <section id="site-panel-contact" class="site-panel" role="tabpanel" aria-labelledby="site-tab-contact">
+       <h2>Coordonnées HAFS</h2><p>Les coordonnées affichées sur le site public.</p>
+       <div class="site-grid">
+        <label>E-mail public<input name="email" type="email" autocomplete="email" maxlength="180" placeholder="contact@exemple.com"></label>
+        <label>Téléphone<input name="phone" type="tel" autocomplete="tel" placeholder="+224 629 536 227" maxlength="24"></label>
+        <label class="site-full-width">Localisation<input name="location" placeholder="Conakry, Guinée" maxlength="180"></label>
+       </div>
+      </section>
+      <section id="site-panel-social" class="site-panel" role="tabpanel" aria-labelledby="site-tab-social" hidden>
+       <h2>Réseaux sociaux</h2><p>Les liens vers les pages HAFS.</p>
+       <div class="site-grid">
+        <label>Instagram<input name="instagram" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
+        <label>Facebook<input name="facebook" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
+        <label>TikTok<input name="tiktok" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
+       </div>
+      </section>
+     </fieldset>
+     <footer class="site-bar">
+      <div><p id="site-status" role="status">Chargement des réglages…</p><p id="site-error" role="alert" hidden></p></div>
+      <div class="site-actions">
+       <button type="button" class="secondary" id="site-cancel" disabled>Annuler</button>
+       <button type="submit" id="site-save" disabled>Enregistrer</button>
+       <button type="button" id="publish-site" hidden disabled>Publier</button>
+      </div>
+     </footer>
+    </form>
+   </section>
+   <section id="view-history" class="dash-view" aria-labelledby="title-history" hidden><header class="dash-header"><div><p class="dash-kicker">Suivi</p><h1 id="title-history" tabindex="-1">Historique</h1><p>Retrouvez les modifications et les publications récentes de vos fiches.</p></div></header><div class="dash-card"><p id="events-empty" class="dash-muted">Aucune action pour le moment.</p><ul id="events" class="dash-list"></ul></div></section>
+  </div>
+ </div>
+</section>
+</main><dialog id="publish-dialog" class="hafs-publish-dialog" aria-labelledby="publish-dialog-title" aria-describedby="publish-dialog-description">
+ <div class="hafs-publish-dialog-content">
+  <div class="hafs-publish-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg></div>
+  <h2 id="publish-dialog-title">Publier cette fiche ?</h2>
+  <p id="publish-dialog-product" class="hafs-publish-product"></p>
+  <p id="publish-dialog-description">La fiche enregistrée deviendra la version publiée du catalogue de test.</p>
+  <p id="publish-dialog-error" role="alert" hidden></p>
+  <div class="hafs-publish-actions">
+   <button id="publish-cancel" type="button" class="secondary" autofocus>Annuler</button>
+   <button id="publish-confirm" type="button">Publier</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="site-publish-dialog" class="hafs-publish-dialog" aria-labelledby="site-publish-title" aria-describedby="site-publish-description">
+ <div class="hafs-publish-dialog-content">
+  <h2 id="site-publish-title">Publier les réglages ?</h2>
+  <p id="site-publish-description">Les réglages enregistrés seront visibles sur le site de test.</p>
+  <p id="site-publish-error" class="hafs-action-error" role="alert" hidden></p>
+  <div class="hafs-publish-actions">
+   <button id="site-publish-cancel" type="button" class="secondary" autofocus>Annuler</button>
+   <button id="site-publish-confirm" type="button">Publier</button>
+  </div>
+ </div>
+</dialog>
+<div id="hafs-operation-status" class="hafs-visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="hafs-toast" class="hafs-toast" hidden>
+ <span class="hafs-toast-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
+ <span id="hafs-toast-text" aria-hidden="true"></span>
+ <button type="button" id="hafs-toast-close" aria-label="Fermer la notification"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</div>
+</body></html>

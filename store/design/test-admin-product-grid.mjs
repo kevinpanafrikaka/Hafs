@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {filterProducts,publicationState,productPreview,stockQuantity,stockText} from '../public/admin-ui/product-grid.js';
+const p1={name:'Éclat Minéral',category:'parfums'};
+const p2={name:'Bois Clair',category:'parfums'};
+const p3={name:'Savon doux',category:'soins'};
+const items=[{draft:p1,live:null},{draft:p2,live:{...p2}},{draft:p3,live:{...p3,name:'Savon'}}];
+assert.deepEqual(items.map(publicationState),['draft','live','pending']);
+assert.deepEqual(filterProducts(items,{status:'published'}),items.slice(1));
+assert.deepEqual(filterProducts(items,{status:'pending'}),[items[2]]);
+assert.deepEqual(filterProducts(items,{status:'draft',query:'eclat'}),[items[0]]);
+assert.deepEqual(filterProducts(items,{category:'soins',query:'bois'}),[]);
+const shell=await readFile(new URL('../public/admin-ui/page.txt',import.meta.url),'utf8');
+assert.ok(shell.indexOf('id="title-products"')<shell.indexOf('class="admin-filter-buttons"'));
+assert.ok(shell.indexOf('class="admin-filter-buttons"')<shell.indexOf('class="admin-product-grid"'));
+assert.deepEqual(productPreview({name:'  Fleur  ',notes:' Odeur florale ',price:'260000',stock:'5',category:'parfums'},[{slug:'parfums',label:'Parfums'}]),{
+ name:'Fleur',notes:'Odeur florale',price:260000,category:'Parfums',stock:5,
+});
+assert.equal(productPreview({price:'-10'},[]).price,null);
+assert.equal(productPreview({},[]).stock,null);
+assert.equal(stockQuantity(''),null);
+assert.equal(stockQuantity('0'),0);
+assert.equal(stockText(0),'Rupture de stock');
+assert.equal(stockText(5),'5 en stock');
+assert.equal(stockQuantity('1.5'),null);
+assert.equal(stockQuantity(-1),null);
+assert.match(shell,/<button id="save-draft" type="submit">Enregistrer<\/button><button type="button" id="publish"/);
+assert.doesNotMatch(shell,/id="withdraw"|Mis à jour pendant la saisie|4 Mo maximum/);
+assert.ok(shell.indexOf('id="card-title"')<shell.indexOf('id="save-draft"'));
+assert.match(shell,/<aside id="card" class="admin-editor-preview"/);
+console.log('OK: filter states, categories, accent-insensitive search and card layout order.');

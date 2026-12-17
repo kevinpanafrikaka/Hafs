@@ -1,0 +1,106 @@
+.signin-content{padding:clamp(1rem,4vw,1.5rem)}
+.signin-content h2{font-size:clamp(1.4rem,4vw,1.75rem)}
+.signin-dismiss{font-size:1.45rem}
+.signin-preview{display:inline-block;background:var(--mist);border:1px solid var(--line);border-radius:999px;padding:.15rem .55rem;margin-top:.5rem;font-size:.8rem;font-weight:650}
+.signin-content p{font-size:.95rem}
+.signin-form{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem;margin-top:1rem}
+.signin-form label{font-weight:650}
+.signin-form input{width:100%;min-width:0;min-height:46px;border:1px solid #767676;background:#fff;border-radius:.4rem;padding:.55rem .7rem}
+.signin-form input::placeholder{color:#565656}
+.signin-form .signin-cta{width:100%;min-height:46px}
+.signin-sample{background:var(--mist);padding:.6rem .75rem;border-radius:.4rem}
+.signin-sample strong{font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.signin-text{justify-self:start;min-height:44px;padding:0;border:none;text-decoration:underline;text-underline-offset:.16em;font-weight:600;text-align:start}
+.signin-error{font-weight:650;font-size:.9rem}
+.signin-done{margin-top:1rem}
+
+.profile-dialog.account-dialog{width:min(calc(100% - 1rem),34rem);max-height:calc(100dvh - 1rem)}
+.signup-field{display:grid;align-content:start;gap:.3rem;min-width:0}
+.signup-field label small{margin-inline-start:.45rem;font-size:.78rem;font-weight:400;color:#555}
+.signup-field>small{color:#555;font-size:.85rem}
+.signup-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.signup-password-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
+.signup-password-pair label{line-height:1.2}
+@media (min-width:1024px){.signup-password-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.signin-form:has(.signup-field){gap:.7rem}
+.signup-password{position:relative}
+.signin-form .signup-password input{padding-inline-end:3.25rem}
+.signup-password input::-ms-reveal{display:none}
+.signup-password button{position:absolute;inset:0 0 0 auto;display:grid;place-items:center;width:44px;margin:1px;border:0;color:#111;background:transparent}
+.signin-form input[aria-invalid="true"]{border-color:#111;border-width:2px}
+@media (max-width:460px){.signup-pair{grid-template-columns:1fr;gap:.65rem}}
+.customer-login{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:clamp(2rem,6vw,5rem) .25rem;min-height:clamp(29rem,66svh,43rem)}
+.customer-login-inner{width:min(100%,28rem);padding:clamp(1.2rem,4vw,2rem);border:1px solid var(--line);border-radius:.85rem;background:#fff;color:#111}
+.customer-login h1{font-family:Fraunces,Georgia,serif;font-size:clamp(2rem,5vw,2.8rem);line-height:1.05;margin:0}
+.customer-login-preview{margin:.65rem 0 0;color:#555;font-size:.9rem}
+.customer-login .signin-form{margin-top:1.35rem;gap:.9rem}
+.customer-login-signup{margin:1rem 0 0;text-align:center}
+.customer-login-signup a{font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:.18em;padding:.55rem .2rem;display:inline-block}
+.customer-login-status{margin:0;font-size:.9rem}
+.signin-content>a.signin-text{display:inline-flex;align-items:center}
+.customer-login-layout{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:100%;max-width:74rem;min-width:0}
+.customer-login-art{display:none}
+@media (min-width:1024px){
+ .customer-login{padding-block:clamp(1.6rem,3vw,3.25rem)}
+ .customer-login-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;justify-items:stretch;min-height:clamp(29rem,65vh,37rem);overflow:hidden;border:1px solid var(--line);border-radius:.85rem}
+ .customer-login-art{display:block;align-self:stretch;background:#161616 url('/assets/connexion-hafs.webp') center 58% / cover no-repeat}
+ .customer-login-inner{justify-self:center;width:min(calc(100% - 3rem),27rem);border:none;padding:2rem 0}
+}
+.customer-signup .customer-login-inner{width:min(100%,36rem)}
+.customer-signup .signin-preview{margin-top:.65rem}
+.customer-signup h1+p{margin-top:.6rem;color:var(--muted)}
+.customer-signup a.signin-done{display:inline-grid;place-items:center;text-decoration:none}
+.signup-code-help{margin-top:1.25rem;padding-top:.9rem;border-top:1px solid var(--line)}
+.signup-code-help p{margin:0;color:#525252;font-size:.88rem}
+.signup-code-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.55rem}
+.signup-code-actions button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.38rem .55rem;border:1px solid #9a9a9a;border-radius:.4rem;background:#fff;color:#111;font:inherit;font-size:.88rem;font-weight:650;line-height:1.18;text-align:center}
+.signup-code-actions button:hover:not(:disabled){background:#f3f3f3;border-color:#111}
+.signup-code-actions button:focus-visible{outline:2px solid #111;outline-offset:2px}
+.signup-code-actions button:disabled{opacity:.65;cursor:wait}
+.signup-code-actions svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.signup-code-help .signup-code-feedback{margin-top:.55rem;color:#111}
+@media (max-width:359px){.signup-code-actions{grid-template-columns:1fr}}
+@media (min-width:1024px){
+ .customer-signup .customer-login-art{background:#e7e7e7 url('/assets/inscription-hafs.webp') center center / cover no-repeat}
+ .customer-signup .customer-login-inner{width:min(calc(100% - 3rem),29rem)}
+}
+
+.customer-profile{padding:clamp(1.5rem,5vw,4.6rem) 0 clamp(2.5rem,6vw,5rem)}
+.customer-profile h1{font-family:Fraunces,Georgia,serif;font-size:clamp(2.45rem,5vw,3.8rem);line-height:1.05;margin:0 0 .6rem}
+.profile-intro{font-size:clamp(1rem,1.7vw,1.2rem);color:#555;margin:0 0 clamp(1.4rem,3vw,2.4rem)}
+.customer-profile-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(1rem,3vw,3rem)}
+.customer-identity{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;min-width:0;min-height:340px;padding:4.2rem 1.25rem 2rem;border-radius:1rem;color:#fff;background:#181818}
+.customer-identity::before{content:"";position:absolute;z-index:-1;width:115%;aspect-ratio:1;left:-24%;top:-54%;border-radius:50%;opacity:.65;background:repeating-radial-gradient(ellipse at center,transparent 0 16px,#404040 17px 18px)}
+.customer-identity-label{display:flex;justify-content:space-between;gap:.5rem;position:absolute;inset:1rem 1.25rem auto;text-transform:uppercase;font-size:.72rem;letter-spacing:.16em;color:#f5f5f5}
+.customer-avatar{display:grid;place-items:center;position:relative;width:8.2rem;aspect-ratio:1;border:1px solid #e0e0e0;border-radius:50%;background:#1d1d1d;font:2.95rem Fraunces,Georgia,serif;box-shadow:inset 0 0 0 5px #1d1d1d,inset 0 0 0 6px #777}
+.customer-avatar img{width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;border-radius:50%}
+.customer-avatar-camera{position:absolute;right:-.35rem;bottom:-.15rem;display:grid;place-items:center;width:44px;height:44px;border:2px solid #181818;border-radius:50%;color:#161616;background:#fff}
+.customer-avatar-actions{display:flex;flex-wrap:wrap;justify-content:center;margin-top:.3rem}
+.customer-avatar-actions button{background:transparent;border:0;color:#f5f5f5;min-height:44px;padding:.3rem .55rem;font-weight:600}
+.customer-avatar-actions button:hover:not(:disabled){text-decoration:underline}
+.customer-identity button:focus-visible{outline:2px solid white;outline-offset:3px}
+.customer-greeting{max-width:100%;overflow-wrap:anywhere;text-align:center;margin:.5rem 0 0;font:clamp(1.7rem,3.5vw,2.4rem) Fraunces,Georgia,serif}
+.customer-profile-panel{min-width:0;padding:clamp(1rem,3vw,2.1rem);border:1px solid #dedede;border-radius:1rem;background:white}
+.customer-profile-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding-bottom:1rem;border-bottom:1px solid #dedede}
+.customer-profile-panel h2{margin:0;font:clamp(1.55rem,3vw,2.05rem) Fraunces,Georgia,serif}
+.profile-edit,.profile-back{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;text-decoration:none}
+.profile-name,.profile-email,.profile-edit-form{padding:1rem 0;margin:0}
+.profile-name,.profile-edit-form{border-bottom:1px solid #dedede}
+.profile-email{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
+.profile-email dl{min-width:0;margin:0}
+.customer-profile-panel dt{font-size:.93rem;color:#555;font-weight:600}
+.customer-profile-panel dd{font-size:1.22rem;margin:.15rem 0 0;overflow-wrap:anywhere}
+.profile-name dd{font-weight:600}
+.profile-verified{display:inline-flex;align-items:center;gap:.3rem;padding:.32rem .7rem;border-radius:2rem;background:#f1f1f1;font-size:.88rem;font-weight:600;white-space:nowrap}
+.profile-save-actions{display:flex;flex-wrap:wrap;gap:.7rem}
+.profile-save-actions button{min-height:44px}
+.profile-feedback{padding:.65rem .9rem;border:1px solid #dedede;border-radius:.6rem}
+@media(max-width:760px){.customer-profile-grid{grid-template-columns:minmax(0,1fr)}.customer-identity{min-height:290px;padding-top:3.4rem}.customer-avatar{width:7rem}}
+
+.customer-orders-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:1rem;list-style:none;padding:0;margin:0 0 1.5rem}
+.customer-orders-list>li{min-width:0;padding:1.2rem 1.5rem;border:1px solid #dedede;border-radius:.9rem;background:#fff}
+.customer-orders-list h2{font:1.4rem Fraunces,Georgia,serif;margin:.3rem 0 .7rem}
+.customer-orders-list ul{padding-left:1.1rem}
+.order-date{color:#555;margin:0}
+.customer-order-total{display:grid;overflow-wrap:anywhere;border-top:1px solid #dedede;padding-top:.7rem;margin-bottom:0}
+.customer-order-total small{color:#555}
