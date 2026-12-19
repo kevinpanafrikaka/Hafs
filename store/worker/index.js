@@ -3,6 +3,7 @@ import {customerApi} from './customer.js';
 import {protect} from './gate.js';
 import {createTestOrder,createOrderRequest} from './orders.js';
 import {publishedCatalogueRoute} from './published-catalogue.js';
+import {publicSiteSettingsRoute} from './public-site-settings.js';
 // The upload metadata is not always sufficient for correct browser MIME handling.
 const assetTypes={
  js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',
@@ -12,6 +13,7 @@ const shop={async fetch(request,env,ctx){
  const target=new URL(request.url).pathname;
  if(target==='/admin'||target.startsWith('/admin/'))return adminModule(request,env);
  if(target==='/api/catalogue'||target.startsWith('/media/'))return publishedCatalogueRoute(request,env,target);
+ if(target==='/api/site-settings')return publicSiteSettingsRoute(request,env);
  if(target.startsWith('/api/customer/'))return customerApi(request,env,ctx);
  if(target==='/api/order-requests')return createOrderRequest(request,env);
  if(target==='/api/test-orders')return createTestOrder(request,env.RECIPE_DB);
