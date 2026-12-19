@@ -29,8 +29,6 @@ document.title = `HAFS | ${TITLES[activePath] || 'Page introuvable'}`;
 
 // Pages dont le haut est une grande image : le menu se pose par-dessus.
 const PAGES_WITH_HERO = ['/', '/a-propos/', '/boutique/', '/contact/'];
-// Pages dont le pied de page est noir (sur l'accueil, il est blanc).
-const PAGES_WITH_DARK_FOOTER = ['/a-propos/', '/boutique/', '/contact/'];
 
 function renderPage(settings) {
   if (path === '/') return <HomePage />;
@@ -56,7 +54,7 @@ export default function App() {
       <a className="skip" href={path === '/' ? '#hero-title' : '#contenu'}>Aller au contenu</a>
       <SiteHeader active={activePath} overlaysHero={PAGES_WITH_HERO.includes(path)} />
       <main id="contenu" tabIndex={-1}>{renderPage(settings)}</main>
-      <SiteFooter settings={settings} dark={PAGES_WITH_DARK_FOOTER.includes(path)} />
+      <SiteFooter settings={settings} />
     </>
   );
 }

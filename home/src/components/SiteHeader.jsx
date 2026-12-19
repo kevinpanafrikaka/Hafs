@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Brand from './Brand.jsx';
-import { MAIN_LINKS } from '../lib/links.js';
+import { MAIN_LINKS, STORE_URL } from '../lib/links.js';
 import { useHeaderPosition } from '../hooks/useHeaderPosition.js';
 
 // Menu commun à toutes les pages de la vitrine.
@@ -67,6 +67,8 @@ export default function SiteHeader({ active, overlaysHero }) {
                 {label}
               </a>
             ))}
+            {/* La boutique est un site séparé : lien mis en avant, à droite du menu. */}
+            <a className="nav-shop" href={STORE_URL} onClick={() => setMenuOpen(false)}>Boutique</a>
           </nav>
         </div>
       </header>
