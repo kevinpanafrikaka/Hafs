@@ -364,7 +364,7 @@ $('upload').addEventListener('change',async e=>{
 
 const siteForm=$('site'),siteFields=$('site-fields'),siteDialog=$('site-publish-dialog');
 const siteTabs=[...siteForm.querySelectorAll('[role="tab"]')];
-const siteContact=['email','phone','location'],siteSocial=['instagram','facebook','tiktok'];
+const siteContact=['email','phone','whatsapp','location'],siteSocial=['instagram','facebook','tiktok'];
 let siteBusy=false;
 function activateSiteTab(tab,focus=false){
  for(const t of siteTabs){
@@ -424,7 +424,11 @@ siteForm.addEventListener('submit',async e=>{
  if(phone&&!/^\+[1-9][0-9]{6,14}$/.test(phone)){
   activateSiteTab(siteTabs[0]);siteInput('phone').focus();siteError('site-error','Ajoute l’indicatif international au numéro de téléphone.');return;
  }
- const payload={...siteState.draft,email:siteValue('email'),phone,location:siteValue('location'),socials:Object.fromEntries(siteSocial.map(k=>[k,siteValue(k)])),rev:siteState.rev};
+ const whatsapp=siteValue('whatsapp').replace(/\s+/g,'');
+ if(whatsapp&&!/^\+[1-9][0-9]{6,14}$/.test(whatsapp)){
+  activateSiteTab(siteTabs[0]);siteInput('whatsapp').focus();siteError('site-error','Ajoute l’indicatif international au numéro WhatsApp.');return;
+ }
+ const payload={...siteState.draft,email:siteValue('email'),phone,whatsapp,location:siteValue('location'),socials:Object.fromEntries(siteSocial.map(k=>[k,siteValue(k)])),rev:siteState.rev};
  siteBusy=true;siteError('site-error');refreshSite();
  try{await api('site/draft',payload);await loadSite();successToast('Réglages enregistrés',$('publish-site'));}
  catch(err){siteError('site-error',err.message||'Impossible d’enregistrer les réglages.');}

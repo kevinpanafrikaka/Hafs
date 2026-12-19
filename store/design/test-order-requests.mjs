@@ -23,7 +23,7 @@ sql.exec(readFileSync(new URL('../migrations/006-order-requests.sql',import.meta
 const db={prepare(query){const stmt=sql.prepare(query);const wrap=(args=[])=>({bind:(...args)=>wrap(args),first:async()=>stmt.get(...args)??null,all:async()=>({results:stmt.all(...args)})});return wrap();},batch:async statements=>Promise.all(statements.map(s=>s.all()))};
 const product={name:'Parfum fictif',price:125000,stock:3,category:'parfums',image:'/media/'+'a'.repeat(64)+'.webp'};
 sql.prepare('INSERT INTO products VALUES(?,?)').run('parfum-test',JSON.stringify(product));
-const origin='https://recipe.example.test',env={RECIPE_DB:db,ORDER_REQUESTS_TEST:'enabled'};
+const origin='https://recipe.example.test',env={RECIPE_DB:db,ORDER_REQUESTS:'enabled'};
 const sample={attempt:crypto.randomUUID(),cart:{'parfum-test':2},delivery:{recipient:'Client Fictif',phone:'+224 600 00 00 00',email:'client@example.test',address:'Adresse fictive'}};
 const request=(payload=sample,extra={})=>new Request(origin+'/api/order-requests',{method:'POST',headers:{origin,'content-type':'application/json',...extra},body:JSON.stringify(payload)});
 const submit=(payload=sample,extra={})=>createOrderRequest(request(payload,extra),env);
@@ -33,7 +33,7 @@ await check('disabled by default',async()=>assert.equal((await createOrderReques
 await check('reject cross origin',async()=>assert.equal((await submit(sample,{origin:'https://other.example.test'})).status,403));
 await check('required phone',async()=>assert.equal((await submit({...sample,delivery:{...sample.delivery,phone:'123'}})).status,400));
 await check('reject excess stock',async()=>assert.equal((await submit({...sample,cart:{'parfum-test':4}})).status,400));
-await check('guest order and simultaneous double click',async()=>{const responses=await Promise.all([submit(),submit()]);assert.deepEqual(responses.map(r=>r.status).sort(),[200,201]);const [a,b]=await Promise.all(responses.map(r=>r.json()));assert.deepEqual(a,b);reference=a.reference;assert.equal(a.subtotal,250000);assert.equal(a.deliveryFee,null);assert.equal(sql.prepare('SELECT count(*) n FROM orders').get().n,1);});
+await check('guest order and simultaneous double click',async()=>{const responses=await Promise.all([submit(),submit()]);assert.deepEqual(responses.map(r=>r.status).sort(),[200,201]);const [a,b]=await Promise.all(responses.map(r=>r.json()));assert.deepEqual(a,b);reference=a.reference;assert.match(reference,/^HAFS-[0-9A-F]{12}$/);assert.equal(a.subtotal,250000);assert.equal(a.deliveryFee,null);assert.equal(sql.prepare('SELECT count(*) n FROM orders').get().n,1);});
 await check('repeat after price change',async()=>{sql.prepare('UPDATE products SET live=?').run(JSON.stringify({...product,price:500000}));assert.equal((await (await submit()).json()).subtotal,250000);});
 await check('same key with changed coordinates rejected',async()=>assert.equal((await submit({...sample,delivery:{...sample.delivery,address:'Autre adresse fictive'}})).status,409));
 await check('admin list and details',async()=>{const list=await readOrders(db,new URL(origin+'/admin/api/orders'));assert.equal(list.data.items[0].reference,reference);const detail=(await readOrder(db,reference)).data;assert.equal(detail.customer_email,'client@example.test');assert.equal(detail.customer_phone,'+224600000000');assert.equal(detail.fulfillment,'new');assert.equal(detail.payment,'unpaid');assert.equal(detail.delivery_fee_gnf,null);assert.ok(!('request_fingerprint' in detail));});

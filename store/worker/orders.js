@@ -55,7 +55,8 @@ export async function createTestOrder(request,db,catalogue){
  }catch{return fail('Impossible d’enregistrer la commande de test. Réessaie.',503);}
 }
 
-// Private recipe only. No payment, stock reservation, dispatch, or notifications.
+// Commandes de la boutique : enregistrées dans orders (visibles dans l'admin), puis confirmées
+// par le client sur WhatsApp. Pas de paiement en ligne (paiement à la livraison), pas de réservation de stock.
 const attemptPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function cleanText(value,max){
@@ -76,20 +77,21 @@ function cleanDelivery(value){
 export async function createOrderRequest(request,env){
  if(request.method!=='POST')return new Response(null,{status:405,headers:{Allow:'POST'}});
  if(request.headers.get('origin')!==new URL(request.url).origin)return fail('Origine non autorisée.',403);
- // Explicit opt-in required even inside the existing private preview gate.
- if(env.ORDER_REQUESTS_TEST!=='enabled'||!env.RECIPE_DB)return fail('Demandes de commande indisponibles.',503);
+ // Ouverture explicite : la variable ORDER_REQUESTS doit valoir "enabled" (voir wrangler.jsonc).
+ if(env.ORDER_REQUESTS!=='enabled'||!env.RECIPE_DB)return fail('Demandes de commande indisponibles.',503);
  const db=env.RECIPE_DB,input=await readInput(request,8192);
  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==3||!attemptPattern.test(typeof input.attempt==='string'?input.attempt:'')||!input.cart||typeof input.cart!=='object'||Array.isArray(input.cart))return fail('Demande invalide.',400);
  const delivery=cleanDelivery(input.delivery);
  if(!delivery)return fail('Vérifie les coordonnées de livraison.',400);
  const entries=Object.entries(input.cart).sort(([a],[b])=>a.localeCompare(b));
  if(!entries.length||entries.length>100||entries.some(([id,n])=>id.length>64||!slugPattern.test(id)||!Number.isInteger(n)||n<1||n>10))return fail('Panier vide ou invalide.',400);
- const reference='TEST-'+input.attempt.replaceAll('-','').toUpperCase();
+ // Référence courte, lisible dans WhatsApp : 12 caractères tirés de l'identifiant de tentative (aléatoire).
+ const reference='HAFS-'+input.attempt.replaceAll('-','').slice(0,12).toUpperCase();
  try{
   const owner=(await profileRow(request,db,'c.id'))?.id??null;
   const fingerprint=await digest(JSON.stringify({entries,delivery,owner}));
   const existing=()=>db.prepare('SELECT request_fingerprint,subtotal_gnf FROM orders WHERE reference=?').bind(reference).first();
-  const respond=row=>row?.request_fingerprint===fingerprint?reply({reference,subtotal:row.subtotal_gnf,deliveryFee:null,payment:'unpaid'}):fail('Cette tentative correspond à une autre demande. Vérifie tes achats avant de recommencer.',409);
+  const respond=row=>row?.request_fingerprint===fingerprint?reply({reference,subtotal:row.subtotal_gnf,deliveryFee:null,payment:'unpaid'}):fail('Cette tentative correspond à une autre commande. Recharge la page avant de recommencer.',409);
   // Check before reading the catalogue: a retry stays valid if prices or stocks changed.
   const previous=await existing();
   if(previous)return respond(previous);
@@ -103,9 +105,9 @@ export async function createOrderRequest(request,env){
   }
   if(!Number.isSafeInteger(subtotal)||subtotal<=0)return fail('Montant invalide.',400);
   const stamp=Math.floor(Date.now()/900000);
-  const allowed=await db.prepare('INSERT INTO throttle(key,window,hits) VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN window=excluded.window THEN hits+1 ELSE 1 END,window=excluded.window WHERE window<>excluded.window OR hits<60 RETURNING hits').bind('shop-order-request:test',stamp).first();
-  if(!allowed)return fail('Trop de demandes de test. Réessaie dans quelques minutes.',429);
+  const allowed=await db.prepare('INSERT INTO throttle(key,window,hits) VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN window=excluded.window THEN hits+1 ELSE 1 END,window=excluded.window WHERE window<>excluded.window OR hits<60 RETURNING hits').bind('shop-order-request',stamp).first();
+  if(!allowed)return fail('Trop de commandes en ce moment. Réessaie dans quelques minutes.',429);
   const inserted=await db.prepare('INSERT INTO orders(reference,customer_name,customer_phone,delivery_address,lines,subtotal_gnf,customer_email,customer_id,request_fingerprint) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(reference) DO NOTHING RETURNING reference').bind(reference,delivery.recipient,delivery.phone,delivery.address,JSON.stringify(lines),subtotal,delivery.email,owner,fingerprint).first();
   return inserted?reply({reference,subtotal,deliveryFee:null,payment:'unpaid'},201):respond(await existing());
- }catch{return fail('Impossible d’enregistrer la demande de test. Réessaie.',503);}
+ }catch{return fail('Impossible d’enregistrer la commande. Réessaie.',503);}
 }

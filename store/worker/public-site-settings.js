@@ -8,8 +8,9 @@ const headers={'content-type':'application/json; charset=utf-8','cache-control':
 export async function publicSiteSettingsRoute(request,env){
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response(null,{status:405,headers:{...headers,allow:'GET, HEAD'}});
  try{
-  const {email,phone,location,socials}=await readSite(env.RECIPE_DB);
-  const body=JSON.stringify({email,phone,location,socials});
+  const {email,phone,whatsapp,location,socials}=await readSite(env.RECIPE_DB);
+  // WhatsApp n'est envoyé que s'il est rempli : sinon la vitrine et la boutique gardent leur numéro par défaut.
+  const body=JSON.stringify({email,phone,...(whatsapp?{whatsapp}:{}),location,socials});
   return new Response(request.method==='HEAD'?null:body,{headers});
  }catch{
   return new Response(JSON.stringify({error:'Réglages momentanément indisponibles.'}),{status:503,headers});

@@ -36,10 +36,11 @@
   ],
 
   // Garde les variables déjà réglées dans le tableau de bord au lieu de les effacer.
-  "keep_vars": true
+  "keep_vars": true,
+
+  // Ouvre les commandes (formulaire → admin, puis WhatsApp). Retirer cette ligne pour les fermer.
+  "vars": { "ORDER_REQUESTS": "enabled" }
 
   // Secrets réglés dans le tableau de bord (jamais ici) : REVIEW_KEY, CUSTOMER_PASSWORD_PEPPER.
   // Pour ouvrir les inscriptions plus tard : secret BREVO_API_KEY + variable BREVO_SENDER_EMAIL.
-  // Variable facultative : ORDER_REQUESTS_TEST
-  // (ORDER_REQUESTS_TEST ne doit jamais valoir "enabled" en production).
 }
