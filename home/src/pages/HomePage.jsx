@@ -33,15 +33,19 @@ export default function HomePage() {
         </section>
       </div>
 
-      <section className="section-wrap universe-section" id="univers" aria-labelledby="universe-title">
-        <h2 id="universe-title">Le caractère <em>a ses nuances.</em></h2>
-        <div className="universe-editorial">
-          <p className="universe-lead">
-            Un parfum ne se porte jamais tout à fait de la même façon. Hafsa a imaginé HAFS pour créer des fragrances qui ont du caractère et laissent de la place au vôtre.
-          </p>
-          <Button href="/a-propos/" className="glass-action universe-link" showArrow={false}>À propos de HAFS</Button>
-        </div>
-      </section>
+      {/* Bande crème pleine largeur : transition douce entre le hero et la collection noire. */}
+      <div className="universe-band">
+        <section className="section-wrap universe-section" id="univers" aria-labelledby="universe-title">
+          <h2 id="universe-title">Imaginé par Hafsa, <em>porté par vous.</em></h2>
+          <div className="universe-editorial">
+            <p className="universe-lead">
+              Des créations pensées avec soin, pour révéler sur votre peau une nuance qui n’appartient qu’à vous.
+            </p>
+            {/* Lien secondaire discret (même style que « Notre histoire » dans le hero). */}
+            <a className="universe-link" href="/a-propos/">L’histoire de Hafsa</a>
+          </div>
+        </section>
+      </div>
 
       <section className="collection-teaser" id="collection" aria-labelledby="collection-title">
         <div className="section-wrap collection-announcement">

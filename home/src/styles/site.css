@@ -1962,3 +1962,22 @@ main {
       linear-gradient(90deg, #00000080, #0000);
   }
 }
+
+/* Section « Imaginé par Hafsa » : fond crème pleine largeur et lien texte souligné. */
+.universe-band {
+  background: #f5f0e8;
+}
+.universe-link {
+  display: inline-block;
+  margin-top: 1.6rem;
+  color: #111;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+}
+.universe-link:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
