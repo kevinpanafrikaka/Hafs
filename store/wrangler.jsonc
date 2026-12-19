@@ -1,0 +1,45 @@
+// Configuration Cloudflare du Worker "store" (boutique HAFS).
+// Reconstituée le 19/12/2026 à partir de ce qui tourne en production
+// (code en ligne, base D1 et stockage R2 du compte Storeonline).
+// Elle ne contient AUCUN secret : les secrets restent dans le tableau de bord.
+{
+  "name": "store",
+  "main": "worker/index.js",
+  // À vérifier dans le tableau de bord (store → Paramètres → Runtime).
+  "compatibility_date": "2026-11-20",
+  // Le code utilise node:crypto (scrypt, createHmac) et Buffer.
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+
+  // Fichiers statiques produits par "npm run build" (dossier dist/, non commité).
+  // Le Worker passe en premier : il gère /admin, /api/..., /media/...
+  // et sert la même page React pour /panier, /parfums/..., /connexion, etc.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+
+  // Base de données de la boutique : produits, réglages, clients, commandes.
+  // Le nom RECIPE_DB est un héritage de la recette ; il pointe bien sur la base de production.
+  "d1_databases": [
+    {
+      "binding": "RECIPE_DB",
+      "database_name": "hafs-store-production",
+      "database_id": "2cb40558-690e-4953-9b75-17aed03e190c"
+    }
+  ],
+
+  // Photos et vidéos envoyées depuis l'admin.
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "hafs-store-production-media" }
+  ],
+
+  // Garde les variables déjà réglées dans le tableau de bord au lieu de les effacer.
+  "keep_vars": true
+
+  // Secrets attendus (réglés dans le tableau de bord, jamais ici) :
+  // REVIEW_KEY, CUSTOMER_PASSWORD_PEPPER, BREVO_API_KEY.
+  // Variables facultatives : BREVO_SENDER_EMAIL, REVIEW_UNTIL, ORDER_REQUESTS_TEST
+  // (ORDER_REQUESTS_TEST ne doit jamais valoir "enabled" en production).
+}
