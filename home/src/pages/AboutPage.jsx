@@ -1,49 +1,28 @@
-import { useEffect, useRef } from 'react';
 import { STORE_URL } from '../lib/links.js';
 
-// Section « De la découverte à la création ».
-// Quand elle devient visible, on ajoute data-traced="true" : le CSS anime alors les motifs.
+// Section « De la découverte à la création » : une frise chronologique.
+// Chaque étape a un numéro (01, 02…) ; pour en ajouter une, ajouter un <li>.
 function StorySection() {
-  const listRef = useRef(null);
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        list.dataset.traced = 'true';
-        observer.disconnect();
-      }
-    }, { threshold: 0.28 });
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section id="histoire" className="story-section section-wrap" aria-labelledby="story-title">
-      <header className="story-heading">
-        <h2 id="story-title">De la découverte <em>à la création</em></h2>
-      </header>
-      <ol className="story-thread" role="list" ref={listRef}>
-        <li className="story-chapter story-chapter-origin">
-          <svg className="story-motif" viewBox="0 0 210 146" fill="none" aria-hidden="true" focusable="false">
-            <path d="M-8 140C26 139 47 120 69 89S128 23 216 12M-8 148C37 146 59 132 84 98S141 38 216 28M-8 157C46 156 78 143 102 110S157 57 216 49M55 153C96 145 117 132 135 111S175 77 216 70M105 153C135 142 156 126 171 113S197 95 216 91" />
-          </svg>
-          <h3>Les débuts</h3>
-          <p>Pendant plusieurs années, Hafsa fait découvrir et vend les parfums d’autres marques. Peu à peu, elle a envie de créer une marque qui lui ressemble.</p>
-        </li>
-        <li className="story-chapter story-chapter-turn">
-          <svg className="story-motif" viewBox="0 0 210 146" fill="none" aria-hidden="true" focusable="false">
-            <path d="M118 64h49m-24-24v49M126 47l34 34m0-34l-34 34" />
-            <circle cx="143" cy="64" r="37" />
-            <circle cx="143" cy="64" r="53" />
-            <circle cx="143" cy="64" r="70" />
-          </svg>
-          <h3>Le déclic</h3>
-          <p>Lors d’un voyage au Moyen-Orient, elle découvre le oud. La profondeur de cette senteur lui fait entrevoir une autre façon de penser le parfum. C’est à ce moment que HAFS commence à prendre forme.</p>
-        </li>
-      </ol>
-    </section>
+    <div className="story-band">
+      <section id="histoire" className="story-section section-wrap" aria-labelledby="story-title">
+        <header className="story-heading">
+          <h2 id="story-title">De la découverte <em>à la création</em></h2>
+        </header>
+        <ol className="story-thread" role="list">
+          <li className="story-chapter">
+            <span className="story-step" aria-hidden="true">01</span>
+            <h3>Les débuts</h3>
+            <p>Pendant plusieurs années, Hafsa fait découvrir et vend les parfums d’autres marques. Peu à peu, elle a envie de créer une marque qui lui ressemble.</p>
+          </li>
+          <li className="story-chapter">
+            <span className="story-step" aria-hidden="true">02</span>
+            <h3>Le déclic</h3>
+            <p>Lors d’un voyage au Moyen-Orient, elle découvre le oud. La profondeur de cette senteur lui fait entrevoir une autre façon de penser le parfum. C’est à ce moment que HAFS commence à prendre forme.</p>
+          </li>
+        </ol>
+      </section>
+    </div>
   );
 }
 
