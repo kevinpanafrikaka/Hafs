@@ -21,13 +21,14 @@ export function ChannelArrowIcon() {
   );
 }
 
-// Icônes e-mail, téléphone et adresse.
+// Icônes e-mail, téléphone, WhatsApp et adresse.
 export function ContactIcon({ name }) {
   return (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {name === 'email' && <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>}
       {name === 'phone' && <path d="M8 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-3l-5-2-1.6 2a12 12 0 0 1-6.4-6.4L10 8 8 3Z" />}
+      {name === 'whatsapp' && <><path d="M3.5 20.5l1.3-4.1A8.5 8.5 0 1 1 8 19.4z" /><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8c-1-.4-2.3-1.7-2.7-2.7l.8-1-1-2z" /></>}
       {name === 'location' && <><path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>}
     </svg>
   );

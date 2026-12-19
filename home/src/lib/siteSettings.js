@@ -3,6 +3,7 @@
 export const DEFAULT_SETTINGS = {
   email: 'contact@hafs.com',
   phone: '+224629536227',
+  whatsapp: '+224620747534',
   location: 'Conakry, Guinée',
   socials: {},
 };
@@ -32,9 +33,11 @@ export function normalizeSettings(raw = {}) {
   if (!raw || typeof raw !== 'object') raw = {};
   const email = typeof raw.email === 'string' ? raw.email.trim() : DEFAULT_SETTINGS.email;
   const phone = typeof raw.phone === 'string' ? raw.phone.replace(/\s+/g, '') : DEFAULT_SETTINGS.phone;
+  const whatsapp = typeof raw.whatsapp === 'string' ? raw.whatsapp.replace(/\s+/g, '') : DEFAULT_SETTINGS.whatsapp;
   return {
     email: email === '' || /^[a-z0-9._+%-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email) ? email : DEFAULT_SETTINGS.email,
     phone: phone === '' || /^\+[1-9][0-9]{6,14}$/.test(phone) ? phone : DEFAULT_SETTINGS.phone,
+    whatsapp: whatsapp === '' || /^\+[1-9][0-9]{6,14}$/.test(whatsapp) ? whatsapp : DEFAULT_SETTINGS.whatsapp,
     location: typeof raw.location === 'string' ? raw.location.trim().slice(0, 180) : DEFAULT_SETTINGS.location,
     socials: Object.fromEntries(
       SOCIAL_PLATFORMS.map(({ key, hosts }) => [key, cleanSocialUrl(raw.socials?.[key], hosts)]),
