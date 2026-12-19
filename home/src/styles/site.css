@@ -2355,3 +2355,107 @@ main {
     left: -1.85rem;
   }
 }
+
+/* Notre histoire : fondu de la section Hafsa (sombre) vers les valeurs (crème),
+   valeurs en crème et doré, appel final avec une image en fond. */
+.about-page .about-vision {
+  background: linear-gradient(#141414 0, #f5f0e8 9rem);
+  padding-top: clamp(9rem, 12vw, 11rem);
+}
+.about-page #vision-title {
+  font-size: clamp(2.4rem, 3.6vw, 4rem);
+}
+.about-page .vision-intro p {
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: #3d3a35;
+}
+.about-page .vision-principles li {
+  border-top-color: #c9a36a;
+}
+.about-page .vision-principles li:before {
+  background: #c9a36a;
+}
+.about-page .vision-principles h3 {
+  font-size: clamp(1.6rem, 2vw, 2rem);
+}
+.about-page .vision-principles p {
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: #3d3a35;
+}
+
+.about-page .about-shop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(7rem, 11vw, 10rem) 1.5rem;
+  background: #f5f0e8;
+}
+.about-shop-picture,
+.about-shop-picture img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Voile crème : fondu en haut (raccord avec les valeurs) + halo au centre pour le texte. */
+.about-page .about-shop:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#f5f0e8 0, #f5f0e800 7rem),
+    radial-gradient(ellipse 45% 60% at 50% 50%, #f5f0e8cc, #f5f0e800);
+}
+.about-page .about-shop-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0;
+  text-align: center;
+  background: none;
+  border: 0;
+}
+.about-page .about-shop-panel h2 {
+  font-size: clamp(2.4rem, 3.6vw, 4rem);
+  color: #151515;
+}
+.about-page .about-shop-panel p {
+  margin: 0;
+  color: #3d3a35;
+}
+.about-page .about-shop-button {
+  margin-top: 0.4rem;
+  min-height: 44px;
+  padding: 0.8rem 1.5rem;
+  color: #f5f0e8;
+  background: #151515;
+  border: 0;
+  border-radius: 0.35rem;
+}
+.about-page .about-shop-button:is(:hover, :focus-visible) {
+  background: #000;
+}
+@media (max-width: 760px) {
+  .about-page .about-vision {
+    background: linear-gradient(#141414 0, #f5f0e8 7rem);
+    padding-top: 8rem;
+  }
+  /* Sur mobile, le texte est en haut (sur le mur) et le flacon reste visible en bas. */
+  .about-page .about-shop {
+    padding: 5rem 1.25rem 17rem;
+  }
+  .about-shop-picture img {
+    object-position: 50% 100%;
+  }
+  .about-page .about-shop:before {
+    background: linear-gradient(#f5f0e8 0, #f5f0e8e0 45%, #f5f0e800 75%);
+  }
+}
