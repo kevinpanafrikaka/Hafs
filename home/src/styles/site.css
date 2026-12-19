@@ -2125,13 +2125,6 @@ main {
   .x-eye svg { width: 0.95rem; height: 0.95rem; }
 }
 
-/* Fondu de la section crème vers la section Collection (noire), validé par Kevin.
-   La marge basse garde le lien « L’histoire de Hafsa » hors du dégradé. */
-.universe-band {
-  padding-bottom: 5rem;
-  background: linear-gradient(#f5f0e8 0, #f5f0e8 calc(100% - 7rem), #000 100%);
-}
-
 /* Page « Notre histoire » : hero (image des mains qui composent un parfum, traitée
    comme le hero de l'accueil) et section Hafsa (portrait + texte + citation). */
 .about-hero h1 {
