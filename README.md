@@ -27,5 +27,5 @@ L'unification conserve le design existant, le catalogue et les fonctionnalités 
 
 - Worker `home` relié à ce dépôt, branche de production `main`.
 - Répertoire racine `home`, aucune commande de build (interface déjà compilée), déploiement `npx wrangler deploy`.
-- Retour arrière : onglet Déploiements du Worker `home` dans Cloudflare.
+- Retour arrière : onglet Déploiements du Worker `home` dans Cloudflare (version manuelle de référence avant l'automatisation : `f7f925d1`).
 - Worker `store` : non relié au dépôt. `store/` est la copie de recette, à ne pas déployer sur la production sans vérification.
