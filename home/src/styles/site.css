@@ -2131,3 +2131,120 @@ main {
   padding-bottom: 5rem;
   background: linear-gradient(#f5f0e8 0, #f5f0e8 calc(100% - 7rem), #000 100%);
 }
+
+/* Page « Notre histoire » : hero (image des mains qui composent un parfum, traitée
+   comme le hero de l'accueil) et section Hafsa (portrait + texte + citation). */
+.about-hero h1 {
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  font-weight: 400;
+}
+.about-page .about-hero-content {
+  min-height: min(72vh, 40rem);
+}
+.about-hero-picture img {
+  object-position: center center;
+}
+.about-hero:after {
+  background:
+    linear-gradient(#00000099 0%, #0000 22%),
+    linear-gradient(90deg, #000000c7 0%, #00000080 40%, #0000 72%);
+}
+#story-title {
+  font-size: clamp(2.4rem, 3.6vw, 4rem);
+}
+.founder-editorial {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+}
+.founder-photo {
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.3rem;
+  overflow: hidden;
+  box-shadow: 0 1.5rem 3rem #0000001f;
+}
+.founder-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.founder-col {
+  display: grid;
+  gap: clamp(2rem, 3.5vw, 3rem);
+}
+.founder-portrait h2 {
+  font-size: clamp(2.2rem, 3.4vw, 3.6rem);
+  white-space: nowrap;
+}
+.founder-portrait h2 em {
+  display: inline;
+}
+.founder-portrait p {
+  margin-top: 1.2rem;
+  max-width: 36rem;
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: #d6d3cc;
+}
+/* Citation : fin trait doré au lieu de la carte beige. */
+.founder-col .founder-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0.2rem 0 0.2rem clamp(1.2rem, 2vw, 1.8rem);
+  background: none;
+  border: 0;
+  border-left: 2px solid #c9a36a;
+  border-radius: 0;
+  box-shadow: none;
+  color: #f5f0e8;
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.1vw, 2.05rem);
+  line-height: 1.3;
+}
+.founder-col .founder-note:before,
+.founder-col .founder-note:after {
+  display: none;
+}
+.founder-col .founder-note blockquote,
+.founder-col .founder-note blockquote p {
+  margin: 0;
+}
+.founder-col .founder-note figcaption {
+  color: #c9a36a;
+  font-size: 0.78rem;
+  font-style: normal;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .about-hero h1 {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+  }
+  .about-page .about-hero-content {
+    min-height: 62vh;
+  }
+  .about-hero-picture {
+    inset-inline-start: 0;
+  }
+  .about-hero-picture img {
+    object-position: 70% center;
+  }
+  .about-hero:after {
+    background:
+      linear-gradient(#000000b3 0%, #00000099 55%, #00000059 100%),
+      linear-gradient(90deg, #00000080, #0000);
+  }
+  .founder-editorial {
+    grid-template-columns: 1fr;
+  }
+  .founder-photo {
+    aspect-ratio: 4 / 4.4;
+  }
+  .founder-portrait h2 {
+    white-space: normal;
+    font-size: clamp(1.8rem, 7.4vw, 2.4rem);
+  }
+}

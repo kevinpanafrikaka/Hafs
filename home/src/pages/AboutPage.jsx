@@ -53,11 +53,11 @@ export default function AboutPage() {
     <div className="about-page">
       <section className="about-hero" aria-labelledby="about-title">
         <picture className="about-hero-picture" aria-hidden="true">
-          <source media="(max-width: 760px)" srcSet="/assets/hafs-verre-ambre-mobile.webp" />
-          <img src="/assets/hafs-verre-ambre.webp" alt="" width="1536" height="1024" fetchPriority="high" />
+          <source media="(max-width: 760px)" srcSet="/assets/hafs-notre-histoire-mobile.webp" />
+          <img src="/assets/hafs-notre-histoire.webp" alt="" width="1672" height="941" fetchPriority="high" />
         </picture>
         <div className="section-wrap about-hero-content">
-          <h1 id="about-title">Une même fragrance <em>des histoires différentes.</em></h1>
+          <h1 id="about-title">Une même création, <em>des histoires différentes.</em></h1>
           <p className="about-lead">
             <span>Un parfum peut rappeler un visage,</span>{' '}
             <span>faire revenir un instant oublié</span>{' '}
@@ -70,16 +70,21 @@ export default function AboutPage() {
 
       <section id="fondatrice" className="founder-section" aria-labelledby="founder-title">
         <div className="section-wrap founder-editorial">
-          <div className="founder-portrait">
-            <h2 id="founder-title">Hafsa, <em>fondatrice de HAFS</em></h2>
-            <p>Hafsa aime partir d’une idée, l’explorer et prendre le temps de lui donner forme. Avec HAFS, elle voulait créer quelque chose qui porte une part de son histoire, tout en laissant à chacun la place d’y retrouver un peu de la sienne.</p>
-          </div>
-          <figure className="founder-note">
-            <figcaption>Note de Hafsa</figcaption>
-            <blockquote>
-              <p>« J’aime imaginer, explorer, essayer et donner forme à des idées qui me ressemblent. »</p>
-            </blockquote>
+          <figure className="founder-photo">
+            <img src="/assets/hafsa-portrait.webp" alt="Hafsa, fondatrice de HAFS" width="864" height="1080" loading="lazy" decoding="async" />
           </figure>
+          <div className="founder-col">
+            <div className="founder-portrait">
+              <h2 id="founder-title">Hafsa, <em>fondatrice de HAFS</em></h2>
+              <p>Hafsa aime partir d’une idée, l’explorer et prendre le temps de lui donner forme. Avec HAFS, elle voulait créer quelque chose qui porte une part de son histoire, tout en laissant à chacun la place d’y retrouver un peu de la sienne.</p>
+            </div>
+            <figure className="founder-note">
+              <blockquote>
+                <p>« J’aime imaginer, explorer, essayer et donner forme à des idées qui me ressemblent. »</p>
+              </blockquote>
+              <figcaption>Hafsa</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 

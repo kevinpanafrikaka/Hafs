@@ -14,13 +14,15 @@ import { useSiteSettings } from './hooks/useSiteSettings.js';
 // recharge la page. On lit donc l'adresse une seule fois, au chargement.
 
 // « /a-propos » et « /a-propos/ » deviennent tous deux « /a-propos/ ».
-const path = window.location.pathname.replace(/\/+$/, '') + '/';
+// « /notre-histoire/ » est un autre nom de la page « /a-propos/ ».
+const rawPath = window.location.pathname.replace(/\/+$/, '') + '/';
+const path = rawPath === '/notre-histoire/' ? '/a-propos/' : rawPath;
 const isShop = path === '/boutique/' || path.startsWith('/parfums/');
 const activePath = isShop ? '/boutique/' : path; // lien à mettre en avant dans le menu
 
 const TITLES = {
   '/': 'L’univers HAFS',
-  '/a-propos/': 'À propos',
+  '/a-propos/': 'Notre histoire',
   '/boutique/': 'Boutique',
   '/contact/': 'Contact',
   '/faq/': 'Questions fréquentes',
