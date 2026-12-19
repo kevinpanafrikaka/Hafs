@@ -90,13 +90,15 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section id="decouvrir" className="section-wrap about-shop" aria-labelledby="about-shop-title">
+      <section id="decouvrir" className="about-shop" aria-labelledby="about-shop-title">
+        <picture className="about-shop-picture" aria-hidden="true">
+          <source media="(max-width: 760px)" srcSet="/assets/hafs-appel-boutique-mobile.webp" />
+          <img src="/assets/hafs-appel-boutique.webp" alt="" width="1672" height="941" loading="lazy" decoding="async" />
+        </picture>
         <div className="about-shop-panel">
-          <div>
-            <h2 id="about-shop-title">Quel parfum <em>vous ressemble ?</em></h2>
-            <p>Retrouvez la collection HAFS et explorez les senteurs à votre rythme.</p>
-          </div>
-          <a className="button glass-action" href={STORE_URL}>Découvrir notre boutique</a>
+          <h2 id="about-shop-title">Quelle création <em>vous ressemble ?</em></h2>
+          <p>Retrouvez la collection HAFS et explorez les senteurs à votre rythme.</p>
+          <a className="button about-shop-button" href={STORE_URL}>Voir la boutique</a>
         </div>
       </section>
     </div>
