@@ -1,0 +1,55 @@
+import { ContactIcon, ChannelArrowIcon } from '../components/Icons.jsx';
+import { formatPhone } from '../lib/siteSettings.js';
+
+// Page Contact : deux cartes cliquables, « Appeler » et « Écrire ».
+export default function ContactPage({ settings }) {
+  return (
+    <>
+      <section className="contact-hero" aria-labelledby="contact-hero-title">
+        <picture className="contact-hero-picture" aria-hidden="true">
+          <source media="(max-width: 760px)" srcSet="/assets/atelier-mobile.webp" />
+          <img src="/assets/atelier.webp" alt="" width="1672" height="941" fetchPriority="high" />
+        </picture>
+        <div className="section-wrap contact-hero-content">
+          <h1 id="contact-hero-title">Parlons <em>parfum.</em></h1>
+          <p>Une question sur la collection ou besoin d’aide pour choisir une fragrance ? Écrivez-nous ou appelez-nous.</p>
+        </div>
+      </section>
+
+      <section className="section-wrap contact-channels" aria-labelledby="contact-title">
+        <div className="contact-channels-intro">
+          <h2 id="contact-title">Échangeons <em>directement.</em></h2>
+          <p>Pour parler de vos goûts, d’un cadeau ou d’un parfum qui vous intrigue, choisissez le moyen de nous joindre qui vous convient.</p>
+        </div>
+        <div className="contact-channels-details">
+          <ul className="contact-channels-list">
+            {settings.phone && (
+              <li>
+                <a className="contact-channel contact-channel-primary" href={'tel:' + settings.phone}>
+                  <span className="contact-channel-icon"><ContactIcon name="phone" /></span>
+                  <span className="contact-channel-text">
+                    <span>Appeler HAFS</span>
+                    <span>{formatPhone(settings.phone)}</span>
+                  </span>
+                  <ChannelArrowIcon />
+                </a>
+              </li>
+            )}
+            {settings.email && (
+              <li>
+                <a className="contact-channel" href={'mailto:' + settings.email}>
+                  <span className="contact-channel-icon"><ContactIcon name="email" /></span>
+                  <span className="contact-channel-text">
+                    <span>Écrire à HAFS</span>
+                    <span>{settings.email}</span>
+                  </span>
+                  <ChannelArrowIcon />
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      </section>
+    </>
+  );
+}
