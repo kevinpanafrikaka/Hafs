@@ -5,14 +5,14 @@ export const STORE_URL = 'https://store.hafsa.workers.dev/';
 // Liens du menu principal : [texte affiché, adresse].
 export const MAIN_LINKS = [
   ['Accueil', '/'],
-  ['À propos', '/a-propos/'],
+  ['Notre histoire', '/a-propos/'],
   ['Contact', '/contact/'],
 ];
 
 // Liens du pied de page : les mêmes que le menu, avec la boutique.
 export const FOOTER_LINKS = [
   ['Accueil', '/'],
-  ['À propos', '/a-propos/'],
+  ['Notre histoire', '/a-propos/'],
   ['Boutique', STORE_URL],
   ['Contact', '/contact/'],
 ];
