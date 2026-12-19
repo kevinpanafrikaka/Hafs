@@ -2356,11 +2356,10 @@ main {
   }
 }
 
-/* Notre histoire : fondu de la section Hafsa (sombre) vers les valeurs (crème),
-   valeurs en crème et doré, appel final avec une image en fond. */
+/* Notre histoire : valeurs en crème et doré (coupure nette après la section Hafsa),
+   appel final avec une image en fond. */
 .about-page .about-vision {
-  background: linear-gradient(#141414 0, #f5f0e8 9rem);
-  padding-top: clamp(9rem, 12vw, 11rem);
+  background: #f5f0e8;
 }
 .about-page #vision-title {
   font-size: clamp(2.4rem, 3.6vw, 4rem);
@@ -2444,10 +2443,6 @@ main {
   background: #000;
 }
 @media (max-width: 760px) {
-  .about-page .about-vision {
-    background: linear-gradient(#141414 0, #f5f0e8 7rem);
-    padding-top: 8rem;
-  }
   /* Sur mobile, le texte est en haut (sur le mur) et le flacon reste visible en bas. */
   .about-page .about-shop {
     padding: 5rem 1.25rem 17rem;
