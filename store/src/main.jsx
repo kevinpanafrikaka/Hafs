@@ -348,7 +348,6 @@ function App(){
  }
  return <>
   <a className="skip" href={'#'+routeFocus(path)}>{isCatalogue?"Aller au catalogue":isCart?"Aller au panier":isLogin?"Aller à la connexion":isSignup?"Aller à l’inscription":isProfile?"Aller au profil":isOrders?"Aller à mes achats":"Aller au produit"}</a>
-  <div className="sample-banner">Boutique de test · Commandes simulées</div>
   <header className="shop-header">
    {searchOpen? <div className="shell header-inner is-searching">{renderSearch(mobileInput)}<button className="nav-icon search-close" type="button" onClick={()=>toggleSearch(false)} aria-label="Fermer la recherche"><Icon name="close"/></button></div>:
    <div className="shell header-inner">
