@@ -8,3 +8,11 @@ export const MAIN_LINKS = [
   ['À propos', '/a-propos/'],
   ['Contact', '/contact/'],
 ];
+
+// Liens du pied de page : les mêmes que le menu, avec la boutique.
+export const FOOTER_LINKS = [
+  ['Accueil', '/'],
+  ['À propos', '/a-propos/'],
+  ['Boutique', STORE_URL],
+  ['Contact', '/contact/'],
+];

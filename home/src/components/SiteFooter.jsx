@@ -2,25 +2,22 @@ import Brand from './Brand.jsx';
 import ContactDetails from './ContactDetails.jsx';
 import { SocialIcon } from './Icons.jsx';
 import { SOCIAL_PLATFORMS } from '../lib/siteSettings.js';
-import { STORE_URL } from '../lib/links.js';
+import { FOOTER_LINKS } from '../lib/links.js';
 
-// Pied de page commun à toutes les pages de la vitrine.
-// dark : fond noir (true) ou blanc (false).
-export default function SiteFooter({ settings, dark }) {
+// Pied de page commun à toutes les pages de la vitrine : toujours sur fond noir.
+export default function SiteFooter({ settings }) {
   return (
-    <footer className={dark ? 'site-footer site-footer-dark' : 'site-footer'}>
+    <footer className="site-footer site-footer-dark">
       <div className="section-wrap footer-layout">
         <div className="footer-main">
           <div className="footer-brand">
             <Brand />
-            <p>Marque de parfums créée où chaque odeur a son propre caractère.</p>
+            <p>HAFS, une maison où chaque création a son propre caractère.</p>
           </div>
           <nav aria-label="Navigation de pied de page">
             <p className="eyebrow">Explorer</p>
             <ul>
-              <li><a href="/a-propos/">À propos</a></li>
-              <li><a href={STORE_URL}>Boutique</a></li>
-              <li><a href="/contact/">Contact</a></li>
+              {FOOTER_LINKS.map(([label, href]) => <li key={href}><a href={href}>{label}</a></li>)}
             </ul>
           </nav>
           <div className="footer-contact">
