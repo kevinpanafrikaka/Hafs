@@ -49,17 +49,17 @@ export default function HomePage() {
 
       <section className="collection-teaser" id="collection" aria-labelledby="collection-title">
         <div className="section-wrap collection-announcement">
-          <h2 id="collection-title">La collection HAFS se découvre <em>note après note.</em></h2>
+          <h2 id="collection-title">Découvrir la boutique HAFS <em>et ses produits.</em></h2>
           <p>
-            Pour trouver la fragrance qui vous ressemble, découvrez le caractère de chaque parfum, ses notes olfactives et les formats proposés.
+            Chaque création a ses notes et son histoire : choisissez celle qui vous ressemble.
           </p>
-          {products.length > 0 && <PerfumeGrid products={products} />}
+          {products.length > 0 && <PerfumeGrid products={products} linkTo={STORE_URL} />}
           {state === 'ready' && !products.length && <p className="collection-status">Catalogue en préparation.</p>}
           {state === 'unavailable' && (
             <p className="collection-status">Le catalogue est momentanément indisponible.</p>
           )}
-          <Button href={STORE_URL} className="glass-action collection-link" showArrow={false}>
-            Découvrir notre boutique
+          <Button href={STORE_URL} className="hero-primary collection-link" showArrow={false}>
+            Voir la boutique
           </Button>
         </div>
       </section>

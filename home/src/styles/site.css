@@ -2017,3 +2017,110 @@ main {
       linear-gradient(90deg, #00000080, #0000);
   }
 }
+
+/* Section Collection (accueil) : titre à la taille des autres sections, grille pleine
+   largeur, cartes compactes (nom sur une ligne + icône œil) entièrement cliquables. */
+#collection h2 {
+  max-width: none;
+  font-size: clamp(2.4rem, 3.6vw, 4rem);
+}
+#collection .collection-announcement > p {
+  max-width: 36rem;
+}
+#collection .perfume-grid-linked {
+  max-width: none;
+  align-items: start;
+}
+#collection .perfume-grid-linked .perfume-card {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+#collection .perfume-grid-linked .perfume-card img {
+  transition: transform 0.6s ease;
+}
+#collection .perfume-grid-linked .perfume-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.85rem 0.9rem;
+}
+#collection .perfume-grid-linked .perfume-card h3 {
+  min-height: 0;
+  margin: 0;
+  font-size: clamp(0.98rem, 1.15vw, 1.2rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#collection .card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.x-eye {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid #ffffff59;
+  border-radius: 50%;
+  color: #fff;
+  transition: background 0.3s, color 0.3s, transform 0.3s;
+}
+.x-eye svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.x-eye .lid {
+  transform-origin: 12px 12px;
+}
+.x-eye .pupil {
+  transition: transform 0.3s;
+}
+@keyframes eye-blink {
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.1); }
+}
+#collection .perfume-grid-linked .perfume-card:is(:hover, :focus-within) {
+  border-color: #ffffff80;
+}
+#collection .perfume-grid-linked .perfume-card:is(:hover, :focus-within) img {
+  transform: scale(1.05);
+}
+#collection .perfume-card:is(:hover, :focus-within) .x-eye {
+  background: #fff;
+  color: #000;
+  transform: scale(1.08);
+}
+#collection .perfume-card:is(:hover, :focus-within) .x-eye .lid {
+  animation: eye-blink 0.5s ease 0.15s 1;
+}
+#collection .perfume-card:is(:hover, :focus-within) .x-eye .pupil {
+  transform: translateX(1.5px);
+}
+#collection .card-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #collection .perfume-card img,
+  .x-eye,
+  .x-eye .pupil { transition: none; }
+  #collection .perfume-card:is(:hover, :focus-within) img { transform: none; }
+  #collection .perfume-card:is(:hover, :focus-within) .x-eye .lid { animation: none; }
+}
+@media (max-width: 760px) {
+  #collection .perfume-grid-linked .perfume-card > div {
+    padding: 0.65rem 0.6rem;
+    gap: 0.35rem;
+  }
+  #collection .perfume-grid-linked .perfume-card h3 {
+    font-size: 0.9rem;
+    letter-spacing: -0.01em;
+  }
+  .x-eye { width: 1.55rem; height: 1.55rem; }
+  .x-eye svg { width: 0.95rem; height: 0.95rem; }
+}
