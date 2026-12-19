@@ -15,10 +15,17 @@ Dans `store/`, exécuter `npm ci`, puis `npm run dev` ou `npm run build`. Le ser
 - Boutique : `store.hafsa.workers.dev`, Worker `store`, base et médias propres à la production.
 - Recette : `boutique-recette.hafsa.workers.dev`, Worker et ressources D1/R2 distincts.
 
-Les configurations Wrangler d'origine ne sont pas fournies. Reconstituer et vérifier les configurations séparément avant tout déploiement. Le mode `ORDER_REQUESTS_TEST=enabled` est réservé à la recette ; ne pas l'activer sur la production. Les valeurs des secrets ne sont pas versionnées. Pour les e-mails de recette, configurer `BREVO_SENDER_EMAIL` (adresse d'expédition autorisée) et le secret `BREVO_API_KEY` si cette fonctionnalité est utilisée. Aucun envoi automatique n'est activé par cette unification.
+Les configurations Wrangler d'origine ne sont pas fournies. `home/wrangler.jsonc` a été reconstitué le 19/12/2026 ; la configuration de `store/` reste à reconstituer et vérifier avant tout déploiement. Le mode `ORDER_REQUESTS_TEST=enabled` est réservé à la recette ; ne pas l'activer sur la production. Les valeurs des secrets ne sont pas versionnées. Pour les e-mails de recette, configurer `BREVO_SENDER_EMAIL` (adresse d'expédition autorisée) et le secret `BREVO_API_KEY` si cette fonctionnalité est utilisée. Aucun envoi automatique n'est activé par cette unification.
 
 Aucune CI/CD n'est ajoutée. Ne pas associer directement la branche principale à un déploiement de production sans validation. Les versions actuelles en ligne restent inchangées.
 
 ## État de reprise
 
 L'unification conserve le design existant, le catalogue et les fonctionnalités des archives fournies. La demande de commande V1 a été testée localement côté serveur ; la compilation React et les tests dans un navigateur restent à réaliser. Le correctif de l'espacement des cartes de la vitrine n'est pas inclus.
+
+## Déploiement automatique (Cloudflare Workers Builds)
+
+- Worker `home` relié à ce dépôt, branche de production `main`.
+- Répertoire racine `home`, aucune commande de build (interface déjà compilée), déploiement `npx wrangler deploy`.
+- Retour arrière : onglet Déploiements du Worker `home` dans Cloudflare.
+- Worker `store` : non relié au dépôt. `store/` est la copie de recette, à ne pas déployer sur la production sans vérification.
