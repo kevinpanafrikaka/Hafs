@@ -2,7 +2,7 @@
 // Valeurs par défaut, utilisées tant que /api/site-settings ne renvoie rien de valide.
 export const DEFAULT_SETTINGS = {
   email: 'contact@hafs.com',
-  phone: '+224629536227',
+  phone: '+224620747534',
   whatsapp: '+224620747534',
   location: 'Conakry, Guinée',
   socials: {},
@@ -45,6 +45,6 @@ export function normalizeSettings(raw = {}) {
   };
 }
 
-// +224629536227 → +224 629 53 62 27
+// +224620747534 → +224 620 74 75 34
 export const formatPhone = (phone) =>
   phone.replace(/^(\+224)(\d{3})(\d{2})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5');
