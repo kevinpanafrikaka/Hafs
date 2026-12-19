@@ -11,21 +11,22 @@ export default function HomePage() {
     <>
       <div className="masthead">
         <picture className="masthead-picture" aria-hidden="true">
-          <source media="(max-width: 760px)" srcSet="/assets/atelier-mobile.webp" />
-          <img src="/assets/atelier.webp" alt="" width="1672" height="941" fetchPriority="high" />
+          <source media="(max-width: 760px)" srcSet="/assets/hafs-mouillettes-mobile.webp" />
+          <img src="/assets/hafs-mouillettes.webp" alt="" width="1536" height="1024" fetchPriority="high" />
         </picture>
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-content">
             <div>
               <h1 id="hero-title" tabIndex={-1}>
-                Des parfums qui révèlent<br /><em>ce que les esprits murmurent.</em>
+                Chaque parfum a son caractère.<br /><em>Trouvez le vôtre.</em>
               </h1>
               <p className="hero-lead">
-                Sur la peau, chaque parfum HAFS prend vie<br /> et se mêle, au fil des heures, à votre propre histoire.
+                Sur la peau, chaque parfum HAFS prend vie et se mêle, au fil des heures, à votre propre histoire.
               </p>
               <div className="hero-actions">
-                <Button href={STORE_URL} className="glass-action" showArrow={false}>Voir la collection</Button>
-                <Button href={STORE_URL} className="glass-action" showArrow={false}>Nouveaux</Button>
+                {/* Un seul bouton principal, puis un lien secondaire plus discret. */}
+                <Button href={STORE_URL} className="hero-primary" showArrow={false}>Découvrir la collection</Button>
+                <a className="hero-secondary" href="/a-propos/">Notre histoire</a>
               </div>
             </div>
           </div>

@@ -1898,3 +1898,67 @@ main {
     text-decoration: none;
   }
 }
+
+/* ------------------------------------------------------------------
+   Hero de l'accueil (19/12/2026) : image des mouillettes, grand titre fin,
+   un bouton principal, zoom lent sur l'image.
+   ------------------------------------------------------------------ */
+
+/* Titre : plus grand et plus fin, comme les autres titres de la page. */
+.masthead .hero h1 {
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.masthead .hero-lead {
+  max-width: 30rem;
+}
+
+/* Bouton principal clair, lien secondaire souligné. */
+.button.hero-primary {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+  border-radius: 0.35rem;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 1.3rem;
+}
+.button.hero-primary:hover {
+  background: #fff;
+  color: var(--ink);
+}
+.hero-secondary {
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.6rem;
+  display: inline-flex;
+}
+.hero-actions {
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Assombrissement : à gauche pour le texte, en haut pour que le menu reste lisible
+   sur cette image claire. */
+.masthead:after {
+  background:
+    linear-gradient(#00000099 0%, #0000 22%),
+    linear-gradient(90deg, #000000d9 0%, #00000080 40%, #0000 72%);
+}
+
+@media (max-width: 760px) {
+  .masthead .hero h1 {
+    font-size: 2.6rem;
+  }
+  .masthead:after {
+    background:
+      linear-gradient(#000000b3 0%, #00000099 55%, #00000040 100%),
+      linear-gradient(90deg, #00000080, #0000);
+  }
+}
