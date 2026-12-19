@@ -1990,3 +1990,30 @@ main {
 .masthead .hero {
   width: min(100%, 100rem);
 }
+
+/* Fondu du hero vers la section crème : le bas de l'image se transforme en crème
+   sur 9rem, pour que les deux blocs semblent n'en faire qu'un.
+   La 1re couche (le fondu) est dessinée par-dessus les couches sombres. */
+.masthead {
+  padding-bottom: 6rem; /* espace libre sous les boutons : le fondu se fait ici */
+}
+.masthead:after {
+  background:
+    linear-gradient(to top, #f5f0e8 0, #f5f0e8e6 2.5rem, #f5f0e800 9rem),
+    linear-gradient(#00000099 0%, #0000 22%),
+    linear-gradient(90deg, #000000d9 0%, #00000080 40%, #0000 72%);
+}
+.universe-section {
+  padding-top: clamp(1rem, 2vw, 2rem); /* la transition fait déjà la séparation */
+}
+@media (max-width: 760px) {
+  .masthead {
+    padding-bottom: 5rem;
+  }
+  .masthead:after {
+    background:
+      linear-gradient(to top, #f5f0e8 0, #f5f0e8e6 2rem, #f5f0e800 7rem),
+      linear-gradient(#000000b3 0%, #00000099 55%, #00000040 100%),
+      linear-gradient(90deg, #00000080, #0000);
+  }
+}
