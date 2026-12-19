@@ -2434,13 +2434,16 @@ main {
   margin-top: 0.4rem;
   min-height: 44px;
   padding: 0.8rem 1.5rem;
-  color: #f5f0e8;
-  background: #151515;
+  color: #151515;
+  background: #fff;
   border: 0;
   border-radius: 0.35rem;
+  /* Ombre légère : sans elle, le bouton blanc se perd sur le fond clair. */
+  box-shadow: 0 6px 18px #5a3c1a33;
 }
 .about-page .about-shop-button:is(:hover, :focus-visible) {
-  background: #000;
+  background: #f5f0e8;
+  box-shadow: 0 8px 22px #5a3c1a4d;
 }
 @media (max-width: 760px) {
   /* Sur mobile, le texte est en haut (sur le mur) et le flacon reste visible en bas. */
