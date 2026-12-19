@@ -1,0 +1,35 @@
+import {adminModule} from './admin.js';
+import {customerApi} from './customer.js';
+import {protect} from './gate.js';
+import {createTestOrder,createOrderRequest} from './orders.js';
+import {publishedCatalogueRoute} from './published-catalogue.js';
+// The upload metadata is not always sufficient for correct browser MIME handling.
+const assetTypes={
+ js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',
+ webp:'image/webp',png:'image/png',woff2:'font/woff2',txt:'text/plain; charset=utf-8'
+};
+const shop={async fetch(request,env,ctx){
+ const target=new URL(request.url).pathname;
+ if(target==='/admin'||target.startsWith('/admin/'))return adminModule(request,env);
+ if(target==='/api/catalogue'||target.startsWith('/media/'))return publishedCatalogueRoute(request,env,target);
+ if(target.startsWith('/api/customer/'))return customerApi(request,env,ctx);
+ if(target==='/api/order-requests')return createOrderRequest(request,env);
+ if(target==='/api/test-orders')return createTestOrder(request,env.RECIPE_DB);
+ if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Méthode non autorisée',{status:405,headers:{Allow:'GET, HEAD'}});
+ const url=new URL(request.url),path=url.pathname;
+ const productRoute=/^\/parfums\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(path)&&path.length<=100;
+ const cartRoute=path==='/panier'||path==='/panier/';
+ if(path==='/'&&url.searchParams.get('inscription')==='1')return new Response(null,{status:302,headers:{Location:'/inscription'}});
+ const loginRoute=['/connexion','/connexion/','/inscription','/inscription/','/profil','/profil/','/mes-achats','/mes-achats/'].includes(path);
+ const appRoute=productRoute||cartRoute||loginRoute;
+ if(path!=='/'&&!appRoute&&!/^\/(assets|fonts)\/[a-zA-Z0-9._-]+$/.test(path))return new Response('Page introuvable',{status:404});
+ // Serve the same React shell for direct or refreshed product and cart links, behind the preview gate.
+ if(appRoute){url.pathname='/';url.search='';}
+ const a=await env.ASSETS.fetch(appRoute?new Request(url,request):request);
+ const response=new Response(a.body,a);
+ const contentType=path==='/'||appRoute?'text/html; charset=utf-8':assetTypes[path.split('.').pop()];
+ if(a.ok&&contentType)response.headers.set('content-type',contentType);
+ response.headers.set('content-security-policy',"default-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+ return response;
+}};
+export default protect(shop,'/');

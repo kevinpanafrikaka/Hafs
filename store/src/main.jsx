@@ -1,0 +1,415 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {flushSync} from 'react-dom';
+import {selectProducts,money,cardActionState, productAt,productUrl,relatedProducts,productSocialSummary} from './catalogue';
+import './style.css';
+import ShopFooter,{contactUrl} from './ShopFooter';
+import CustomerSignIn from './CustomerSignIn';
+import CustomerLogin from './CustomerLogin';
+import CustomerProfile from './CustomerProfile';
+import CustomerOrders from './CustomerOrders';
+import {accountLoginUrl} from './account-navigation.js';
+import {customerRequest} from './customer-api';
+import CardActions,{CardIcon} from './CardActions';
+
+const iconPaths={trash:<><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></>,delivery:<><path d="M1.5 5h13v12h-2.7m-5.3 0h-5V5m13 4h4l4 4v4h-2.8m-5.2 0h.2"/><circle cx="9.2" cy="17.5" r="2.5"/><circle cx="17.2" cy="17.5" r="2.5"/></>,profile:<><circle cx="12" cy="8" r="3.25"/><path d="M5.25 20v-1.3a4.45 4.45 0 0 1 4.45-4.45h4.6a4.45 4.45 0 0 1 4.45 4.45V20"/></>,bag:<><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,search:<><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></>,plus:<path d="M12 5v14M5 12h14"/>,close:<path d="m6 6 12 12M18 6 6 18"/>,arrow:<path d="M6 18 18 6M7 6h11v11"/>,minus:<path d="M5 12h14"/>};
+function Icon({name,size=21}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[name]}</svg>}
+const adminPreview='/admin';
+const profileOptions={
+ admin:{label:'Administration',icon:<><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></>},
+ connect:{label:'Se connecter',icon:<path d="M13 5h6v14h-6M4 12h11m-4-4 4 4-4 4"/>},
+ profile:{label:'Profil',icon:iconPaths.profile},
+ orders:{label:'Mes achats',message:'Le suivi des commandes n’est pas encore disponible.',icon:<><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h4"/></>},
+ help:{label:'Aide',icon:<><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.5M12 16.75h.01"/></>}
+};
+function ProfileMenu({path,user,photoVersion,onLogout}){
+ const [open,setOpen]=useState(false);
+ const wrapper=useRef(null),trigger=useRef(null);
+ const [failedPhoto,setFailedPhoto]=useState(null),[logoutError,setLogoutError]=useState(''),[loggingOut,setLoggingOut]=useState(false);
+ async function logout(){
+  if(loggingOut)return;
+  setLoggingOut(true);setLogoutError('');
+  try{await customerRequest('logout',{});onLogout();if(isProfilePath(path)||isOrdersPath(path)){location.replace('/');return;}setOpen(false);trigger.current?.focus();}
+  catch(e){setLogoutError(e.message);}
+  finally{setLoggingOut(false);}
+ }
+ useEffect(()=>{
+  if(!open)return;
+  const outside=e=>{if(!wrapper.current?.contains(e.target))setOpen(false)};
+  const escape=e=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}};
+  document.addEventListener('pointerdown',outside);
+  document.addEventListener('keydown',escape);
+  return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)};
+ },[open]);
+ return <div className="profile-control" ref={wrapper} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
+  <button className="nav-icon profile-button" ref={trigger} type="button" aria-label="Profil" aria-expanded={open} aria-controls="profile-options" onClick={()=>setOpen(!open)}>
+  {user?.hasPhoto&&failedPhoto!==photoVersion?<img key={photoVersion} className="nav-profile-photo" src={'/api/customer/profile/photo?v='+photoVersion} alt="" width="40" height="40" onError={()=>setFailedPhoto(photoVersion)}/>:<Icon name="profile"/>}
+  </button>
+  <ul className="profile-options" id="profile-options" hidden={!open}>
+   {(user?['profile','orders',...(user.isAdmin?['admin']:[]),'help']:['profile','orders','help','connect']).map(key=>{
+    const {label,icon}=profileOptions[key];
+    const content=<><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg><span>{label}</span></>;
+    const href={admin:adminPreview,help:contactUrl,profile:user?'/profil':accountLoginUrl('/profil'),orders:user?'/mes-achats':accountLoginUrl('/mes-achats'),connect:accountLoginUrl(path)}[key];
+    return <li key={key} className={key==='connect'?'profile-connect':undefined}><a href={href}>{content}</a></li>;
+   })}
+   {user&&<li className="profile-connect"><button type="button" disabled={loggingOut} onClick={logout}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5H5v14h6m-2-7h11m-4-4 4 4-4 4"/></svg><span>Se déconnecter</span></button></li>}
+   {logoutError&&<li className="profile-menu-error" role="alert">{logoutError}</li>}
+  </ul>
+
+ </div>;
+}
+function ProductArt({item,detail=false}){return <img src={item.image} alt={detail?'Flacon de '+item.name:''} width={detail?544:600} height={detail?680:750} loading={detail?'eager':'lazy'} decoding="async"/>}
+const isCartPath=path=>path==='/panier'||path==='/panier/';
+const isLoginPath=path=>path==='/connexion'||path==='/connexion/';
+const isSignupPath=path=>path==='/inscription'||path==='/inscription/';
+const isProfilePath=path=>path==='/profil'||path==='/profil/';
+const isOrdersPath=path=>path==='/mes-achats'||path==='/mes-achats/';
+const routeFocus=path=>path==='/'?'catalogue':isCartPath(path)?'cart-title':isLoginPath(path)?'login-title':isSignupPath(path)?'signup-title':isProfilePath(path)?'account-profile-title':isOrdersPath(path)?'account-orders-title':'product-title';
+const readQuery=()=>new URLSearchParams(location.search).get('q')?.slice(0,70)??'';
+const regularClick=e=>!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;
+function readCart(){
+ try{
+  const result=JSON.parse(localStorage.getItem('hafs-shop-preview-cart-v1')||'{}');
+  return Object.fromEntries(Object.entries(result??{}).filter(([id,n])=>/^[a-z0-9-]{1,64}$/.test(id)&&Number.isInteger(n)&&n>0&&n<=10));
+ }catch{return {}}
+}
+const emptyDelivery={recipient:'',phone:'',email:'',address:''};
+const deliveryFields=[
+ ['recipient','Nom et prénom',80,'Aïcha Diallo'],
+ ['phone','Numéro de téléphone',24,'+224 6XX XX XX XX'],
+ ['email','E-mail (facultatif)',254,'nom@example.test'],
+ ['address','Adresse de livraison',140,'Kipé, portail noir'],
+];
+function App(){
+ const [query,setQuery]=useState(()=>history.state?.query??readQuery()),[path,setPath]=useState(()=>location.pathname),[cart,setCart]=useState(readCart),[notice,setNotice]=useState('');
+ const [catalogue,setCatalogue]=useState(null),[catalogueFailed,setCatalogueFailed]=useState(false);
+ const products=catalogue??[];
+ useEffect(()=>{
+  const controller=new AbortController();
+  fetch('/api/catalogue',{cache:'no-store',signal:controller.signal}).then(async r=>{
+   if(!r.ok)throw new Error();
+   const {products}=await r.json();
+   if(!Array.isArray(products))throw new Error();
+   if(controller.signal.aborted)return;
+   setCart(old=>Object.fromEntries(products.filter(p=>old[p.id]>0&&p.maxQuantity>0).map(p=>[p.id,Math.min(old[p.id],p.maxQuantity)])));
+   setCatalogue(products);
+  }).catch(()=>{if(!controller.signal.aborted)setCatalogueFailed(true);});
+  return ()=>controller.abort();
+ },[]);
+ const catalogueMessage=catalogueFailed?'Catalogue momentanément indisponible. Actualise la page pour réessayer.':'Chargement du catalogue…';
+ const [searchOpen,setSearchOpen]=useState(false);
+ const [user,setUser]=useState(undefined),[navbarPhoto,bumpNavbarPhoto]=useState(0),sessionSeq=useRef(0);
+ useEffect(()=>{
+  let active=true;
+  const refresh=()=>{const seq=++sessionSeq.current;customerRequest('session').then(r=>{if(active&&seq===sessionSeq.current){setUser(r.user);bumpNavbarPhoto(v=>v+1);}}).catch(()=>{if(active&&seq===sessionSeq.current)setUser(null);});};
+  refresh();window.addEventListener('hafs-profile-updated',refresh);
+  return ()=>{active=false;window.removeEventListener('hafs-profile-updated',refresh);};
+ },[]);
+ const logoutUi=()=>{sessionSeq.current++;setUser(null);};
+ const [removed,setRemoved]=useState(null);
+ const checkout=useRef(null), checkoutAttempt=useRef(null), checkoutBusy=useRef(false), receiptTitle=useRef(null);
+ const [copyStatus,setCopyStatus]=useState('');
+ const [delivery,setDelivery]=useState(emptyDelivery),[checkoutStep,setCheckoutStep]=useState('delivery');
+ const checkoutHeading=useRef(null);
+ const [fieldErrors,setFieldErrors]=useState({});
+ const orderReference=useRef(null);
+ const [receipt,setReceipt]=useState(null),[checkoutError,setCheckoutError]=useState(''),[sending,setSending]=useState(false);
+ const undoButton=useRef(null),desktopInput=useRef(null),mobileInput=useRef(null),mobileTrigger=useRef(null);
+ const product=productAt(path,products),isCatalogue=path==='/',isCart=isCartPath(path),isLogin=isLoginPath(path),isSignup=isSignupPath(path),isProfile=isProfilePath(path),isOrders=isOrdersPath(path);
+ const recommendations=product?relatedProducts(product,products):[];
+ const social=product?productSocialSummary(product):null;
+ useEffect(()=>{document.title=product?product.name+' · Boutique HAFS':isCatalogue?'Boutique HAFS · Aperçu privé':isCart?'Mon panier · Boutique HAFS':isLogin?'Connexion · Boutique HAFS':isSignup?'Inscription · Boutique HAFS':isProfile?'Profil · Boutique HAFS':isOrders?'Mes achats · Boutique HAFS':'Parfum introuvable · Boutique HAFS';},[product,isCatalogue,isCart,isLogin,isSignup,isProfile,isOrders]);
+ useEffect(()=>{if(!isCart)setRemoved(null)},[isCart]);
+ useEffect(()=>{
+  const previous=history.scrollRestoration;
+  history.scrollRestoration='manual';
+  // Save the current route scroll position when leaving the page via browser Back/Forward as well.
+  const savePosition=()=>{
+   const state=history.state??{};
+   if(state.scroll!==window.scrollY)history.replaceState({...state,scroll:window.scrollY},'');
+  };
+  const pop=e=>{
+   const {scroll=0,focus,query:savedQuery}=e.state??{};
+   flushSync(()=>{setPath(location.pathname);setQuery(savedQuery??readQuery());setSearchOpen(false)});
+   requestAnimationFrame(()=>{
+    (focus&&document.getElementById(focus)||document.getElementById(routeFocus(location.pathname)))?.focus({preventScroll:true});
+    window.scrollTo(0,scroll);
+   });
+  };
+  window.addEventListener('popstate',pop);
+  window.addEventListener('scrollend',savePosition);
+  return ()=>{history.scrollRestoration=previous;window.removeEventListener('popstate',pop);window.removeEventListener('scrollend',savePosition)};
+ },[]);
+ useEffect(()=>{
+  if(isCatalogue)history.replaceState({...history.state,query},'');
+ },[query,isCatalogue]);
+ useEffect(()=>{
+  const mobile=window.matchMedia('(max-width: 620px)');
+  const resetSearchLayout=e=>{if(!e.matches)setSearchOpen(false)};
+  mobile.addEventListener('change',resetSearchLayout);
+  return ()=>mobile.removeEventListener('change',resetSearchLayout);
+ },[]);
+ function toggleSearch(open){
+  flushSync(()=>setSearchOpen(open));
+  (open?mobileInput:mobileTrigger).current?.focus();
+ }
+ function go(href,nextQuery,focus){
+  const url=new URL(href,location.origin);
+  if(url.pathname!==location.pathname||url.search!==location.search){
+   history.replaceState({...history.state,query,scroll:window.scrollY,focus},'');
+   history.pushState({query:nextQuery,scroll:0},'',url.pathname+url.search);
+  }
+  flushSync(()=>{setPath(url.pathname);setQuery(nextQuery);setSearchOpen(false)});
+  document.getElementById(routeFocus(url.pathname))?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+ }
+ function submitSearch(e){
+  e.preventDefault();
+  if(!isCatalogue){go(query?'/?q='+encodeURIComponent(query):'/',query);return;}
+  if(searchOpen)flushSync(()=>setSearchOpen(false));
+  document.getElementById('catalogue').focus();
+ }
+ function openCart(e){
+  if(!regularClick(e)||isCart)return;
+  e.preventDefault();
+  go('/panier','',e.currentTarget.id);
+ }
+ function openCatalogue(e){
+  if(!regularClick(e))return;
+  e.preventDefault();
+  go('/','',e.currentTarget.id);
+ }
+ function openProduct(e,item){
+  if(!regularClick(e))return;
+  e.preventDefault();
+  go(productUrl(item),'',e.currentTarget.id);
+ }
+ function renderSearch(ref,desktop=false){
+  return <form className={'navbar-search'+(desktop?' desktop-search':'')} role="search" onSubmit={submitSearch}>
+   <div className="search">
+    <label className="search-label"><Icon name="search" size={21}/><span className="sr-only">Rechercher un produit</span><input type="search" ref={ref} placeholder="Rechercher un produit" value={query} maxLength={70} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'&&searchOpen){e.preventDefault();toggleSearch(false)}}}/></label>
+    {!isCatalogue&&<button className="search-run" aria-label="Afficher les résultats" type="submit"><Icon name="arrow" size={17}/></button>}
+    {desktop&&query!==''&&<button className="search-clear" aria-label="Effacer la recherche" type="button" onClick={()=>{setQuery('');ref.current?.focus()}}><Icon name="close" size={17}/></button>}
+   </div>
+  </form>;
+ }
+ const results=selectProducts(query,products),count=Object.values(cart).reduce((a,b)=>a+b,0),total=products.reduce((sum,p)=>sum+(cart[p.id]??0)*p.price,0);
+ useEffect(()=>{if(!catalogue)return;try{localStorage.setItem('hafs-shop-preview-cart-v1',JSON.stringify(cart))}catch{}},[cart,catalogue]);
+ const update=(p,delta)=>{if(delta>0&&!cardActionState(p.inStock,cart[p.id]??0,false,p.maxQuantity).canAdd)return;setCart(old=>{if(delta>0&&!cardActionState(p.inStock,old[p.id]??0,false,p.maxQuantity).canAdd)return old;const n=Math.max(0,Math.min(p.maxQuantity,(old[p.id]??0)+delta));const next={...old};if(n)next[p.id]=n;else delete next[p.id];return next});if(delta>0)setNotice(p.name+' ajouté au panier.');};
+ function removeLine(item){
+  const quantity=cart[item.id]??0;
+  if(!quantity)return;
+  flushSync(()=>{update(item,-quantity);setRemoved({item,quantity});setNotice(item.name+' retiré du panier.');});
+  undoButton.current?.focus();
+ }
+ function undoRemove(){
+  if(!removed)return;
+  const {item,quantity}=removed;
+  flushSync(()=>{update(item,quantity);setRemoved(null);});
+  (document.getElementById('cart-product-'+item.id)??document.getElementById('cart-title'))?.focus();
+ }
+ function decrease(item){
+  if(cart[item.id]===1)removeLine(item);
+  else {update(item,-1);setNotice('Quantité modifiée : '+(cart[item.id]-1)+' pour '+item.name+'.');}
+ }
+ async function copyOrderReference(){
+  if(!receipt)return;
+  try{
+   await navigator.clipboard.writeText(receipt.reference);
+   setCopyStatus('Référence copiée.');
+  }catch{
+   if(orderReference.current){
+    const range=document.createRange();range.selectNodeContents(orderReference.current);
+    const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);
+   }
+   setCopyStatus('Copie automatique indisponible. Tu peux copier la référence sélectionnée.');
+  }
+ }
+ function openCheckout(){
+  flushSync(()=>{setDelivery(emptyDelivery);setFieldErrors({});setCheckoutStep('delivery');setCopyStatus('');setCheckoutError('')});
+  checkout.current?.showModal();
+  checkoutHeading.current?.focus();
+
+ }
+ function changeCheckoutStep(step){
+  flushSync(()=>{setCheckoutStep(step);setCheckoutError('')});
+  checkoutHeading.current?.focus();
+ }
+ function reviewDelivery(e){
+  e.preventDefault();
+  const errors={};
+  const fields=e.currentTarget.elements;
+  for(const key of ['recipient','address'])if(!delivery[key].trim())errors[key]='Renseigne ce champ.';
+  const phone=delivery.phone.replace(/[\s().-]/g,'').replace(/^00(?=\d{8,})/,'+');
+  const formattedPhone=/^\d{9}$/.test(phone)?'+224 '+delivery.phone.trim():delivery.phone.trim();
+  const validPhone=phone.startsWith('+224')?/^\+224\d{9}$/.test(phone):/^(?:\d{9}|\+[1-9]\d{7,14})$/.test(phone);
+  if(!validPhone)errors.phone='Saisis les 9 chiffres après +224, ou indique un autre indicatif.';
+  if(delivery.email.trim()&&fields.namedItem('email').validity.typeMismatch)errors.email='Vérifie le format, par exemple nom@example.test.';
+  setFieldErrors(errors);
+  const first=deliveryFields.find(([key])=>errors[key]);
+  if(first){fields.namedItem(first[0]).focus();return;}
+  const details={...delivery,phone:formattedPhone};
+  const signature=JSON.stringify({cart:Object.entries(cart).sort(),delivery:details});
+  if(checkoutAttempt.current?.signature!==signature)checkoutAttempt.current={signature,attempt:crypto.randomUUID()};
+  setDelivery(details);
+  changeCheckoutStep('review');
+ }
+ async function confirmCheckout(){
+  if(checkoutBusy.current||!checkoutAttempt.current||checkoutStep!=='review')return;
+  checkoutBusy.current=true;
+  setSending(true);
+  setCheckoutError('');
+  try{
+   const response=await fetch('/api/order-requests',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cart,delivery,attempt:checkoutAttempt.current.attempt}),signal:AbortSignal.timeout(15000)});
+   const result=await response.json().catch(()=>null);
+   if(!response.ok||!result?.reference)throw new Error(result?.error||'Impossible d’enregistrer le test. Réessaie.');
+   checkoutAttempt.current=null;
+   flushSync(()=>{setReceipt(result);setCart({});setRemoved(null);setDelivery(emptyDelivery)});
+   receiptTitle.current?.focus();
+  }catch(error){setCheckoutError(error.name==='TypeError'||error.name==='TimeoutError'?'Connexion interrompue. Réessaie : le même test ne sera pas enregistré deux fois.':error.message);}
+  finally{checkoutBusy.current=false;setSending(false);}
+ }
+ function renderCart(){
+  const items=products.filter(item=>cart[item.id]);
+  return <section className="cart-page" aria-labelledby="cart-title">
+    <header className="cart-heading">
+     <h1 id="cart-title" tabIndex="-1">Mon panier</h1>
+    </header>
+    {removed&&<div className="cart-feedback"><p><strong>{removed.item.name}</strong> retiré du panier.</p><button type="button" ref={undoButton} onClick={undoRemove}>Annuler</button></div>}
+    {items.length?<div className="cart-layout">
+     <ul className="cart-lines" aria-label="Articles du panier">{items.map(item=>{
+      const quantity=cart[item.id], canAdd=cardActionState(item.inStock,quantity,false,item.maxQuantity).canAdd;
+      return <li className="product cart-line" key={item.id}>
+       <a className="product-entry cart-entry" href={productUrl(item)} id={'cart-product-'+item.id} onClick={e=>openProduct(e,item)} aria-labelledby={'cart-name-'+item.id}>
+        <div className="media cart-art"><ProductArt item={item}/></div>
+        <div className="product-copy cart-item">
+         <h2 id={'cart-name-'+item.id}>{item.name}</h2>
+        </div>
+       </a>
+       <div className="product-info cart-controls">
+        <strong className="cart-line-amount" aria-label={'Total pour '+item.name+' : '+money(item.price*quantity)}>{money(item.price*quantity)}</strong>
+        <div className="cart-item-actions">
+         <div className="stepper" role="group" aria-label={'Quantité de '+item.name}>
+          <button type="button" onClick={()=>decrease(item)} aria-label={'Retirer un '+item.name}><Icon name="minus" size={16}/></button>
+          <span>{quantity}</span>
+          <button type="button" disabled={!canAdd} onClick={()=>update(item,1)} aria-label={'Ajouter un '+item.name}><Icon name="plus" size={16}/></button>
+         </div>
+         <button className="cart-remove" type="button" aria-label={'Retirer '+item.name+' du panier'} onClick={()=>removeLine(item)} title="Retirer du panier"><Icon name="trash" size={18}/></button>
+        </div>
+       </div>
+      </li>;
+     })}
+     <li className="cart-recap-tile"><aside className="cart-summary" aria-labelledby="cart-summary-title">
+      <div className="cart-total"><h2 id="cart-summary-title">Total du panier</h2><strong>{money(total)}</strong></div>
+      <button type="button" className="dark cart-cta cart-test-start" onClick={openCheckout}>Demande de commande (test)</button>
+     </aside></li></ul>
+    </div>:<div className="cart-empty"><span className="cart-empty-icon"><Icon name="bag" size={28}/></span><h2>Votre panier est vide</h2><p className="muted">Les produits que vous ajoutez apparaîtront ici.</p><a href="/" className="dark cart-cta" id="cart-discover" onClick={openCatalogue}>Découvrir les produits</a></div>}
+    <dialog ref={checkout} className="cart-test-dialog" aria-labelledby="test-order-title" onCancel={e=>{if(checkoutBusy.current)e.preventDefault()}} onClose={()=>{setDelivery(emptyDelivery);if(receipt){setReceipt(null);document.getElementById('cart-title')?.focus()}}}>
+     {receipt?<div className="cart-receipt">
+      <div className="cart-receipt-check" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>
+      <h2 id="test-order-title" tabIndex="-1" ref={receiptTitle}>Demande de commande de test enregistrée</h2>
+      <dl className="cart-test-totals"><div><dt>Total des produits</dt><dd>{money(receipt.subtotal)}</dd></div></dl>
+      <div className="cart-receipt-ref"><p className="cart-receipt-label">Référence de commande</p><strong ref={orderReference} className="cart-test-reference">{receipt.reference}</strong><button type="button" className="secondary cart-cta" aria-label="Copier la référence" onClick={copyOrderReference}>Copier</button><p className="cart-copy-status" role="status">{copyStatus}</p></div>
+      <p className="cart-test-disclaimer">HAFS confirmera les frais de livraison. Test uniquement : aucun paiement, aucune livraison, aucun message WhatsApp.</p>
+      <button type="button" className="dark cart-cta cart-receipt-close" onClick={()=>checkout.current?.close()}>Fermer</button>
+     </div>:checkoutStep==='delivery'?<>
+      <div className="cart-test-heading"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Coordonnées de livraison</h2><span className="cart-test-badge">Mode test</span></div>
+      <p className="cart-test-disclaimer">Utilise uniquement des coordonnées fictives : elles seront enregistrées dans la recette privée.</p>
+      <form noValidate autoComplete="off" className="cart-delivery-form" onSubmit={reviewDelivery}>
+       {deliveryFields.map(([key,label,limit,example])=>{
+        const error=fieldErrors[key];
+        return <div key={key} className="cart-delivery-field">
+         <label htmlFor={'delivery-'+key}>{label}</label><input id={'delivery-'+key} name={key} autoComplete="off" type={key==='phone'?'tel':key==='email'?'email':'text'} inputMode={key==='phone'?'tel':key==='email'?'email':undefined} maxLength={limit} required={key!=='email'} aria-invalid={error?true:undefined} aria-describedby={error?'delivery-'+key+'-error':undefined} placeholder={example} value={delivery[key]} onChange={e=>{setFieldErrors(previous=>({...previous,[key]:''}));setDelivery({...delivery,[key]:e.target.value})}}/>
+         {error&&<p id={'delivery-'+key+'-error'} role="alert" className="cart-field-error">{error}</p>}
+        </div>;
+       })}
+       <div className="cart-test-actions cart-delivery-wide"><button type="button" className="secondary cart-cta" onClick={()=>checkout.current?.close()}>Annuler</button><button className="dark cart-cta" type="submit">Voir le récapitulatif</button></div>
+      </form>
+     </>:<>
+      <div className="cart-test-heading"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Vérifier la commande</h2><span className="cart-test-badge">Mode test</span></div>
+      <div className="cart-delivery-review"><p><strong>{delivery.recipient}</strong> · {delivery.phone}</p>{delivery.email&&<p>{delivery.email}</p>}<p>{delivery.address}</p></div>
+      <ul className="cart-review-lines" aria-label="Produits commandés">{items.map(item=><li key={item.id}>{cart[item.id]} × {item.name}</li>)}</ul>
+      <dl className="cart-test-totals"><div><dt>Total des produits</dt><dd>{money(total)}</dd></div><div><dt>Frais de livraison</dt><dd>À confirmer par HAFS</dd></div><div><dt>Paiement</dt><dd>À la livraison (simulé)</dd></div></dl>
+      <p className="cart-test-disclaimer">HAFS confirmera les frais de livraison. Test uniquement : aucun paiement, aucune livraison, aucun message WhatsApp.</p>
+      {checkoutError&&<p role="alert">{checkoutError}</p>}
+      <div className="cart-test-actions"><button type="button" className="secondary cart-cta" disabled={sending} onClick={()=>changeCheckoutStep('delivery')}>Modifier les coordonnées</button><button type="button" className="dark cart-cta" disabled={sending} onClick={confirmCheckout}>{sending?'Enregistrement…':'Envoyer la demande (test)'}</button></div>
+     </>}
+    </dialog>
+   </section>;
+ }
+ function renderProducts(items,label){
+  return <ul className="products" aria-label={label}>{items.map(p=><li className="product" key={p.id}>
+   <a className="product-entry" href={productUrl(p)} id={'card-'+p.id} aria-labelledby={'card-title-'+p.id} onClick={e=>openProduct(e,p)}>
+    <div className="media"><ProductArt item={p}/></div>
+    <div className="product-copy"><h2 id={'card-title-'+p.id}>{p.name}</h2><p className="product-description">{p.description}</p></div>
+   </a>
+   <div className="product-info"><CardActions item={p} quantity={cart[p.id]??0} onAdd={()=>update(p,1)} onDiscuss={user?()=>location.assign(contactUrl):undefined}/></div>
+  </li>)}</ul>;
+ }
+ return <>
+  <a className="skip" href={'#'+routeFocus(path)}>{isCatalogue?"Aller au catalogue":isCart?"Aller au panier":isLogin?"Aller à la connexion":isSignup?"Aller à l’inscription":isProfile?"Aller au profil":isOrders?"Aller à mes achats":"Aller au produit"}</a>
+  <div className="sample-banner">Boutique de test · Commandes simulées</div>
+  <header className="shop-header">
+   {searchOpen? <div className="shell header-inner is-searching">{renderSearch(mobileInput)}<button className="nav-icon search-close" type="button" onClick={()=>toggleSearch(false)} aria-label="Fermer la recherche"><Icon name="close"/></button></div>:
+   <div className="shell header-inner">
+    <a href="/" className="brand" aria-label="Boutique HAFS"><img src="/assets/hafs.svg" width="80" height="38" alt="HAFS"/></a>
+    {renderSearch(desktopInput,true)}
+    <div className="nav-actions">
+     <button className="nav-icon search-open" type="button" ref={mobileTrigger} onClick={()=>toggleSearch(true)} aria-label="Ouvrir la recherche"><Icon name="search"/></button>
+     <a className="nav-icon bag" id="nav-cart" href="/panier" aria-current={isCart?"page":undefined} onClick={openCart} aria-label={count?'Panier : '+count+' article'+(count===1?'':'s'):'Panier vide'}><Icon name="bag"/>{count>0&&<span className="bag-count" aria-hidden="true">{count}</span>}</a>
+     <ProfileMenu key={path} path={path} user={user} photoVersion={navbarPhoto} onLogout={logoutUi}/>
+    </div>
+   </div>}
+  </header>
+  <main className="shell">
+   {isSignup?<CustomerSignIn/>:isLogin?<CustomerLogin/>:isProfile?<CustomerProfile/>:isOrders?<CustomerOrders user={user}/>:isCart?(catalogue?renderCart():<p className="catalogue-empty" role="status">{catalogueMessage}</p>):isCatalogue?<section id="catalogue" className="catalogue" tabIndex="-1" aria-labelledby="catalogue-title">
+    <h1 className="sr-only" id="catalogue-title">Parfums</h1><p className="sr-only" role="status">{results.length} parfum{results.length!==1?'s':''}</p>
+    {!catalogue?<p className="catalogue-empty" role="status">{catalogueMessage}</p>:results.length?renderProducts(results,'Produits'):!products.length?<div className="catalogue-empty"><h2>Les produits arrivent bientôt</h2><p>Le catalogue HAFS est en préparation.</p></div>:<div className="catalogue-empty"><h2>Aucun produit trouvé</h2><p>Essaie un autre nom ou une note olfactive.</p><button className="outline" type="button" onClick={()=>setQuery('')}>Effacer la recherche</button></div>}
+   </section>:<div className="product-page">
+    {!catalogue?<p className="catalogue-empty" role="status">{catalogueMessage}</p>:product?<><article className="product-hero" aria-labelledby="product-title">
+     <div className="product-hero-art"><ProductArt item={product} detail/></div>
+     <div className="product-hero-info">
+      <div className="product-content">
+       <div className="product-summary">
+        <h1 id="product-title" tabIndex="-1">{product.name}</h1>
+        <p className="product-hero-description">{product.description}</p>
+        <ul className="product-social" aria-label="Avis et ventes">
+         <li>{social.reviews}</li><li>{social.sales}</li>
+        </ul>
+       </div>
+      </div>
+      <span className="product-divider" aria-hidden="true"/>
+      <section className="product-payment" aria-label="Paiement">
+        <h2 className="payment-title"><Icon name="delivery" size={20}/>Paiement à la livraison</h2>
+        <p className="payment-description">Commandez maintenant, payez à la réception.</p>
+        <h3 className="payment-methods-title" id="payment-methods-title">Moyens de paiement</h3>
+        <ul className="payment-methods" aria-labelledby="payment-methods-title">
+         {[['Orange Money','orange.svg'],['MoMo','momo.webp'],['PayCard','paycard.png'],['Kulu','kulu.svg']].map(([name,file])=>
+          <li key={name}><img src={'/assets/pay-'+file} alt={name} decoding="async"/></li>
+         )}
+        </ul>
+       </section>
+       <section className="product-purchase" aria-label="Achat">
+        {(cart[product.id]??0)>0&&<p className="product-cart-confirmation">{cart[product.id]} dans le panier</p>}
+        <div className="product-buy-row">
+         <strong className="product-price">{money(product.price)}</strong>
+         <div className="product-action-buttons">
+          <button className="dark" type="button" disabled={!cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd} onClick={()=>update(product,1)}><CardIcon name={cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd?'add':'bag'}/>{!product.inStock?'Rupture de stock':(cart[product.id]??0)>=product.maxQuantity?'Quantité maximale atteinte':'Ajouter au panier'}</button>
+          {user&&<button className="dark product-discuss" type="button" onClick={()=>location.assign(contactUrl)}><CardIcon name="chat"/>Discuter</button>}
+         </div>
+        </div>
+       </section>
+     </div>
+    </article>
+    {!!recommendations.length&&<section className="related-products" aria-label="Parfums suggérés">
+     {renderProducts(recommendations,'Autres parfums')}
+    </section>}</>:<section className="catalogue-empty"><h1 id="product-title" tabIndex="-1">Parfum introuvable</h1><p>Reviens au catalogue pour découvrir les parfums disponibles.</p></section>}
+   </div>}
+  </main>
+  <ShopFooter catalogueHref={isCatalogue?"#catalogue":"/#catalogue"}/>
+  <p className="sr-only" role="status">{notice}</p>
+
+
+ </>
+}
+createRoot(document.getElementById('root')).render(<App/>);

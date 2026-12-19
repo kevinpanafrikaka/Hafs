@@ -1,0 +1,98 @@
+import json, os, re
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+origin='https://127.0.0.1:'+os.environ.get('HAFS_AUTH_TEST_PORT','4194')
+email='auth-ui@example.org'
+password='HAFS-fictif-E2E-17'
+inbox=Path(os.environ['HAFS_FIXTURE_INBOX'])
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote'])
+ context=browser.new_context(ignore_https_errors=True,viewport={'width':390,'height':790})
+ context.add_cookies([{'name':'__Host-hafs_review','value':os.environ['HAFS_FIXTURE_COOKIE'],'url':origin,'secure':True,'httpOnly':True}])
+ page=context.new_page()
+ page.goto(origin+'/connexion')
+ page.get_by_role('link',name='S’inscrire',exact=True).click()
+ page.wait_for_url('**/inscription')
+ page.locator('#signup-first').fill('Aïcha')
+ page.locator('#signup-last').fill('Diallo')
+ page.locator('#signup-email').fill(email)
+ assert not page.locator('#signup-password').count()
+ page.get_by_role('button',name='Recevoir le code').click()
+ page.get_by_role('heading',name='Vérifier ton e-mail').wait_for()
+ assert email in page.locator('main').inner_text()
+ page.get_by_role('button',name='Modifier l’adresse').click()
+ assert page.locator('#signup-email').input_value()==email
+ page.get_by_role('button',name='Recevoir le code').click()
+ page.get_by_role('heading',name='Vérifier ton e-mail').wait_for()
+ for width in (320,390,768,1366):
+  page.set_viewport_size({'width':width,'height':850})
+  assert page.evaluate('document.documentElement.scrollWidth === window.innerWidth')
+  assert page.get_by_role('button',name='Renvoyer le code').bounding_box()['height']>=44
+ page.get_by_role('button',name='Renvoyer le code').click()
+ page.get_by_role('status').filter(has_text='Nouveau code envoyé').wait_for()
+ assert page.locator('#signin-code').evaluate('(e)=>e===document.activeElement')
+ code=re.search(r'\b\d{6}\b',json.loads(inbox.read_text())['textContent']).group(0)
+ assert code not in page.locator('main').inner_text()
+ field=page.get_by_label('Code à 6 chiffres')
+ page.set_viewport_size({'width':390,'height':790})
+ field.fill('000000')
+ page.get_by_role('button',name='Vérifier le code').click()
+ page.get_by_role('alert').wait_for()
+ assert not page.locator('#signup-password').count()
+ field.fill(code)
+ page.get_by_role('button',name='Vérifier le code').click()
+ page.get_by_role('heading',name='Créer ton mot de passe').wait_for()
+ primary=page.locator('#signup-password')
+ repeat=page.get_by_label('Répéter le mot de passe',exact=True)
+ for width in (320,390,768,1024,1366):
+  page.set_viewport_size({'width':width,'height':850})
+  assert page.evaluate('document.documentElement.scrollWidth === window.innerWidth')
+  first_box, second_box=primary.bounding_box(),repeat.bounding_box()
+  assert (abs(first_box['y']-second_box['y'])<1)==(width>=1024)
+ primary.fill(password)
+ repeat.fill(password+'typo')
+ page.get_by_role('button',name='Afficher la confirmation du mot de passe').click()
+ assert repeat.get_attribute('type')=='text' and primary.get_attribute('type')=='password'
+ page.get_by_role('button',name='Masquer la confirmation du mot de passe').click()
+ finish_requests=[]
+ page.on('request',lambda request: finish_requests.append(request.post_data_json) if request.url.endswith('/signup/finish') else None)
+ page.get_by_role('button',name='Créer mon compte').click()
+ page.get_by_role('alert').filter(has_text='ne correspondent pas').wait_for()
+ assert repeat.get_attribute('aria-invalid')=='true' and not finish_requests
+ repeat.fill(password)
+ assert not page.locator('#signup-phone').evaluate('(e)=>e.required')
+ page.get_by_role('button',name='Créer mon compte').click()
+ page.wait_for_url('**/profil')
+ page.get_by_role('heading',name='Profil',exact=True).wait_for()
+ assert len(finish_requests)==1 and set(finish_requests[0])=={'proof','password'}
+ page.get_by_text('Aïcha Diallo',exact=True).wait_for()
+ page.get_by_text(email,exact=True).wait_for()
+ page.reload()
+ page.get_by_text(email,exact=True).wait_for()
+ page.get_by_role('button',name='Profil',exact=True).click()
+ page.get_by_role('button',name='Se déconnecter').click()
+ page.wait_for_url(origin+'/')
+ page.goto(origin+'/panier')
+ page.get_by_role('button',name='Profil',exact=True).click()
+ page.get_by_role('link',name='Se connecter',exact=True).click()
+ page.wait_for_url('**/connexion?retour=%2Fpanier')
+ page.locator('#login-email').fill(email)
+ page.locator('#login-password').fill('bad-password')
+ page.get_by_role('button',name='Se connecter',exact=True).click()
+ page.get_by_role('alert').wait_for()
+ page.locator('#login-password').fill(password)
+ page.get_by_role('button',name='Se connecter',exact=True).click()
+ page.wait_for_url(origin+'/panier')
+ page.reload()
+ page.get_by_role('button',name='Profil',exact=True).click()
+ logout=page.get_by_role('button',name='Se déconnecter')
+ logout.wait_for()
+ assert page.locator('#profile-options').get_by_role('listitem').all_text_contents()==['Profil','Mes achats','Aide','Se déconnecter']
+ assert logout.locator('svg').count()==1
+ assert logout.evaluate('(el)=>getComputedStyle(el).color')=='rgb(163, 22, 37)'
+ page.get_by_role('button',name='Se déconnecter').click()
+ page.locator('#profile-options').wait_for(state='hidden')
+ page.get_by_role('button',name='Profil',exact=True).click()
+ page.get_by_role('link',name='Se connecter',exact=True).wait_for()
+ print('OK: parcours de l’inscription jusqu’à la session, au rechargement et à la déconnexion.')
