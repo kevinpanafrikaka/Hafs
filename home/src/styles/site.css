@@ -2124,3 +2124,10 @@ main {
   .x-eye { width: 1.55rem; height: 1.55rem; }
   .x-eye svg { width: 0.95rem; height: 0.95rem; }
 }
+
+/* Fondu de la section crème vers la section Collection (noire), validé par Kevin.
+   La marge basse garde le lien « L’histoire de Hafsa » hors du dégradé. */
+.universe-band {
+  padding-bottom: 5rem;
+  background: linear-gradient(#f5f0e8 0, #f5f0e8 calc(100% - 7rem), #000 100%);
+}
