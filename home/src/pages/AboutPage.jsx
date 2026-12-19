@@ -97,7 +97,7 @@ export default function AboutPage() {
         </picture>
         <div className="about-shop-panel">
           <h2 id="about-shop-title">Quelle création <em>vous ressemble ?</em></h2>
-          <p>Retrouvez la collection HAFS et explorez les senteurs à votre rythme.</p>
+          <p>Retrouvez la boutique HAFS et explorez les senteurs à votre rythme.</p>
           <a className="button about-shop-button" href={STORE_URL}>Voir la boutique</a>
         </div>
       </section>
