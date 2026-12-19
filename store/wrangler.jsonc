@@ -5,8 +5,8 @@
 {
   "name": "store",
   "main": "worker/index.js",
-  // À vérifier dans le tableau de bord (store → Paramètres → Runtime).
-  "compatibility_date": "2026-11-20",
+  // Même date que dans le tableau de bord (vérifiée par Kevin le 19/12/2026).
+  "compatibility_date": "2026-11-30",
   // Le code utilise node:crypto (scrypt, createHmac) et Buffer.
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
@@ -38,8 +38,8 @@
   // Garde les variables déjà réglées dans le tableau de bord au lieu de les effacer.
   "keep_vars": true
 
-  // Secrets attendus (réglés dans le tableau de bord, jamais ici) :
-  // REVIEW_KEY, CUSTOMER_PASSWORD_PEPPER, BREVO_API_KEY.
-  // Variables facultatives : BREVO_SENDER_EMAIL, REVIEW_UNTIL, ORDER_REQUESTS_TEST
+  // Secrets réglés dans le tableau de bord (jamais ici) : REVIEW_KEY, CUSTOMER_PASSWORD_PEPPER.
+  // Pour ouvrir les inscriptions plus tard : secret BREVO_API_KEY + variable BREVO_SENDER_EMAIL.
+  // Variable facultative : ORDER_REQUESTS_TEST
   // (ORDER_REQUESTS_TEST ne doit jamais valoir "enabled" en production).
 }
