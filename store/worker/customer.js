@@ -77,7 +77,7 @@ export async function customerApi(req,env,ctx){
    if(action==='orders'){
     const account=await profileRow(req,db,'c.id');
     if(!account)throw err('Connecte-toi pour retrouver tes achats.',401);
-    const rows=await db.prepare('SELECT reference,created_at AS createdAt,subtotal_gnf AS subtotal,lines FROM test_orders WHERE customer_id=? ORDER BY created_at DESC,reference DESC LIMIT 50').bind(account.id).all();
+    const rows=await db.prepare('SELECT reference,created_at AS createdAt,subtotal_gnf AS subtotal,lines FROM orders WHERE customer_id=? ORDER BY created_at DESC,reference DESC LIMIT 50').bind(account.id).all();
     return json({orders:rows.results.map(({lines,...order})=>({...order,lines:JSON.parse(lines)}))});
    }
    if(action==='profile')return json({user:await profileRow(req,db,profileColumns)});

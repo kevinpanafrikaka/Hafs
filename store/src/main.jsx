@@ -4,6 +4,7 @@ import {flushSync} from 'react-dom';
 import {selectProducts,money,cardActionState, productAt,productUrl,relatedProducts,productSocialSummary} from './catalogue';
 import './style.css';
 import ShopFooter,{contactUrl} from './ShopFooter';
+import {useSiteSettings} from './site-settings.js';
 import CustomerSignIn from './CustomerSignIn';
 import CustomerLogin from './CustomerLogin';
 import CustomerProfile from './CustomerProfile';
@@ -77,7 +78,7 @@ const emptyDelivery={recipient:'',phone:'',email:'',address:''};
 const deliveryFields=[
  ['recipient','Nom et prénom',80,'Aïcha Diallo'],
  ['phone','Numéro de téléphone',24,'+224 6XX XX XX XX'],
- ['email','E-mail (facultatif)',254,'nom@example.test'],
+ ['email','E-mail (facultatif)',254,'nom@exemple.com'],
  ['address','Adresse de livraison',140,'Kipé, portail noir'],
 ];
 function App(){
@@ -110,6 +111,7 @@ function App(){
  const checkout=useRef(null), checkoutAttempt=useRef(null), checkoutBusy=useRef(false), receiptTitle=useRef(null);
  const [copyStatus,setCopyStatus]=useState('');
  const [delivery,setDelivery]=useState(emptyDelivery),[checkoutStep,setCheckoutStep]=useState('delivery');
+ const settings=useSiteSettings();
  const checkoutHeading=useRef(null);
  const [fieldErrors,setFieldErrors]=useState({});
  const orderReference=useRef(null);
@@ -244,7 +246,7 @@ function App(){
   const formattedPhone=/^\d{9}$/.test(phone)?'+224 '+delivery.phone.trim():delivery.phone.trim();
   const validPhone=phone.startsWith('+224')?/^\+224\d{9}$/.test(phone):/^(?:\d{9}|\+[1-9]\d{7,14})$/.test(phone);
   if(!validPhone)errors.phone='Saisis les 9 chiffres après +224, ou indique un autre indicatif.';
-  if(delivery.email.trim()&&fields.namedItem('email').validity.typeMismatch)errors.email='Vérifie le format, par exemple nom@example.test.';
+  if(delivery.email.trim()&&fields.namedItem('email').validity.typeMismatch)errors.email='Vérifie le format, par exemple nom@exemple.com.';
   setFieldErrors(errors);
   const first=deliveryFields.find(([key])=>errors[key]);
   if(first){fields.namedItem(first[0]).focus();return;}
@@ -262,11 +264,15 @@ function App(){
   try{
    const response=await fetch('/api/order-requests',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cart,delivery,attempt:checkoutAttempt.current.attempt}),signal:AbortSignal.timeout(15000)});
    const result=await response.json().catch(()=>null);
-   if(!response.ok||!result?.reference)throw new Error(result?.error||'Impossible d’enregistrer le test. Réessaie.');
+   if(!response.ok||!result?.reference)throw new Error(result?.error||'Impossible d’enregistrer la commande. Réessaie.');
    checkoutAttempt.current=null;
-   flushSync(()=>{setReceipt(result);setCart({});setRemoved(null);setDelivery(emptyDelivery)});
+   // Message WhatsApp déjà rédigé : référence, produits, total et coordonnées de livraison.
+   const lines=products.filter(item=>cart[item.id]).map(item=>'- '+cart[item.id]+' × '+item.name);
+   const message=['Bonjour HAFS, voici ma commande '+result.reference+' :',...lines,'Total des produits : '+money(result.subtotal),'','Nom : '+delivery.recipient,'Téléphone : '+delivery.phone,'Adresse : '+delivery.address].join('\n');
+   const whatsappUrl='https://wa.me/'+settings.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(message);
+   flushSync(()=>{setReceipt({...result,whatsappUrl});setCart({});setRemoved(null);setDelivery(emptyDelivery)});
    receiptTitle.current?.focus();
-  }catch(error){setCheckoutError(error.name==='TypeError'||error.name==='TimeoutError'?'Connexion interrompue. Réessaie : le même test ne sera pas enregistré deux fois.':error.message);}
+  }catch(error){setCheckoutError(error.name==='TypeError'||error.name==='TimeoutError'?'Connexion interrompue. Réessaie : la même commande ne sera pas enregistrée deux fois.':error.message);}
   finally{checkoutBusy.current=false;setSending(false);}
  }
  function renderCart(){
@@ -301,20 +307,20 @@ function App(){
      })}
      <li className="cart-recap-tile"><aside className="cart-summary" aria-labelledby="cart-summary-title">
       <div className="cart-total"><h2 id="cart-summary-title">Total du panier</h2><strong>{money(total)}</strong></div>
-      <button type="button" className="dark cart-cta cart-test-start" onClick={openCheckout}>Demande de commande (test)</button>
+      <button type="button" className="dark cart-cta cart-test-start" onClick={openCheckout}>Commander</button>
      </aside></li></ul>
     </div>:<div className="cart-empty"><span className="cart-empty-icon"><Icon name="bag" size={28}/></span><h2>Votre panier est vide</h2><p className="muted">Les produits que vous ajoutez apparaîtront ici.</p><a href="/" className="dark cart-cta" id="cart-discover" onClick={openCatalogue}>Découvrir les produits</a></div>}
     <dialog ref={checkout} className="cart-test-dialog" aria-labelledby="test-order-title" onCancel={e=>{if(checkoutBusy.current)e.preventDefault()}} onClose={()=>{setDelivery(emptyDelivery);if(receipt){setReceipt(null);document.getElementById('cart-title')?.focus()}}}>
      {receipt?<div className="cart-receipt">
       <div className="cart-receipt-check" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>
-      <h2 id="test-order-title" tabIndex="-1" ref={receiptTitle}>Demande de commande de test enregistrée</h2>
+      <h2 id="test-order-title" tabIndex="-1" ref={receiptTitle}>Commande enregistrée</h2>
       <dl className="cart-test-totals"><div><dt>Total des produits</dt><dd>{money(receipt.subtotal)}</dd></div></dl>
       <div className="cart-receipt-ref"><p className="cart-receipt-label">Référence de commande</p><strong ref={orderReference} className="cart-test-reference">{receipt.reference}</strong><button type="button" className="secondary cart-cta" aria-label="Copier la référence" onClick={copyOrderReference}>Copier</button><p className="cart-copy-status" role="status">{copyStatus}</p></div>
-      <p className="cart-test-disclaimer">HAFS confirmera les frais de livraison. Test uniquement : aucun paiement, aucune livraison, aucun message WhatsApp.</p>
-      <button type="button" className="dark cart-cta cart-receipt-close" onClick={()=>checkout.current?.close()}>Fermer</button>
+      <p className="cart-test-disclaimer">Dernière étape : envoyez votre commande à HAFS sur WhatsApp pour confirmer la livraison. Paiement à la livraison.</p>
+      <a className="dark cart-cta cart-whatsapp" href={receipt.whatsappUrl} target="_blank" rel="noopener noreferrer">Envoyer sur WhatsApp</a>
+      <button type="button" className="secondary cart-cta cart-receipt-close" onClick={()=>checkout.current?.close()}>Fermer</button>
      </div>:checkoutStep==='delivery'?<>
-      <div className="cart-test-heading"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Coordonnées de livraison</h2><span className="cart-test-badge">Mode test</span></div>
-      <p className="cart-test-disclaimer">Utilise uniquement des coordonnées fictives : elles seront enregistrées dans la recette privée.</p>
+      <div className="cart-test-heading"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Coordonnées de livraison</h2></div>
       <form noValidate autoComplete="off" className="cart-delivery-form" onSubmit={reviewDelivery}>
        {deliveryFields.map(([key,label,limit,example])=>{
         const error=fieldErrors[key];
@@ -326,13 +332,13 @@ function App(){
        <div className="cart-test-actions cart-delivery-wide"><button type="button" className="secondary cart-cta" onClick={()=>checkout.current?.close()}>Annuler</button><button className="dark cart-cta" type="submit">Voir le récapitulatif</button></div>
       </form>
      </>:<>
-      <div className="cart-test-heading"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Vérifier la commande</h2><span className="cart-test-badge">Mode test</span></div>
+      <div className="cart-test-heading"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Vérifier la commande</h2></div>
       <div className="cart-delivery-review"><p><strong>{delivery.recipient}</strong> · {delivery.phone}</p>{delivery.email&&<p>{delivery.email}</p>}<p>{delivery.address}</p></div>
       <ul className="cart-review-lines" aria-label="Produits commandés">{items.map(item=><li key={item.id}>{cart[item.id]} × {item.name}</li>)}</ul>
-      <dl className="cart-test-totals"><div><dt>Total des produits</dt><dd>{money(total)}</dd></div><div><dt>Frais de livraison</dt><dd>À confirmer par HAFS</dd></div><div><dt>Paiement</dt><dd>À la livraison (simulé)</dd></div></dl>
-      <p className="cart-test-disclaimer">HAFS confirmera les frais de livraison. Test uniquement : aucun paiement, aucune livraison, aucun message WhatsApp.</p>
+      <dl className="cart-test-totals"><div><dt>Total des produits</dt><dd>{money(total)}</dd></div><div><dt>Frais de livraison</dt><dd>À confirmer par HAFS</dd></div><div><dt>Paiement</dt><dd>À la livraison</dd></div></dl>
+      <p className="cart-test-disclaimer">Après l’envoi, vous confirmerez votre commande avec HAFS sur WhatsApp (frais de livraison et rendez-vous).</p>
       {checkoutError&&<p role="alert">{checkoutError}</p>}
-      <div className="cart-test-actions"><button type="button" className="secondary cart-cta" disabled={sending} onClick={()=>changeCheckoutStep('delivery')}>Modifier les coordonnées</button><button type="button" className="dark cart-cta" disabled={sending} onClick={confirmCheckout}>{sending?'Enregistrement…':'Envoyer la demande (test)'}</button></div>
+      <div className="cart-test-actions"><button type="button" className="secondary cart-cta" disabled={sending} onClick={()=>changeCheckoutStep('delivery')}>Modifier les coordonnées</button><button type="button" className="dark cart-cta" disabled={sending} onClick={confirmCheckout}>{sending?'Envoi…':'Envoyer la commande'}</button></div>
      </>}
     </dialog>
    </section>;
@@ -405,7 +411,7 @@ function App(){
     </section>}</>:<section className="catalogue-empty"><h1 id="product-title" tabIndex="-1">Parfum introuvable</h1><p>Reviens au catalogue pour découvrir les parfums disponibles.</p></section>}
    </div>}
   </main>
-  <ShopFooter catalogueHref={isCatalogue?"#catalogue":"/#catalogue"}/>
+  <ShopFooter catalogueHref={isCatalogue?"#catalogue":"/#catalogue"} settings={settings}/>
   <p className="sr-only" role="status">{notice}</p>
 
 

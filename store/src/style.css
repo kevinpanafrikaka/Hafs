@@ -236,3 +236,6 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .cart-delivery-field input[aria-invalid=true]{border:2px solid var(--ink)}
 
 .profile-menu-error{padding:.45rem .7rem;color:var(--muted);overflow-wrap:anywhere}
+.cart-whatsapp{justify-self:stretch;width:100%;display:flex;justify-content:center;align-items:center;text-decoration:none;text-align:center}
+.cart-receipt .secondary{background:#fff;border:1px solid var(--line);border-radius:.45rem;padding:.6rem .9rem}
+.cart-receipt .secondary:hover{background:#f0f0f0}

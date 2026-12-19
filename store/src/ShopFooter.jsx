@@ -1,51 +1,11 @@
-import React,{useEffect,useState} from 'react';
+import React from 'react';
+import {socialPlatforms,formatPhone} from './site-settings.js';
 import './footer.css';
 
 const vitrine = 'https://home.hafsa.workers.dev';
 export const contactUrl = vitrine + '/contact/';
 // Mêmes liens que le pied de page de la vitrine (Accueil, Notre histoire, Boutique, Contact).
 const footerLinks = [['Accueil', vitrine + '/'], ['Notre histoire', vitrine + '/a-propos/'], ['Contact', contactUrl]];
-// Réseaux acceptés, avec les seuls domaines autorisés (mêmes règles que l'admin et la vitrine).
-const socialPlatforms = [
-  ['instagram','Instagram',['instagram.com','www.instagram.com']],
-  ['facebook','Facebook',['facebook.com','www.facebook.com','m.facebook.com']],
-  ['tiktok','TikTok',['tiktok.com','www.tiktok.com','vm.tiktok.com']],
-];
-// Valeurs affichées tant que /api/site-settings n'a pas répondu (ou en cas d'erreur).
-const defaults = {email:'contact@hafs.com', phone:'+224620747534', location:'Conakry, Guinée', socials:{}};
-
-function cleanSocial(value, hosts){
-  if(typeof value!=='string'||value.length>500)return '';
-  try{const u=new URL(value);return u.protocol==='https:'&&hosts.includes(u.hostname)&&!u.port&&!u.username&&!u.password&&u.pathname!=='/'?u.href:'';}catch{return '';}
-}
-// Nettoie la réponse du serveur : une valeur invalide est remplacée par la valeur par défaut.
-function normalize(raw){
-  const email=typeof raw?.email==='string'?raw.email.trim():defaults.email;
-  const phone=typeof raw?.phone==='string'?raw.phone.replace(/\s+/g,''):defaults.phone;
-  return {
-    email: email===''||/^[a-z0-9._+%-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)?email:defaults.email,
-    phone: phone===''||/^\+[1-9][0-9]{6,14}$/.test(phone)?phone:defaults.phone,
-    location: typeof raw?.location==='string'?raw.location.trim().slice(0,180):defaults.location,
-    socials: Object.fromEntries(socialPlatforms.map(([key,,hosts])=>[key,cleanSocial(raw?.socials?.[key],hosts)])),
-  };
-}
-// +224620747534 → +224 620 74 75 34
-const formatPhone=phone=>phone.replace(/^(\+224)(\d{3})(\d{2})(\d{2})(\d{2})$/,'$1 $2 $3 $4 $5');
-
-// Coordonnées réglées dans l'admin (Réglages du site → Publier), les mêmes que sur la vitrine.
-function useSiteSettings(){
-  const [settings,setSettings]=useState(defaults);
-  useEffect(()=>{
-    const controller=new AbortController();
-    fetch('/api/site-settings',{headers:{Accept:'application/json'},signal:controller.signal})
-      .then(r=>r.ok?r.json():null)
-      .then(data=>{if(data&&!controller.signal.aborted)setSettings(normalize(data));})
-      .catch(()=>{});
-    return ()=>controller.abort();
-  },[]);
-  return settings;
-}
-
 function SocialIcon({ platform }) {
   return <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     {platform === 'instagram' && <g fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><circle cx="12" cy="12" r="3.7" /><circle cx="17.2" cy="6.9" r=".8" fill="currentColor" stroke="none" /></g>}
@@ -61,8 +21,7 @@ function ContactIcon({ name }) {
     {name === 'location' && <><path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>}
   </svg>;
 }
-export default function ShopFooter({catalogueHref="#catalogue"}){
- const settings=useSiteSettings();
+export default function ShopFooter({catalogueHref="#catalogue",settings}){
  const links=[footerLinks[0],footerLinks[1],['Boutique',catalogueHref],footerLinks[2]];
  return <footer className="shop-footer">
   <div className="shell footer-layout">

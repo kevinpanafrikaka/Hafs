@@ -16,7 +16,7 @@ function node(id){return els[id]??=(new class{
 const tabs=['contact','social'].map(k=>{const el=node('site-tab-'+k);el.setAttribute('aria-controls','site-panel-'+k);return el;});
 const form=node('site');
 form.querySelectorAll=()=>tabs;
-form.elements=Object.fromEntries(['email','phone','location','instagram','facebook','tiktok'].map(k=>[k,node(k)]));
+form.elements=Object.fromEntries(['email','phone','whatsapp','location','instagram','facebook','tiktok'].map(k=>[k,node(k)]));
 const base={email:'fixture@example.org',phone:'+224610000000',location:'Conakry',hero:{image:'/media/test.webp',video:''},socials:{instagram:'',facebook:'',tiktok:''}};
 let state={draft:structuredClone(base),live:structuredClone(base),rev:1};
 const scope=vm.createContext({$:node,siteState:undefined,successToast(){},api:async(path,payload)=>{

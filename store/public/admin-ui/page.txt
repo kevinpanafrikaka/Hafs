@@ -129,7 +129,8 @@
        <h2>Coordonnées HAFS</h2><p>Les coordonnées affichées sur le site public.</p>
        <div class="site-grid">
         <label>E-mail public<input name="email" type="email" autocomplete="email" maxlength="180" placeholder="contact@exemple.com"></label>
-        <label>Téléphone<input name="phone" type="tel" autocomplete="tel" placeholder="+224 629 536 227" maxlength="24"></label>
+        <label>Téléphone<input name="phone" type="tel" autocomplete="tel" placeholder="+224 620 74 75 34" maxlength="24"></label>
+        <label>WhatsApp<input name="whatsapp" type="tel" autocomplete="off" placeholder="+224 620 74 75 34" maxlength="24"></label>
         <label class="site-full-width">Localisation<input name="location" placeholder="Conakry, Guinée" maxlength="180"></label>
        </div>
       </section>

@@ -16,13 +16,17 @@ function social(raw,network){
 export function cleanSite(x){
  if(typeof x.email!=='string'||x.email.length>180||typeof x.phone!=='string'||typeof x.location!=='string'||x.location.length>180)return null;
  const email=x.email.trim(),phone=x.phone.replace(/\s+/g,''),location=x.location.trim();
+ // WhatsApp : facultatif (les anciens réglages ne l'ont pas), même format international que le téléphone.
+ if(x.whatsapp!==undefined&&typeof x.whatsapp!=='string')return null;
+ const whatsapp=(x.whatsapp??'').replace(/\s+/g,'');
+ if(whatsapp&&!/^\+[1-9][0-9]{6,14}$/.test(whatsapp))return null;
  if(email&&!/^[a-z0-9._+%-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email))return null;
  if(phone&&!/^\+[1-9][0-9]{6,14}$/.test(phone))return null;
  const socials=Object.fromEntries(Object.keys(hosts).map(k=>[k,social(x.socials?.[k],k)]));
  if(Object.values(socials).some(v=>v===null))return null;
  const image=x.hero?.image,video=x.hero?.video;
  if(typeof image!=='string'||typeof video!=='string'||(image&&!mediaPath.test(image))||(video&&!videoPath.test(video)))return null;
- return JSON.stringify({email,phone,location,socials,hero:{image,video}});
+ return JSON.stringify({email,phone,whatsapp,location,socials,hero:{image,video}});
 }
 export async function readSite(db,withDraft=false){
  const q=await db.prepare(withDraft?'SELECT draft,live,rev FROM site_content WHERE id=1':'SELECT live FROM site_content WHERE id=1').first();

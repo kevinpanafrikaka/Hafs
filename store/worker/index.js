@@ -18,7 +18,7 @@ const shop={async fetch(request,env,ctx){
  if(target==='/api/customer/mail-check')return new Response(null,{status:404});
  if(target.startsWith('/api/customer/signup/')&&!env.BREVO_API_KEY)return Response.json({error:'Les inscriptions ne sont pas encore ouvertes.'},{status:503,headers:{'cache-control':'no-store'}});
  if(target.startsWith('/api/customer/'))return customerApi(request,env,ctx);
- // Coupée par défaut : répond 503 tant que ORDER_REQUESTS_TEST ne vaut pas "enabled".
+ // Commandes : répond 503 tant que ORDER_REQUESTS ne vaut pas "enabled".
  if(target==='/api/order-requests')return createOrderRequest(request,env);
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Méthode non autorisée',{status:405,headers:{Allow:'GET, HEAD'}});
  const url=new URL(request.url),path=url.pathname;
