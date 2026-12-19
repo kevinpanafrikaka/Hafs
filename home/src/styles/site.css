@@ -1981,3 +1981,12 @@ main {
 .universe-link:is(:hover, :focus-visible) {
   text-decoration-thickness: 2px;
 }
+
+/* Hiérarchie : le titre de la section reste plus petit que celui du hero (70 px max). */
+.universe-section h2 {
+  font-size: clamp(2.4rem, 3.6vw, 4rem);
+}
+/* Alignement : le hero utilise la même largeur que le menu et les sections (100rem). */
+.masthead .hero {
+  width: min(100%, 100rem);
+}
