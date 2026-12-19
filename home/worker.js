@@ -4,6 +4,20 @@ const methods = ['GET', 'HEAD'];
 const noCache = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 export default {async fetch(request,env) {
  const {pathname:path} = new URL(request.url);
+ // Coordonnées réglées dans l'admin de la boutique : on les demande au Worker store.
+ if (path === '/api/site-settings') {
+  if (!methods.includes(request.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD',...noCache}});
+  try {
+   const response = await env.STORE.fetch(new Request(store+path,{method:'GET'}));
+   if (!response.ok) throw new Error('Réglages indisponibles');
+   const {email,phone,location,socials} = await response.json();
+   const body = JSON.stringify({email,phone,location,socials});
+   return new Response(request.method === 'HEAD' ? null : body,{headers:{'Content-Type':'application/json',...noCache}});
+  } catch {
+   // La vitrine garde alors ses coordonnées par défaut.
+   return Response.json({error:'Réglages momentanément indisponibles.'},{status:503,headers:noCache});
+  }
+ }
  if (path === '/api/catalogue' || mediaPath.test(path)) {
   if (!methods.includes(request.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD',...noCache}});
   try {
