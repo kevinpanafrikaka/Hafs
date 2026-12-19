@@ -1,7 +1,6 @@
 import {adminModule} from './admin.js';
 import {customerApi} from './customer.js';
-import {protect} from './gate.js';
-import {createTestOrder,createOrderRequest} from './orders.js';
+import {createOrderRequest} from './orders.js';
 import {publishedCatalogueRoute} from './published-catalogue.js';
 import {publicSiteSettingsRoute} from './public-site-settings.js';
 // The upload metadata is not always sufficient for correct browser MIME handling.
@@ -14,9 +13,13 @@ const shop={async fetch(request,env,ctx){
  if(target==='/admin'||target.startsWith('/admin/'))return adminModule(request,env);
  if(target==='/api/catalogue'||target.startsWith('/media/'))return publishedCatalogueRoute(request,env,target);
  if(target==='/api/site-settings')return publicSiteSettingsRoute(request,env);
+ // Comme en production : la vérification d'envoi d'e-mail de la recette n'est pas exposée,
+ // et l'inscription répond clairement tant que la clé Brevo n'est pas réglée.
+ if(target==='/api/customer/mail-check')return new Response(null,{status:404});
+ if(target.startsWith('/api/customer/signup/')&&!env.BREVO_API_KEY)return Response.json({error:'Les inscriptions ne sont pas encore ouvertes.'},{status:503,headers:{'cache-control':'no-store'}});
  if(target.startsWith('/api/customer/'))return customerApi(request,env,ctx);
+ // Coupée par défaut : répond 503 tant que ORDER_REQUESTS_TEST ne vaut pas "enabled".
  if(target==='/api/order-requests')return createOrderRequest(request,env);
- if(target==='/api/test-orders')return createTestOrder(request,env.RECIPE_DB);
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Méthode non autorisée',{status:405,headers:{Allow:'GET, HEAD'}});
  const url=new URL(request.url),path=url.pathname;
  const productRoute=/^\/parfums\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(path)&&path.length<=100;
@@ -34,4 +37,5 @@ const shop={async fetch(request,env,ctx){
  response.headers.set('content-security-policy',"default-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
  return response;
 }};
-export default protect(shop,'/');
+// La boutique est publique, comme en production : pas de porte privée (gate.js) devant.
+export default shop;
