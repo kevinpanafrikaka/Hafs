@@ -1,31 +1,24 @@
-# HAFS
+# HAFS — projet unifié
 
-Site de présentation React JS / Vite pour HAFS.
+Ce dépôt rassemble les deux applications de HAFS dans une seule base de travail.
 
-## Démarrage
+- `home/` : copie de déploiement de la vitrine actuelle (Worker et interface compilée `dist/`). Les sources React originales et la configuration de compilation ne sont pas fournies ; `dist/` est volontairement versionné.
+- `store/` : sources de la boutique de recette et de l'administration intégrée, avec la première étape du module de demandes de commande. Cette copie ne doit pas être considérée comme le code exact du Store de production.
 
-Node.js 22 ou supérieur et pnpm sont requis.
+## Développement local
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-pnpm build
-```
+Dans `store/`, exécuter `npm ci`, puis `npm run dev` ou `npm run build`. Le serveur Vite seul ne fournit pas les API Workers. Le test autonome du module de commandes est `node design/test-order-requests.mjs` (Node.js 22). Voir `store/ETAPE-01-COMMANDES.md` pour les limites et les migrations.
 
-Le résultat de compilation se trouve dans `dist/`.
+## Environnements
 
-## Publication Cloudflare
+- Vitrine : `home.hafsa.workers.dev`, Worker `home`, service binding `STORE` vers le catalogue de production.
+- Boutique : `store.hafsa.workers.dev`, Worker `store`, base et médias propres à la production.
+- Recette : `boutique-recette.hafsa.workers.dev`, Worker et ressources D1/R2 distincts.
 
-Compte : Storeonline. Nom du Worker : `hafs`.
-Le site utilise Workers Static Assets, avec repli SPA vers `index.html`.
-Les médias optimisés sont versionnés dans `public/assets/`.
+Les configurations Wrangler d'origine ne sont pas fournies. Reconstituer et vérifier les configurations séparément avant tout déploiement. Le mode `ORDER_REQUESTS_TEST=enabled` est réservé à la recette ; ne pas l'activer sur la production. Les valeurs des secrets ne sont pas versionnées. Pour les e-mails de recette, configurer `BREVO_SENDER_EMAIL` (adresse d'expédition autorisée) et le secret `BREVO_API_KEY` si cette fonctionnalité est utilisée. Aucun envoi automatique n'est activé par cette unification.
 
-## Contenu
+Aucune CI/CD n'est ajoutée. Ne pas associer directement la branche principale à un déploiement de production sans validation. Les versions actuelles en ligne restent inchangées.
 
-Quatre onglets : Accueil, À propos, Boutique et Contact.
-Les six parfums du catalogue sont des concepts de démonstration.
-La page À propos présente le texte et le portrait fournis par la cliente.
-Le formulaire prépare et copie un message ; il ne l’envoie pas automatiquement.
-L’adresse de contact est `serviceclient@hafs.com`.
+## État de reprise
 
-Aucune clé d’API, aucun compte Cloudflare et aucun secret ne sont nécessaires dans le code public.
+L'unification conserve le design existant, le catalogue et les fonctionnalités des archives fournies. La demande de commande V1 a été testée localement côté serveur ; la compilation React et les tests dans un navigateur restent à réaliser. Le correctif de l'espacement des cartes de la vitrine n'est pas inclus.
