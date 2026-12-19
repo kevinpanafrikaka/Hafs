@@ -3,7 +3,7 @@ import {digest,equal,keyFor,now,token} from './auth.js';
 import {avatarBytes} from './customer-avatar.js';
 import {verificationEmail,verificationMinutes} from './customer-email.js';
 
-const base='/api/customer/', cookie='__Host-hafs_customer', ttl=7*86400;
+const base='/api/customer/', cookie='__Host-hafs_customer', ttl=30*86400; // 30 jours, comme en production
 const idPattern=/^[A-Za-z0-9_-]{43}$/;
 const err=(message,status)=>Object.assign(new Error(message),{status});
 const json=(payload,status=200,headers={})=>Response.json(payload,{status,headers:{'cache-control':'no-store',...headers}});

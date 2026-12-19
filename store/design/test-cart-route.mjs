@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
-import {digest} from '../worker/auth.js';
-const previewKey='Z'.repeat(43);
-const cookie='__Host-hafs_review='+await digest('cookie:'+previewKey);
+// Boutique publique (comme en production) : plus de porte privée devant les pages.
 const requests=[];
-const env={REVIEW_KEY:previewKey,REVIEW_UNTIL:String(Date.now()+60000),ASSETS:{fetch:async req=>{requests.push(new URL(req.url).pathname);return new Response('React shell',{headers:{'content-type':'application/null'}})}}};
-const req=(path,authed=true,method='GET')=>new Request('https://boutique.example'+path,{method,headers:authed?{cookie}:{}});
-const unauth=await worker.fetch(req('/panier',false),env);
-assert.match(await unauth.text(),/Recette privée/);
-assert.equal(unauth.headers.get('cache-control'),'no-store');
-assert.equal(requests.length,0);
+const site={email:'contact@exemple.com',phone:'+224620747534',location:'Conakry, Guinée',socials:{instagram:'',facebook:'',tiktok:''},hero:{image:'',video:''}};
+const db={prepare:()=>({first:async()=>({live:JSON.stringify(site)})})};
+const env={RECIPE_DB:db,ASSETS:{fetch:async req=>{requests.push(new URL(req.url).pathname);return new Response('React shell',{headers:{'content-type':'application/null'}})}}};
+const req=(path,method='GET')=>new Request('https://boutique.example'+path,{method});
+
 for(const path of ['/','/panier','/panier/','/parfums/fleur-de-brume','/connexion','/inscription','/inscription/','/mes-achats']){
  const response=await worker.fetch(req(path),env);
  assert.equal(await response.text(),'React shell');
@@ -24,16 +21,29 @@ for(const [path,type] of [
  ['/fonts/fraunces-normal.woff2','font/woff2']
 ]){
  assert.equal((await worker.fetch(req(path),env)).headers.get('content-type'),type);
- assert.match(await (await worker.fetch(req(path,false),env)).text(),/Recette privée/);
 }
 assert.equal((await worker.fetch(req('/panier/inconnu'),env)).status,404);
-assert.equal((await worker.fetch(req('/panier',true,'POST'),env)).status,405);
-console.log('Panier : accès direct, contrôle privé et routes inchangées vérifiés.');
-
-const entry=await digest('signup-link:'+previewKey);
-const direct=await worker.fetch(req('/acces-inscription/'+entry,false),env);
-assert.equal(direct.status,303);
-assert.equal(direct.headers.get('location'),'/inscription');
-assert.match(direct.headers.get('set-cookie'),/HttpOnly/);
-assert.equal((await worker.fetch(req('/acces-inscription/'+'a'.repeat(64),false),env)).status,403);
+assert.equal((await worker.fetch(req('/panier','POST'),env)).status,405);
 assert.equal((await worker.fetch(req('/?inscription=1'),env)).headers.get('location'),'/inscription');
+// Les anciennes adresses de la porte privée ne mènent plus nulle part.
+assert.equal((await worker.fetch(req('/acces-inscription/'+'a'.repeat(64)),env)).status,404);
+assert.equal((await worker.fetch(req('/__review','POST'),env)).status,405);
+console.log('Panier : accès public direct et routes inchangées vérifiés.');
+
+// Protections reprises de la production.
+assert.equal((await worker.fetch(req('/api/customer/mail-check','POST'),env)).status,404);
+const signup=await worker.fetch(req('/api/customer/signup/start','POST'),env);
+assert.equal(signup.status,503);
+assert.match((await signup.json()).error,/pas encore ouvertes/);
+assert.equal((await worker.fetch(req('/api/test-orders','POST'),env)).status,405);
+assert.equal((await worker.fetch(req('/api/order-requests','POST'),env)).status,403);
+const order=await worker.fetch(new Request('https://boutique.example/api/order-requests',{method:'POST',headers:{origin:'https://boutique.example'}}),env);
+assert.equal(order.status,503);
+console.log('Routes de recette coupées, inscription fermée sans clé Brevo.');
+
+// Réglages publics lus par la vitrine.
+const settings=await worker.fetch(req('/api/site-settings'),env);
+assert.equal(settings.status,200);
+assert.deepEqual(await settings.json(),{email:site.email,phone:site.phone,location:site.location,socials:site.socials});
+assert.equal((await worker.fetch(req('/api/site-settings','POST'),env)).status,405);
+console.log('/api/site-settings : champs publics seulement, GET et HEAD uniquement.');
