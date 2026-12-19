@@ -1,0 +1,25 @@
+// Configuration Cloudflare du Worker "home" (vitrine HAFS).
+// Reconstituée le 19/12/2026 à partir des réglages visibles dans le tableau de bord.
+{
+  "name": "home",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": true,
+
+  // Fichiers statiques déjà compilés (HTML, CSS, JS, images, polices).
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Le Worker passe en premier sur chaque requête : il gère /api/catalogue,
+    // /media/... et /boutique, et ajoute les en-têtes de sécurité.
+    "run_worker_first": true,
+    // Les pages /a-propos/, /contact/, /faq/ n'existent pas en fichier :
+    // on renvoie index.html et React affiche la bonne page.
+    "not_found_handling": "single-page-application"
+  },
+
+  // Lien interne vers le Worker "store" qui fournit le catalogue et ses images.
+  "services": [
+    { "binding": "STORE", "service": "store" }
+  ]
+}
