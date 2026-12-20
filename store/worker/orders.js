@@ -85,13 +85,17 @@ export async function createOrderRequest(request,env){
  if(!delivery)return fail('Vérifie les coordonnées de livraison.',400);
  const entries=Object.entries(input.cart).sort(([a],[b])=>a.localeCompare(b));
  if(!entries.length||entries.length>100||entries.some(([id,n])=>id.length>64||!slugPattern.test(id)||!Number.isInteger(n)||n<1||n>10))return fail('Panier vide ou invalide.',400);
- // Référence courte, lisible dans WhatsApp : 12 caractères tirés de l'identifiant de tentative (aléatoire).
- const reference='HAFS-'+input.attempt.replaceAll('-','').slice(0,12).toUpperCase();
+ // Référence lisible : HAFS-AAMMJJ-NN, par exemple HAFS-261220-01 pour la 1re commande du 20/12/2026.
+ // Le jour est celui de Conakry, qui est à l'heure UTC toute l'année.
+ const prefix='HAFS-'+new Date().toISOString().slice(2,10).replaceAll('-','')+'-';
+ // Clé de tentative : un client qui renvoie la même commande (double clic, coupure réseau)
+ // retrouve la même référence au lieu de créer une 2e commande.
+ const key=input.attempt+':';
  try{
   const owner=(await profileRow(request,db,'c.id'))?.id??null;
-  const fingerprint=await digest(JSON.stringify({entries,delivery,owner}));
-  const existing=()=>db.prepare('SELECT request_fingerprint,subtotal_gnf FROM orders WHERE reference=?').bind(reference).first();
-  const respond=row=>row?.request_fingerprint===fingerprint?reply({reference,subtotal:row.subtotal_gnf,deliveryFee:null,payment:'unpaid'}):fail('Cette tentative correspond à une autre commande. Recharge la page avant de recommencer.',409);
+  const fingerprint=key+await digest(JSON.stringify({entries,delivery,owner}));
+  const existing=()=>db.prepare("SELECT reference,request_fingerprint,subtotal_gnf FROM orders WHERE request_fingerprint>=? AND request_fingerprint<? LIMIT 1").bind(key,input.attempt+';').first();
+  const respond=row=>row?.request_fingerprint===fingerprint?reply({reference:row.reference,subtotal:row.subtotal_gnf,deliveryFee:null,payment:'unpaid'}):fail('Cette tentative correspond à une autre commande. Recharge la page avant de recommencer.',409);
   // Check before reading the catalogue: a retry stays valid if prices or stocks changed.
   const previous=await existing();
   if(previous)return respond(previous);
@@ -107,7 +111,19 @@ export async function createOrderRequest(request,env){
   const stamp=Math.floor(Date.now()/900000);
   const allowed=await db.prepare('INSERT INTO throttle(key,window,hits) VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN window=excluded.window THEN hits+1 ELSE 1 END,window=excluded.window WHERE window<>excluded.window OR hits<60 RETURNING hits').bind('shop-order-request',stamp).first();
   if(!allowed)return fail('Trop de commandes en ce moment. Réessaie dans quelques minutes.',429);
-  const inserted=await db.prepare('INSERT INTO orders(reference,customer_name,customer_phone,delivery_address,lines,subtotal_gnf,customer_email,customer_id,request_fingerprint) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(reference) DO NOTHING RETURNING reference').bind(reference,delivery.recipient,delivery.phone,delivery.address,JSON.stringify(lines),subtotal,delivery.email,owner,fingerprint).first();
-  return inserted?reply({reference,subtotal,deliveryFee:null,payment:'unpaid'},201):respond(await existing());
+  // Une seule requête SQL, donc exécutée d'un bloc : elle calcule le numéro suivant du jour
+  // (01, 02…) et n'insère rien si cette tentative a déjà été enregistrée entre-temps.
+  const insert=db.prepare(`INSERT INTO orders(reference,customer_name,customer_phone,delivery_address,lines,subtotal_gnf,customer_email,customer_id,request_fingerprint)
+   SELECT ?1||printf('%02d',(SELECT coalesce(max(CAST(substr(reference,?2) AS INTEGER)),0)+1 FROM orders WHERE reference>=?1 AND reference<?3)),?4,?5,?6,?7,?8,?9,?10,?11
+   WHERE NOT EXISTS(SELECT 1 FROM orders WHERE request_fingerprint>=?12 AND request_fingerprint<?13)
+   ON CONFLICT(reference) DO NOTHING RETURNING reference`).bind(prefix,prefix.length+1,prefix.slice(0,-1)+'.',delivery.recipient,delivery.phone,delivery.address,JSON.stringify(lines),subtotal,delivery.email,owner,fingerprint,key,input.attempt+';');
+  // Rare : deux clients différents à la même milliseconde. La base refuse le doublon, on réessaie.
+  for(let i=0;i<3;i++){
+   const inserted=await insert.first();
+   if(inserted)return reply({reference:inserted.reference,subtotal,deliveryFee:null,payment:'unpaid'},201);
+   const again=await existing();
+   if(again)return respond(again);
+  }
+  return fail('Impossible d’enregistrer la commande. Réessaie.',503);
  }catch{return fail('Impossible d’enregistrer la commande. Réessaie.',503);}
 }
