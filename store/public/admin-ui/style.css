@@ -342,7 +342,7 @@ select.admin-select-native{display:none!important}
 .ft-bot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #747474;margin-top:1rem;padding-top:.7rem;color:#c8c8c8;font-size:.85rem}
 .ft-soc{display:flex;gap:.6rem}.ft-soc span{width:1.7rem;height:1.7rem;border-radius:50%;border:1px solid #555;display:grid;place-items:center;font-size:.62rem;color:#777}
 .ft-soc span.on{border-color:#fff;color:#fff}.ft-soc span.hl{outline:1px dashed #d4a85c;background:#5a4214;padding:0}
-.st-note{font-size:.88rem;color:#6a665f;margin:.6rem 0 0}
+.st-hint{display:block;font-weight:400;font-size:.82rem;color:#6a665f;margin-top:.3rem}
 @media(max-width:760px){.st-grid{grid-template-columns:1fr}.st-preview{position:static}.st-actions{width:100%}.st-actions button{flex:1}}
 
 

@@ -145,7 +145,7 @@
        <section class="st-card" aria-labelledby="site-contact-title"><h2 id="site-contact-title">Coordonnées</h2><p>Visibles dans le pied de page et utilisées pour les commandes WhatsApp.</p>
         <label class="st-f" data-field="email"><span>E-mail public</span><input name="email" type="email" autocomplete="email" maxlength="180" placeholder="contact@exemple.com" aria-describedby="site-email-warning"><span id="site-email-warning" class="st-warn" hidden></span></label>
         <label class="st-f" data-field="phone"><span>Téléphone</span><input name="phone" type="tel" autocomplete="tel" placeholder="+224 620 74 75 34" maxlength="24"></label>
-        <label class="st-f" data-field="whatsapp"><span>WhatsApp (commandes)</span><input name="whatsapp" type="tel" autocomplete="off" placeholder="+224 620 74 75 34" maxlength="24"></label>
+        <label class="st-f" data-field="whatsapp"><span>WhatsApp (commandes)</span><input name="whatsapp" type="tel" autocomplete="off" placeholder="+224 620 74 75 34" maxlength="24" aria-describedby="site-whatsapp-hint"><small class="st-hint" id="site-whatsapp-hint">Reçoit les commandes. N’apparaît pas dans le pied de page.</small></label>
         <label class="st-check"><input type="checkbox" id="site-same-phone"> Même numéro que le téléphone</label>
         <label class="st-f" data-field="location"><span>Localisation</span><input name="location" placeholder="Conakry, Guinée" maxlength="180"></label>
        </section>
@@ -161,7 +161,6 @@
         <div class="ft-bot"><span>© HAFS</span><span class="ft-soc"><span data-preview="instagram">IG</span><span data-preview="facebook">FB</span><span data-preview="tiktok">TT</span></span></div></div>
        <div class="st-bar"><div class="st-state" data-state="loading"><i aria-hidden="true"></i><div><p id="site-status" role="status">Chargement des réglages…</p><small id="site-status-detail"></small><p id="site-error" role="alert" hidden></p></div></div>
       <div class="st-actions"><button type="button" class="secondary" id="site-cancel" disabled>Annuler</button><button type="submit" class="gold" id="publish-site" disabled>Publier</button></div></div>
-       <p class="st-note">Le cadre pointillé montre ce qui change par rapport au site actuel. Le numéro WhatsApp n’apparaît pas dans le pied de page : il sert aux commandes.</p>
       </aside></div>
      </fieldset>
     </form>
