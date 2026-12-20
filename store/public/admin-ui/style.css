@@ -5,43 +5,28 @@
 /* HAFS authentication is deliberately independent of the dashboard layout. */
 @font-face{font-family:Fraunces;src:url('/admin/assets/fonts/fraunces-normal.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
 @font-face{font-family:'Source Sans 3';src:url('/admin/assets/fonts/source-sans-3.woff2') format('woff2');font-style:normal;font-weight:200 900;font-display:swap}
-body.auth-page{background:#f4f2ee}
-body.auth-page .admin-bar{display:none}
-body.auth-page main{margin:0;width:100%;min-height:100vh;min-height:100svh}
-#access{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);min-height:inherit;max-width:none;margin:0;padding:0;border:0;border-radius:0;font:1rem/1.45 'Source Sans 3',system-ui,sans-serif}
-#access .access-brand{display:grid;place-items:center;min-width:0;background:#141414;padding:clamp(1.65rem,4vw,4.5rem)}
-#access .access-logo{display:block;width:min(78%,24rem);height:auto}
-#access .access-panel{display:grid;align-content:center;justify-items:center;min-width:0;background:#f4f2ee;padding:clamp(1.4rem,5.5vw,5rem)}
-#access .access-inner{width:min(100%,28rem);min-width:0}
-#access h1{font:450 clamp(2.3rem,5vw,4.2rem)/1.02 Fraunces,Georgia,serif;letter-spacing:-.045em;margin:0 0 .55rem;overflow-wrap:anywhere}
-#access .access-intro{color:#4d4a45;font-size:1.07rem;margin:0 0 1.65rem}
-#access form{gap:0}
-#access label{font-size:1rem;margin:0 0 .35rem;font-weight:650}
-#access form>input,#access .pass-field{margin-bottom:1rem}
-#access input{font-size:1rem;min-height:3.25rem;background:#fff;border:1px solid #77736d;border-radius:.47rem;color:#181815;min-width:0}
-#access .pass-field{position:relative;min-width:0}
-#access .pass-field input{padding-inline-end:3.35rem}
-#access .password-toggle{position:absolute;right:.27rem;top:50%;transform:translateY(-50%);height:44px;width:44px;display:grid;place-items:center;padding:0;color:#222;background:transparent;border:0}
-#access .pass-field input::-ms-reveal{display:none}
-#access .password-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-#access .password-toggle[data-visible="false"] .eye-slash{display:none}
-#access .password-toggle:hover{background:#e4e1db;color:#171715}
-#access .access-submit{display:flex;align-items:center;justify-content:center;width:100%;min-height:3.4rem;margin-top:.35rem;padding:.65rem 1rem;border-radius:.5rem;font-weight:650}
-#access-message{overflow-wrap:anywhere;margin:0}
-#access-message:not(:empty){margin-top:1rem;padding:.7rem .85rem;border-inline-start:3px solid #282725;background:#fff;color:#211f1b}
-#access :focus-visible{outline:2px solid #252321;outline-offset:3px}
-@media(max-width:760px){
- #access{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
- #access .access-brand{padding:.65rem 1.2rem}
- #access .access-logo{width:6.7rem}
- #access .access-panel{align-content:start;padding:clamp(1.65rem,7vw,3.4rem) 1.2rem 2rem}
- #access h1{font-size:clamp(2.25rem,9vw,3.6rem)}
- #access .access-intro{margin-bottom:1.25rem}
-}
+
+/* Chargement : squelette de l'admin, puis message si le serveur ne répond pas. */
+#dashboard.is-loading .dash-view{display:none!important}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sk{border-radius:.45rem;background:linear-gradient(90deg,#e6e2da 25%,#efebe4 50%,#e6e2da 75%);background-size:200% 100%;animation:sk-shine 1.4s ease-in-out infinite}
+.sk-title{height:3.1rem;width:min(26rem,70%);margin:.3rem 0 .8rem}
+.sk-line{height:1rem;width:min(30rem,85%);margin-bottom:1.9rem}
+.sk-label{height:.9rem;width:60%;margin-bottom:.9rem}
+.sk-number{height:2.2rem;width:2.5rem}
+.sk-heading{height:1.4rem;width:min(12rem,60%);margin-bottom:1.3rem}
+.sk-row{height:.95rem;width:88%;margin:.9rem 0}
+@keyframes sk-shine{from{background-position:100% 0}to{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.boot-error{max-width:32rem;padding-top:clamp(1rem,6vh,4rem)}
+.boot-error p{margin:0 0 1.2rem;color:#4d4a45}
+#dashboard .boot-error-title{font-weight:650;font-size:1.15rem;color:#b42318;margin-bottom:.35rem}
+#boot-retry{background:#b8915a;border-color:#b8915a;color:#fff;font-weight:650;min-height:3.1rem;padding:.6rem 1.6rem;border-radius:.5rem}
+#boot-retry:not(:disabled):hover{background:#a37d48;border-color:#a37d48}
 
 /* Dashboard navigation and work area */
-body:not(.auth-page){background:#f4f2ee}
-body:not(.auth-page)>main{width:100%;margin:0}
+body{background:#f4f2ee}
+body>main{width:100%;margin:0}
 #dashboard{--dash-ink:#171715;--dash-muted:#55524e;--dash-line:#dad6cf;display:grid;min-height:100svh;grid-template-columns:minmax(13.5rem,16rem) minmax(0,1fr);font:1rem/1.45 'Source Sans 3',system-ui,sans-serif}
 .dash-mobile,#menu-overlay{display:none}
 .dash-sidebar{position:sticky;top:0;align-self:start;height:100vh;height:100svh;display:flex;flex-direction:column;min-width:0;padding:1.6rem 1.05rem 1.2rem;background:#171715;color:#fff;overflow:auto}
