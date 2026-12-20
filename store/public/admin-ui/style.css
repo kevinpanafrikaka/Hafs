@@ -308,13 +308,13 @@ select.admin-select-native{display:none!important}
 /* Réglages : deux onglets, une seule carte et des actions communes. */
 /* Réglages : une seule page, barre d'état + Publier, aperçu du pied de page. */
 .site-fields{padding:0;margin:0;border:0;min-width:0}
-.st-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:#fff;border:1px solid var(--dash-line);border-radius:.65rem;padding:.9rem 1.2rem;margin-bottom:1rem}
+.st-bar{display:grid;gap:.9rem;background:#fff;border:1px solid var(--dash-line);border-radius:.65rem;padding:1rem 1.2rem;margin-top:.8rem}
 .st-state{display:flex;align-items:center;gap:.7rem;min-width:0}
 .st-state i{width:.6rem;height:.6rem;border-radius:50%;background:#cfc9bd;flex:none}
 .st-state[data-state=pending] i{background:#d4a85c}.st-state[data-state=live] i{background:#1e7a46}
 .st-state p{margin:0;font-weight:650}.st-state small{display:block;color:#6a665f}
 .st-state #site-error{margin-top:.3rem;color:#b42318;font-weight:600}
-.st-actions{display:flex;gap:.6rem}.st-actions button{min-height:2.9rem;width:auto}
+.st-actions{display:flex;gap:.6rem}.st-actions button{min-height:2.9rem;width:auto;flex:1}
 .st-actions button:disabled{opacity:.48;cursor:default}
 .st-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem;align-items:start}.st-grid>*{min-width:0}
 .st-card{background:#fff;border:1px solid var(--dash-line);border-radius:.65rem;padding:1.3rem 1.4rem;margin-bottom:1rem}
