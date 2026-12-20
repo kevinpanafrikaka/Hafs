@@ -32,6 +32,10 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .profile-options .profile-connect{margin-top:.25rem;padding-top:.25rem;border-top:1px solid #e8e8e8}
 .profile-options .profile-connect :is(a,button){color:#a31625;background:#fff0f1}
 .profile-options .profile-connect :is(a,button):hover{background:#ffe0e4}
+/* Visiteur non connecté : « Se connecter » en doré (le rouge reste réservé à « Se déconnecter »). */
+.profile-options .profile-login a{color:#171717;background:#f5ecdd}
+.profile-options .profile-login a:hover{background:#ecdcc2}
+.profile-options .profile-login a svg{color:#9a7440}
 @keyframes profile-enter{from{opacity:0;transform:translateY(-.25rem)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.profile-options:not([hidden]){animation:none}}
 .profile-dialog{width:min(100% - 2rem,25rem)}.profile-content{padding:1rem}.profile-content header{display:flex;align-items:center;justify-content:space-between;gap:1rem}.profile-content p{margin-top:.65rem;color:var(--muted)}
