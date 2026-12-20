@@ -36,7 +36,7 @@ export async function createTestOrder(request,db,catalogue){
  let subtotal=0;
  for(const [id,quantity] of entries){
   const product=catalogue.find(p=>p.id===id&&p.inStock);
-  if(!product||!Number.isInteger(quantity)||quantity<1||quantity>(product.maxQuantity??10))return fail('Vérifie les produits et les quantités du panier.',400);
+  if(!product||!Number.isInteger(quantity)||quantity<1||quantity>(product.maxQuantity??10))return fail('Vérifiez les produits et les quantités du panier.',400);
   lines.push({name:product.name,quantity,unit_price_gnf:product.price});
   subtotal+=quantity*product.price;
  }
@@ -82,7 +82,7 @@ export async function createOrderRequest(request,env){
  const db=env.RECIPE_DB,input=await readInput(request,8192);
  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==3||!attemptPattern.test(typeof input.attempt==='string'?input.attempt:'')||!input.cart||typeof input.cart!=='object'||Array.isArray(input.cart))return fail('Demande invalide.',400);
  const delivery=cleanDelivery(input.delivery);
- if(!delivery)return fail('Vérifie les coordonnées de livraison.',400);
+ if(!delivery)return fail('Vérifiez les coordonnées de livraison.',400);
  const entries=Object.entries(input.cart).sort(([a],[b])=>a.localeCompare(b));
  if(!entries.length||entries.length>100||entries.some(([id,n])=>id.length>64||!slugPattern.test(id)||!Number.isInteger(n)||n<1||n>10))return fail('Panier vide ou invalide.',400);
  // Référence lisible : HAFS-AAMMJJ-NN, par exemple HAFS-261220-01 pour la 1re commande du 20/12/2026.
@@ -95,7 +95,7 @@ export async function createOrderRequest(request,env){
   const owner=(await profileRow(request,db,'c.id'))?.id??null;
   const fingerprint=key+await digest(JSON.stringify({entries,delivery,owner}));
   const existing=()=>db.prepare("SELECT reference,request_fingerprint,subtotal_gnf FROM orders WHERE request_fingerprint>=? AND request_fingerprint<? LIMIT 1").bind(key,input.attempt+';').first();
-  const respond=row=>row?.request_fingerprint===fingerprint?reply({reference:row.reference,subtotal:row.subtotal_gnf,deliveryFee:null,payment:'unpaid'}):fail('Cette tentative correspond à une autre commande. Recharge la page avant de recommencer.',409);
+  const respond=row=>row?.request_fingerprint===fingerprint?reply({reference:row.reference,subtotal:row.subtotal_gnf,deliveryFee:null,payment:'unpaid'}):fail('Cette tentative correspond à une autre commande. Rechargez la page avant de recommencer.',409);
   // Check before reading the catalogue: a retry stays valid if prices or stocks changed.
   const previous=await existing();
   if(previous)return respond(previous);
@@ -103,14 +103,14 @@ export async function createOrderRequest(request,env){
   let subtotal=0;
   for(const [id,quantity] of entries){
    const product=catalogue.find(p=>p.id===id&&p.inStock);
-   if(!product||quantity>product.maxQuantity)return fail('Vérifie les produits et les quantités du panier.',400);
+   if(!product||quantity>product.maxQuantity)return fail('Vérifiez les produits et les quantités du panier.',400);
    lines.push({id,name:product.name,quantity,unit_price_gnf:product.price});
    subtotal+=quantity*product.price;
   }
   if(!Number.isSafeInteger(subtotal)||subtotal<=0)return fail('Montant invalide.',400);
   const stamp=Math.floor(Date.now()/900000);
   const allowed=await db.prepare('INSERT INTO throttle(key,window,hits) VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN window=excluded.window THEN hits+1 ELSE 1 END,window=excluded.window WHERE window<>excluded.window OR hits<60 RETURNING hits').bind('shop-order-request',stamp).first();
-  if(!allowed)return fail('Trop de commandes en ce moment. Réessaie dans quelques minutes.',429);
+  if(!allowed)return fail('Trop de commandes en ce moment. Réessayez dans quelques minutes.',429);
   // Une seule requête SQL, donc exécutée d'un bloc : elle calcule le numéro suivant du jour
   // (01, 02…) et n'insère rien si cette tentative a déjà été enregistrée entre-temps.
   const insert=db.prepare(`INSERT INTO orders(reference,customer_name,customer_phone,delivery_address,lines,subtotal_gnf,customer_email,customer_id,request_fingerprint)
@@ -124,6 +124,6 @@ export async function createOrderRequest(request,env){
    const again=await existing();
    if(again)return respond(again);
   }
-  return fail('Impossible d’enregistrer la commande. Réessaie.',503);
- }catch{return fail('Impossible d’enregistrer la commande. Réessaie.',503);}
+  return fail('Impossible d’enregistrer la commande. Réessayez.',503);
+ }catch{return fail('Impossible d’enregistrer la commande. Réessayez.',503);}
 }

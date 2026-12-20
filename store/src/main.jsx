@@ -8,6 +8,7 @@ import ShopFooter,{contactUrl} from './ShopFooter';
 import {useSiteSettings} from './site-settings.js';
 import CustomerSignIn from './CustomerSignIn';
 import CustomerLogin from './CustomerLogin';
+import CustomerPasswordReset from './CustomerPasswordReset';
 import CustomerProfile from './CustomerProfile';
 import CustomerOrders from './CustomerOrders';
 import {accountLoginUrl} from './account-navigation.js';
@@ -75,9 +76,10 @@ function ProductArt({item,detail=false}){return <img src={item.image} alt={detai
 const isCartPath=path=>path==='/panier'||path==='/panier/';
 const isLoginPath=path=>path==='/connexion'||path==='/connexion/';
 const isSignupPath=path=>path==='/inscription'||path==='/inscription/';
+const isResetPath=path=>path==='/mot-de-passe-oublie'||path==='/mot-de-passe-oublie/';
 const isProfilePath=path=>path==='/profil'||path==='/profil/';
 const isOrdersPath=path=>path==='/mes-achats'||path==='/mes-achats/';
-const routeFocus=path=>path==='/'?'catalogue':isCartPath(path)?'cart-title':isLoginPath(path)?'login-title':isSignupPath(path)?'signup-title':isProfilePath(path)?'account-profile-title':isOrdersPath(path)?'account-orders-title':'product-title';
+const routeFocus=path=>path==='/'?'catalogue':isCartPath(path)?'cart-title':isLoginPath(path)?'login-title':isSignupPath(path)?'signup-title':isResetPath(path)?'reset-title':isProfilePath(path)?'account-profile-title':isOrdersPath(path)?'account-orders-title':'product-title';
 const readQuery=()=>new URLSearchParams(location.search).get('q')?.slice(0,70)??'';
 const regularClick=e=>!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;
 function readCart(){
@@ -135,10 +137,10 @@ function App(){
  const orderReference=useRef(null);
  const [receipt,setReceipt]=useState(null),[checkoutError,setCheckoutError]=useState(''),[sending,setSending]=useState(false);
  const undoButton=useRef(null),desktopInput=useRef(null),mobileInput=useRef(null),mobileTrigger=useRef(null);
- const product=productAt(path,products),isCatalogue=path==='/',isCart=isCartPath(path),isLogin=isLoginPath(path),isSignup=isSignupPath(path),isProfile=isProfilePath(path),isOrders=isOrdersPath(path);
+ const product=productAt(path,products),isCatalogue=path==='/',isCart=isCartPath(path),isLogin=isLoginPath(path),isSignup=isSignupPath(path),isReset=isResetPath(path),isProfile=isProfilePath(path),isOrders=isOrdersPath(path);
  const recommendations=product?relatedProducts(product,products):[];
  const social=product?productSocialSummary(product):null;
- useEffect(()=>{document.title=product?product.name+' · Boutique HAFS':isCatalogue?'Boutique HAFS · Aperçu privé':isCart?'Mon panier · Boutique HAFS':isLogin?'Connexion · Boutique HAFS':isSignup?'Inscription · Boutique HAFS':isProfile?'Profil · Boutique HAFS':isOrders?'Mes achats · Boutique HAFS':'Parfum introuvable · Boutique HAFS';},[product,isCatalogue,isCart,isLogin,isSignup,isProfile,isOrders]);
+ useEffect(()=>{document.title=product?product.name+' · Boutique HAFS':isCatalogue?'Boutique HAFS · Aperçu privé':isCart?'Mon panier · Boutique HAFS':isLogin?'Connexion · Boutique HAFS':isSignup?'Inscription · Boutique HAFS':isReset?'Mot de passe oublié · Boutique HAFS':isProfile?'Profil · Boutique HAFS':isOrders?'Mes achats · Boutique HAFS':'Parfum introuvable · Boutique HAFS';},[product,isCatalogue,isCart,isLogin,isSignup,isReset,isProfile,isOrders]);
  useEffect(()=>{if(!isCart)setRemoved(null)},[isCart]);
  useEffect(()=>{
   const previous=history.scrollRestoration;
@@ -242,7 +244,7 @@ function App(){
     const range=document.createRange();range.selectNodeContents(orderReference.current);
     const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);
    }
-   setCopyStatus('Copie automatique indisponible. Tu peux copier la référence sélectionnée.');
+   setCopyStatus('Copie automatique indisponible. Vous pouvez copier la référence sélectionnée.');
   }
  }
  function openCheckout(){
@@ -259,13 +261,13 @@ function App(){
   e.preventDefault();
   const errors={};
   const fields=e.currentTarget.elements;
-  for(const key of ['recipient','address'])if(!delivery[key].trim())errors[key]='Renseigne ce champ.';
-  if(!errors.address&&delivery.address.trim().length<10)errors.address='Précise le quartier et un point de repère, par exemple « Kipé, près de la pharmacie ».';
+  for(const key of ['recipient','address'])if(!delivery[key].trim())errors[key]='Renseignez ce champ.';
+  if(!errors.address&&delivery.address.trim().length<10)errors.address='Précisez le quartier et un point de repère, par exemple « Kipé, près de la pharmacie ».';
   const phone=delivery.phone.replace(/[\s().-]/g,'').replace(/^00(?=\d{8,})/,'+');
   const formattedPhone=/^\d{9}$/.test(phone)?'+224 '+delivery.phone.trim():delivery.phone.trim();
   const validPhone=phone.startsWith('+224')?/^\+224\d{9}$/.test(phone):/^(?:\d{9}|\+[1-9]\d{7,14})$/.test(phone);
-  if(!validPhone)errors.phone='Saisis les 9 chiffres après +224, ou indique un autre indicatif.';
-  if(delivery.email.trim()&&fields.namedItem('email').validity.typeMismatch)errors.email='Vérifie le format, par exemple nom@exemple.com.';
+  if(!validPhone)errors.phone='Saisissez les 9 chiffres après +224, ou indiquez un autre indicatif.';
+  if(delivery.email.trim()&&fields.namedItem('email').validity.typeMismatch)errors.email='Vérifiez le format, par exemple nom@exemple.com.';
   setFieldErrors(errors);
   const first=deliveryFields.find(([key])=>errors[key]);
   if(first){fields.namedItem(first[0]).focus();return;}
@@ -283,7 +285,7 @@ function App(){
   try{
    const response=await fetch('/api/order-requests',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cart,delivery,attempt:checkoutAttempt.current.attempt}),signal:AbortSignal.timeout(15000)});
    const result=await response.json().catch(()=>null);
-   if(!response.ok||!result?.reference)throw new Error(result?.error||'Impossible d’enregistrer la commande. Réessaie.');
+   if(!response.ok||!result?.reference)throw new Error(result?.error||'Impossible d’enregistrer la commande. Réessayez.');
    checkoutAttempt.current=null;
    // Message WhatsApp déjà rédigé : référence, produits, total et coordonnées de livraison.
    // *texte* = gras dans WhatsApp. Le lien final ouvre la commande dans l'admin (connexion obligatoire).
@@ -293,7 +295,7 @@ function App(){
    const ordered=products.filter(item=>cart[item.id]);
    flushSync(()=>{setReceipt({...result,whatsappUrl,firstName:delivery.recipient.trim().split(/\s+/)[0],count:ordered.reduce((n,item)=>n+cart[item.id],0),images:ordered.slice(0,3).map(item=>item.image)});setCart({});setRemoved(null);setDelivery(emptyDelivery)});
    receiptTitle.current?.focus();
-  }catch(error){setCheckoutError(error.name==='TypeError'||error.name==='TimeoutError'?'Connexion interrompue. Réessaie : la même commande ne sera pas enregistrée deux fois.':error.message);}
+  }catch(error){setCheckoutError(error.name==='TypeError'||error.name==='TimeoutError'?'Connexion interrompue. Réessayez : la même commande ne sera pas enregistrée deux fois.':error.message);}
   finally{checkoutBusy.current=false;setSending(false);}
  }
  function renderCart(){
@@ -424,7 +426,7 @@ function App(){
   </li>)}</ul>;
  }
  return <>
-  <a className="skip" href={'#'+routeFocus(path)}>{isCatalogue?"Aller au catalogue":isCart?"Aller au panier":isLogin?"Aller à la connexion":isSignup?"Aller à l’inscription":isProfile?"Aller au profil":isOrders?"Aller à mes achats":"Aller au produit"}</a>
+  <a className="skip" href={'#'+routeFocus(path)}>{isCatalogue?"Aller au catalogue":isCart?"Aller au panier":isLogin?"Aller à la connexion":isSignup?"Aller à l’inscription":isReset?"Aller au formulaire":isProfile?"Aller au profil":isOrders?"Aller à mes achats":"Aller au produit"}</a>
   <header className="shop-header">
    {searchOpen? <div className="shell header-inner is-searching">{renderSearch(mobileInput)}<button className="nav-icon search-close" type="button" onClick={()=>toggleSearch(false)} aria-label="Fermer la recherche"><Icon name="close"/></button></div>:
    <div className="shell header-inner">
@@ -438,7 +440,7 @@ function App(){
    </div>}
   </header>
   <main className="shell">
-   {isSignup?<CustomerSignIn/>:isLogin?<CustomerLogin/>:isProfile?<CustomerProfile/>:isOrders?<CustomerOrders user={user}/>:isCart?(catalogue?renderCart():<p className="catalogue-empty" role="status">{catalogueMessage}</p>):isCatalogue?<section id="catalogue" className="catalogue" tabIndex="-1" aria-labelledby="catalogue-title">
+   {isSignup?<CustomerSignIn/>:isReset?<CustomerPasswordReset/>:isLogin?<CustomerLogin/>:isProfile?<CustomerProfile/>:isOrders?<CustomerOrders user={user}/>:isCart?(catalogue?renderCart():<p className="catalogue-empty" role="status">{catalogueMessage}</p>):isCatalogue?<section id="catalogue" className="catalogue" tabIndex="-1" aria-labelledby="catalogue-title">
     {catalogue&&products.length>0&&<CatalogueFilters items={searched} category={category} setCategory={setCategory} bandId={bandId} setBandId={setBandId}/>}{!(catalogue&&products.length>0)&&<h1 className="sr-only" id="catalogue-title">Nos produits</h1>}<p className="sr-only" role="status">{results.length} produit{results.length!==1?'s':''}</p>
     {!catalogue?(catalogueFailed?<p className="catalogue-empty" role="status">{catalogueMessage}</p>:<><p className="sr-only" role="status">{catalogueMessage}</p><CatalogueSkeleton/></>):results.length?renderProducts(results,'Produits'):!products.length?<div className="catalogue-empty"><h2>Les produits arrivent bientôt</h2><p>Le catalogue HAFS est en préparation.</p></div>:(category||bandId)&&searched.length?<div className="catalogue-empty"><h2>Aucun produit dans cette sélection</h2><p>Essaie une autre catégorie ou une autre tranche de prix.</p><button className="outline" type="button" onClick={()=>{setCategory(null);setBandId(null)}}>Tout afficher</button></div>:<div className="catalogue-empty"><h2>Aucun produit trouvé</h2><p>Essaie un autre nom ou une note olfactive.</p><button className="outline" type="button" onClick={()=>setQuery('')}>Effacer la recherche</button></div>}
    </section>:<div className="product-page">
