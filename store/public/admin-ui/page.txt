@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HAFS · Administration</title><link rel="stylesheet" href="/admin/assets/style.css"><script type="module" src="/admin/assets/app.js"></script></head>
 <body><main>
 <section id="dashboard" class="is-loading nav-collapsed" aria-label="Administration HAFS" aria-busy="true">
- <div class="dash-mobile"><img src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198"><button type="button" id="logout-mobile" class="sb-out" aria-label="Se déconnecter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path class="logout-arrow" d="M9 12h11m-4-4 4 4-4 4"/></svg></button></div>
+ <div class="dash-mobile"><img src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198"></div>
  <aside id="dash-sidebar" class="dash-sidebar" aria-label="Navigation et compte">
   <div class="dash-brand"><img src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198"><button type="button" id="nav-collapse" class="sb-toggle" aria-expanded="false" aria-label="Agrandir le menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m13 6 6 6-6 6M5 6l6 6-6 6"/></svg><span class="nav-label">Agrandir le menu</span></button></div>
   <p class="sb-label">Gestion</p>
@@ -13,7 +13,16 @@
 
   </nav>
   <a class="sb-shop" href="/" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="nav-label">Voir la boutique</span></a>
-  <div class="sb-me"><a id="me-link" href="/profil"><span class="sb-av" id="me-avatar" aria-hidden="true"></span><span class="sb-me-text"><b id="me-name">Mon compte</b><small>Mon profil</small></span><span class="nav-short">Profil</span></a><button type="button" id="logout" class="sb-out" aria-label="Se déconnecter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path class="logout-arrow" d="M9 12h11m-4-4 4 4-4 4"/></svg><span class="nav-label">Se déconnecter</span></button></div>
+  <div class="sb-me" id="account">
+   <button type="button" id="me-link" aria-expanded="false" aria-controls="account-menu" aria-label="Mon compte"><span class="sb-av" id="me-avatar" aria-hidden="true"></span><span class="sb-me-text"><b id="me-name">Mon compte</b><small>Mon profil</small></span><span class="nav-short">Profil</span><span class="sb-caret" aria-hidden="true"></span></button>
+   <ul id="account-menu" class="pm" hidden>
+    <li class="pm-who"><span class="pm-av" id="menu-avatar" aria-hidden="true"></span><span><strong id="menu-name"></strong><small id="menu-email"></small></span></li>
+    <li><a href="/profil"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"/><path d="M5.25 20v-1.3a4.45 4.45 0 0 1 4.45-4.45h4.6a4.45 4.45 0 0 1 4.45 4.45V20"/></svg><span>Profil</span></a></li>
+    <li><a href="/mes-achats"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span>Mes achats</span></a></li>
+    <li><a href="https://home.hafsa.workers.dev/contact/"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.5M12 16.75h.01"/></svg><span>Besoin d’aide ?</span></a></li>
+    <li class="pm-out"><button type="button" id="logout"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5H5v14h6m-2-7h11m-4-4 4 4-4 4"/></svg><span>Se déconnecter</span></button></li>
+   </ul>
+  </div>
  </aside>
  <div id="dash-main" class="dash-main">
   <div class="dash-content">
