@@ -295,35 +295,55 @@ function App(){
   return <section className="cart-page" aria-labelledby="cart-title">
     <header className="cart-heading">
      <h1 id="cart-title" tabIndex="-1">Mon panier</h1>
+     {items.length>0&&<p className="cart-count">{count} article{count>1?'s':''}</p>}
     </header>
     {removed&&<div className="cart-feedback"><p><strong>{removed.item.name}</strong> retiré du panier.</p><button type="button" ref={undoButton} onClick={undoRemove}>Annuler</button></div>}
     {items.length?<div className="cart-layout">
-     <ul className="cart-lines" aria-label="Articles du panier">{items.map(item=>{
-      const quantity=cart[item.id], canAdd=cardActionState(item.inStock,quantity,false,item.maxQuantity).canAdd;
-      return <li className="product cart-line" key={item.id}>
-       <a className="product-entry cart-entry" href={productUrl(item)} id={'cart-product-'+item.id} onClick={e=>openProduct(e,item)} aria-labelledby={'cart-name-'+item.id}>
-        <div className="media cart-art"><ProductArt item={item}/></div>
-        <div className="product-copy cart-item">
+     {/* Liste des articles : photo, nom, prix à l'unité, quantité, « Retirer » et total de la ligne. */}
+     <div className="cart-main">
+      <ul className="cart-lines" aria-label="Articles du panier">{items.map(item=>{
+       const quantity=cart[item.id], canAdd=cardActionState(item.inStock,quantity,false,item.maxQuantity).canAdd;
+       return <li className="cart-line" key={item.id}>
+        <a className="cart-entry" href={productUrl(item)} id={'cart-product-'+item.id} onClick={e=>openProduct(e,item)} aria-labelledby={'cart-name-'+item.id}>
+         <div className="cart-art"><ProductArt item={item}/></div>
+        </a>
+        <div className="cart-item">
          <h2 id={'cart-name-'+item.id}>{item.name}</h2>
-        </div>
-       </a>
-       <div className="product-info cart-controls">
-        <strong className="cart-line-amount" aria-label={'Total pour '+item.name+' : '+money(item.price*quantity)}>{money(item.price*quantity)}</strong>
-        <div className="cart-item-actions">
-         <div className="stepper" role="group" aria-label={'Quantité de '+item.name}>
-          <button type="button" onClick={()=>decrease(item)} aria-label={'Retirer un '+item.name}><Icon name="minus" size={16}/></button>
-          <span>{quantity}</span>
-          <button type="button" disabled={!canAdd} onClick={()=>update(item,1)} aria-label={'Ajouter un '+item.name}><Icon name="plus" size={16}/></button>
+         <p className="cart-unit">{money(item.price)} l’unité</p>
+         <strong className="cart-line-amount" aria-label={'Total pour '+item.name+' : '+money(item.price*quantity)}>{money(item.price*quantity)}</strong>
+         <div className="cart-item-actions">
+          <div className="stepper" role="group" aria-label={'Quantité de '+item.name}>
+           <button type="button" onClick={()=>decrease(item)} aria-label={'Retirer un '+item.name}><Icon name="minus" size={16}/></button>
+           <span>{quantity}</span>
+           <button type="button" disabled={!canAdd} onClick={()=>update(item,1)} aria-label={'Ajouter un '+item.name}><Icon name="plus" size={16}/></button>
+          </div>
+          <button className="cart-remove" type="button" aria-label={'Retirer '+item.name+' du panier'} onClick={()=>removeLine(item)}>Retirer</button>
          </div>
-         <button className="cart-remove" type="button" aria-label={'Retirer '+item.name+' du panier'} onClick={()=>removeLine(item)} title="Retirer du panier"><Icon name="trash" size={18}/></button>
         </div>
-       </div>
-      </li>;
-     })}
-     <li className="cart-recap-tile"><aside className="cart-summary" aria-labelledby="cart-summary-title">
-      <div className="cart-total"><h2 id="cart-summary-title">Total du panier</h2><strong>{money(total)}</strong></div>
+       </li>;
+      })}</ul>
+      <a href="/" className="cart-continue" onClick={openCatalogue}>← Continuer mes achats</a>
+     </div>
+     {/* Récapitulatif : reste visible à droite sur ordinateur. */}
+     <aside className="cart-summary" aria-labelledby="cart-summary-title">
+      <h2 id="cart-summary-title">Récapitulatif</h2>
+      <dl className="cart-summary-lines">
+       <div><dt>Produits ({count})</dt><dd>{money(total)}</dd></div>
+       <div><dt>Livraison</dt><dd>À confirmer par HAFS</dd></div>
+       <div className="cart-total"><dt>Total des produits</dt><dd>{money(total)}</dd></div>
+      </dl>
       <button type="button" className="dark cart-cta cart-test-start" onClick={openCheckout}>Commander</button>
-     </aside></li></ul>
+      <p className="cart-pay-title" id="cart-pay-title">Paiement à la livraison par</p>
+      <ul className="payment-methods" aria-labelledby="cart-pay-title">
+       {[['Orange Money','orange.svg'],['MoMo','momo.webp'],['PayCard','paycard.png'],['Kulu','kulu.svg']].map(([name,file])=>
+        <li key={name}><img src={'/assets/pay-'+file} alt={name} decoding="async"/></li>)}
+      </ul>
+     </aside>
+     {/* Sur mobile : barre fixe en bas avec le total et « Commander ». */}
+     <div className="cart-mobile-bar" aria-hidden="true">
+      <div><span>Total</span><strong>{money(total)}</strong></div>
+      <button type="button" className="dark cart-cta" tabIndex="-1" onClick={openCheckout}>Commander</button>
+     </div>
     </div>:<div className="cart-empty"><span className="cart-empty-icon"><Icon name="bag" size={28}/></span><h2>Votre panier est vide</h2><p className="muted">Les produits que vous ajoutez apparaîtront ici.</p><a href="/" className="dark cart-cta" id="cart-discover" onClick={openCatalogue}>Découvrir les produits</a></div>}
     <dialog ref={checkout} className="cart-test-dialog" aria-labelledby="test-order-title" onCancel={e=>{if(checkoutBusy.current)e.preventDefault()}} onClose={()=>{setDelivery(emptyDelivery);if(receipt){setReceipt(null);document.getElementById('cart-title')?.focus()}}}>
      {receipt?<div className="cart-receipt">

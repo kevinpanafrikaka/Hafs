@@ -313,3 +313,51 @@ a.card-action:hover{background:#178f45;transform:translateY(-2px);box-shadow:0 6
  .product-hero-art img{object-fit:cover}
  .related-title{font-size:24px}
 }
+/* Panier v2 (20/12/2026) : liste + récapitulatif, boutons en pilule comme les filtres. */
+.cart-heading h1{font-size:clamp(2.1rem,4vw,3.2rem)}
+.cart-count{margin:.35rem 0 0;color:var(--muted);font-size:.95rem}
+.cart-layout{display:grid;grid-template-columns:minmax(0,1fr) 22.5rem;gap:2rem;align-items:start}
+.cart-lines{display:block;border-top:1px solid #e6e6e6}
+.cart-line{display:grid;grid-template-columns:110px minmax(0,1fr);gap:1.4rem;align-items:center;padding:1.25rem 0;border-bottom:1px solid #e6e6e6}
+.cart-entry{display:block;border-radius:.5rem;overflow:hidden}
+.cart-art{aspect-ratio:4/5;background:#eee}
+.cart-art img{width:100%;height:100%;object-fit:cover}
+.cart-item{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name total" "unit total" "actions total";align-items:center;gap:.3rem 1rem;text-align:left;padding:0}
+.cart-item h2{grid-area:name;margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.35rem;color:#171717}
+.cart-unit{grid-area:unit;margin:0;color:var(--muted);font-size:.9rem}
+.cart-line-amount{grid-area:total;margin:0;font-size:1.12rem;white-space:nowrap}
+.cart-item-actions{grid-area:actions;justify-content:flex-start;margin-top:.45rem;gap:.6rem}
+/* Pilules : même style que Tous / Catégories / Prix */
+.stepper{grid-template-columns:40px minmax(22px,auto) 40px;min-width:0;border:1px solid #d9d9d9;border-radius:999px;background:#fff}
+.stepper button{width:40px;min-height:40px;border-radius:999px}
+.stepper button:not(:disabled):hover{background:#f7f1e7}
+.cart-remove,.cart-continue{display:inline-flex;align-items:center;width:auto;min-height:40px;padding:0 1rem;border:1px solid #d9d9d9;border-radius:999px;background:#fff;color:#171717;font-weight:600;font-size:.9rem;text-decoration:none}
+.cart-remove:hover,.cart-continue:hover{background:#fff;color:#171717;border-color:#171717}
+.cart-continue{margin-top:1.1rem}
+.cart-summary{position:sticky;top:6.5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem;padding:1.5rem;text-align:left;border:1px solid #e6e6e6;border-radius:.75rem;background:#f7f7f7}
+.cart-summary h2{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.45rem}
+.cart-summary-lines{display:grid;gap:.65rem;margin:0}
+.cart-summary-lines>div{display:flex;justify-content:space-between;gap:.8rem;font-size:.95rem}
+.cart-summary-lines dd{margin:0;text-align:right}
+.cart-summary-lines .cart-total{display:flex;padding-top:.8rem;border-top:1px solid #ddd;font-weight:700;font-size:1.1rem}
+.cart-summary .cart-cta,.cart-mobile-bar .cart-cta{width:100%;min-height:52px;border:0;border-radius:.65rem;background:#c9a36a;color:#171717;font-weight:700;font-size:1.05rem;margin:0}
+.cart-summary .cart-cta:hover,.cart-mobile-bar .cart-cta:hover{background:#b8915a}
+.cart-pay-title{margin:.2rem 0 0;font-size:.85rem;font-weight:600}
+.cart-summary .payment-methods{margin-top:0}
+.cart-mobile-bar{display:none}
+/* Boutons des fenêtres de commande : doré comme le reste du parcours d'achat. */
+.cart-test-dialog .dark.cart-cta{background:#c9a36a;border-color:#c9a36a;color:#171717}
+.cart-test-dialog .dark.cart-cta:hover{background:#b8915a;border-color:#b8915a}
+@media(max-width:900px){
+ .cart-layout{grid-template-columns:minmax(0,1fr);gap:1.4rem;padding-bottom:5.5rem}
+ .cart-summary{position:static}
+ .cart-line{grid-template-columns:84px minmax(0,1fr);gap:.9rem;padding:.9rem 0}
+ .cart-item{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "unit" "total" "actions"}
+ .cart-item h2{font-size:1.15rem}
+ .cart-line-amount{font-size:1rem;justify-self:start;text-align:left}
+ .cart-mobile-bar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.75rem .9rem calc(.75rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e6e6e6;box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+ .cart-mobile-bar>div{display:grid}
+ .cart-mobile-bar span{font-size:.75rem;color:var(--muted)}
+ .cart-mobile-bar strong{font-size:1.05rem;white-space:nowrap}
+ .cart-mobile-bar .cart-cta{width:auto;flex:1;max-width:13rem;min-height:48px}
+}
