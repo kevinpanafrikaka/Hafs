@@ -112,6 +112,8 @@ function App(){
  const [copyStatus,setCopyStatus]=useState('');
  const [delivery,setDelivery]=useState(emptyDelivery),[checkoutStep,setCheckoutStep]=useState('delivery');
  const settings=useSiteSettings();
+ // Lien wa.me : ouvre WhatsApp vers HAFS avec une question déjà commencée sur ce produit.
+ const whatsappQuestion=p=>'https://wa.me/'+settings.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent('Bonjour HAFS, j’ai une question sur '+p.name+' ('+money(p.price)+') : ');
  const checkoutHeading=useRef(null);
  const [fieldErrors,setFieldErrors]=useState({});
  const orderReference=useRef(null);
@@ -349,7 +351,7 @@ function App(){
     <div className="media"><ProductArt item={p}/></div>
     <div className="product-copy"><h2 id={'card-title-'+p.id}>{p.name}</h2><p className="product-description">{p.description}</p></div>
    </a>
-   <div className="product-info"><CardActions item={p} quantity={cart[p.id]??0} onAdd={()=>update(p,1)} onDiscuss={user?()=>location.assign(contactUrl):undefined}/></div>
+   <div className="product-info"><CardActions item={p} quantity={cart[p.id]??0} onAdd={()=>update(p,1)} discussHref={whatsappQuestion(p)}/></div>
   </li>)}</ul>;
  }
  return <>
@@ -400,9 +402,10 @@ function App(){
          <strong className="product-price">{money(product.price)}</strong>
          <div className="product-action-buttons">
           <button className="dark" type="button" disabled={!cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd} onClick={()=>update(product,1)}><CardIcon name={cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd?'add':'bag'}/>{!product.inStock?'Rupture de stock':(cart[product.id]??0)>=product.maxQuantity?'Quantité maximale atteinte':'Ajouter au panier'}</button>
-          {user&&<button className="dark product-discuss" type="button" onClick={()=>location.assign(contactUrl)}><CardIcon name="chat"/>Discuter</button>}
          </div>
         </div>
+        {/* Lien wa.me : ouvre WhatsApp vers HAFS avec une question déjà commencée sur ce produit. */}
+        <a className="outline product-whatsapp" href={whatsappQuestion(product)} target="_blank" rel="noopener noreferrer"><CardIcon name="chat"/>Une question ? WhatsApp</a>
        </section>
      </div>
     </article>

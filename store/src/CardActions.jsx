@@ -10,11 +10,12 @@ const icons={
 export function CardIcon({name}){
  return <svg className={name==='lock'?'card-lock':undefined} viewBox="0 0 24 24" aria-hidden="true">{icons[name]}</svg>;
 }
-export default function CardActions({item,quantity,onAdd,onDiscuss}){
- const {canAdd,canDiscuss}=cardActionState(item.inStock,quantity,Boolean(onDiscuss),item.maxQuantity);
+// discussHref : lien wa.me vers HAFS (bouton visible par tous).
+export default function CardActions({item,quantity,onAdd,discussHref}){
+ const {canAdd,canDiscuss}=cardActionState(item.inStock,quantity,Boolean(discussHref),item.maxQuantity);
  const addLabel=!item.inStock?item.name+' : rupture de stock':canAdd?'Ajouter '+item.name+' au panier':'Quantité maximale pour '+item.name;
  return <div className="card-actions">
   <button type="button" className="card-action card-action-add" disabled={!canAdd} aria-label={addLabel} title={addLabel} onClick={onAdd}><CardIcon name={canAdd?'add':'bag'}/></button>
-  {canDiscuss&&<button type="button" className="card-action" aria-label={'Discuter de '+item.name} title="Discuter" onClick={onDiscuss}><CardIcon name="chat"/></button>}
+  {canDiscuss&&<a className="card-action" href={discussHref} target="_blank" rel="noopener noreferrer" aria-label={'Poser une question sur '+item.name+' sur WhatsApp'} title="Une question ? WhatsApp"><CardIcon name="chat"/></a>}
  </div>;
 }
