@@ -58,7 +58,7 @@ with sync_playwright() as p:
  finish_requests=[]
  page.on('request',lambda request: finish_requests.append(request.post_data_json) if request.url.endswith('/signup/finish') else None)
  page.get_by_role('button',name='Créer mon compte').click()
- page.get_by_role('alert').filter(has_text='ne correspondent pas').wait_for()
+ page.get_by_role('alert').filter(has_text='Mots de passe différents').wait_for()
  assert repeat.get_attribute('aria-invalid')=='true' and not finish_requests
  repeat.fill(password)
  assert not page.locator('#signup-phone').evaluate('(e)=>e.required')

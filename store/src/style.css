@@ -437,3 +437,16 @@ a.card-action:hover{background:#178f45;transform:translateY(-2px);box-shadow:0 6
  .cart-test-dialog .cart-test-actions .secondary{border:0;text-decoration:underline;min-height:2.5rem}
 }
 .cart-test-dialog .cart-receipt-ref .checkout-pill{border-radius:999px;padding:.5rem 1rem}
+/* Toasts (src/Toast.jsx) : en haut à droite, au niveau du panier et du profil, une seule ligne. */
+.shop-toast-region{position:fixed;top:15px;right:18px;z-index:80;max-width:calc(100vw - 20px);pointer-events:none}
+.shop-toast{box-sizing:border-box;min-height:56px;display:flex;align-items:center;gap:.7rem;width:max-content;max-width:100%;padding:.6rem .7rem .6rem 1.1rem;border-radius:999px;color:#fff;font-weight:700;font-size:.95rem;line-height:1.3;white-space:nowrap;box-shadow:0 12px 32px rgba(0,0,0,.25);pointer-events:auto;animation:shop-toast-in .2s ease-out}
+.shop-toast.success{background:#1e7a46}
+.shop-toast.error{background:#b42318}
+.shop-toast-text{overflow:hidden;text-overflow:ellipsis}
+.shop-toast button{flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;font-size:.95rem;cursor:pointer;opacity:.9}
+.shop-toast button:hover{background:rgba(255,255,255,.16);opacity:1}
+.shop-toast button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+@keyframes shop-toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.shop-toast{animation:none}}
+/* Le toast (56 px) recouvre entièrement les boutons ronds du menu (48 px). */
+@media (max-width:640px){.shop-toast-region{top:7px;right:8px;max-width:calc(100vw - 16px)}}
