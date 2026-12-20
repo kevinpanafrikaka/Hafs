@@ -49,10 +49,10 @@ function ProfileMenu({path,user,photoVersion,onLogout}){
   <ul className={"profile-options"+(user?"":" profile-options-guest")} id="profile-options" hidden={!open}>
    {(user?['profile','orders',...(user.isAdmin?['admin']:[]),'help']:['connect','help']).map(key=>{
     const {icon}=profileOptions[key];
-    // Visiteur : « Aide » devient « Besoin d’aide ? » avec une flèche, sous le bouton doré « Se connecter ».
+    // Visiteur : « Aide » devient « Besoin d’aide ? », sous le bouton doré « Se connecter ».
     const guestHelp=!user&&key==='help';
     const label=guestHelp?'Besoin d’aide ?':profileOptions[key].label;
-    const content=<><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg><span>{label}</span>{guestHelp&&<span className="profile-help-arrow" aria-hidden="true">›</span>}</>;
+    const content=<><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg><span>{label}</span></>;
     const href={admin:adminPreview,help:contactUrl,profile:user?'/profil':accountLoginUrl('/profil'),orders:user?'/mes-achats':accountLoginUrl('/mes-achats'),connect:accountLoginUrl(path)}[key];
     return <li key={key} className={key==='connect'?'profile-login':!user&&key==='help'?'profile-help':undefined}><a href={href}>{content}</a></li>;
    })}

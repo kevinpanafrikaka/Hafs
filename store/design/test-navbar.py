@@ -57,7 +57,7 @@ with sync_playwright() as p:
    assert not options.is_visible()
    profile.press('Enter')
    assert profile.get_attribute('aria-expanded')=='true'
-   assert options.get_by_role('listitem').all_text_contents()==['Se connecter','Besoin d’aide ?›']
+   assert options.get_by_role('listitem').all_text_contents()==['Se connecter','Besoin d’aide ?']
    opts,avatar=options.bounding_box(),profile.bounding_box()
    assert 0<=opts['x'] and opts['x']+opts['width']<=width and avatar['y']+avatar['height']<=opts['y']
    assert options.get_by_role('link',name='Besoin d’aide ?').get_attribute('href')=='https://home.hafsa.workers.dev/contact/'

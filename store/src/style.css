@@ -39,7 +39,6 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .profile-options .profile-login a:hover{background:#b8915a}
 .profile-options .profile-help{margin-top:.75rem;padding-top:.35rem;border-top:1px solid #ececec}
 .profile-options .profile-help a{font-weight:500;color:#444}
-.profile-options .profile-help-arrow{margin-inline-start:auto;font-size:1.2rem;color:#9a7440}
 @keyframes profile-enter{from{opacity:0;transform:translateY(-.25rem)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.profile-options:not([hidden]){animation:none}}
 .profile-dialog{width:min(100% - 2rem,25rem)}.profile-content{padding:1rem}.profile-content header{display:flex;align-items:center;justify-content:space-between;gap:1rem}.profile-content p{margin-top:.65rem;color:var(--muted)}
