@@ -31,7 +31,7 @@ export async function publishedCatalogueRoute(request,env,path){
   const row=await env.RECIPE_DB.prepare(`SELECT 1 AS visible FROM products WHERE live IS NOT NULL
     AND CASE WHEN json_valid(live) THEN json_extract(live,'$.image') END = ? LIMIT 1`).bind(path).first();
   if(!row)return new Response(null,{status:404,headers});
-  return servePhoto(env.MEDIA,key,request.method);
+  return servePhoto(env.MEDIA,key,request.method,undefined,'public, max-age=31536000, immutable');
  }catch{
   return new Response(head?null:JSON.stringify({error:'Catalogue momentanément indisponible.'}),{status:503,headers:{...headers,'content-type':'application/json; charset=utf-8'}});
  }

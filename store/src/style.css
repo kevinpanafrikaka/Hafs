@@ -37,7 +37,7 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .profile-options-guest:not([hidden]){width:16.5rem;padding:.9rem}
 .profile-options .profile-login a{justify-content:center;min-height:46px;border-radius:.5rem;font-weight:700;color:#171717;background:#c9a36a}
 .profile-options .profile-login a:hover{background:#b8915a}
-.profile-options .profile-help{margin-top:.75rem;padding-top:.35rem;border-top:1px solid #ececec}
+.profile-options .profile-help{margin-bottom:.6rem;padding-bottom:.6rem;border-bottom:1px solid #ececec}
 .profile-options .profile-help a{font-weight:500;color:#444}
 @keyframes profile-enter{from{opacity:0;transform:translateY(-.25rem)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.profile-options:not([hidden]){animation:none}}
@@ -255,3 +255,39 @@ a.card-action:hover{background:#178f45;transform:translateY(-2px);box-shadow:0 6
 .product-whatsapp{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;margin-top:.75rem;text-decoration:none;font-weight:600;color:#fff;background:#1DA851;border-color:#1DA851}
 .product-whatsapp:hover{color:#fff;background:#178f45;border-color:#178f45}
 .product-whatsapp svg{width:18px;height:18px;flex:none}
+
+/* Squelette du catalogue (chargement). Le reflet est coupé si l'utilisateur réduit les animations. */
+.skeleton-shine{background:linear-gradient(90deg,#ececec 0%,#f6f6f6 50%,#ececec 100%);background-size:200% 100%;animation:skeleton-shine 1.3s ease-in-out infinite}
+@keyframes skeleton-shine{from{background-position:100% 0}to{background-position:-100% 0}}
+.skeleton-lines{display:grid;justify-items:center;gap:.45rem;padding:.8rem .7rem .6rem}
+.skeleton-lines span{display:block;height:.65rem;border-radius:.35rem;width:85%}
+.skeleton-lines span:first-child{height:1rem;width:60%;margin-bottom:.15rem}
+.skeleton-lines span:nth-child(3){width:70%}
+.skeleton-lines span:last-child{height:.9rem;width:45%;margin-top:.2rem}
+.skeleton-buttons{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;padding:0 clamp(.45rem,.65vw,.72rem) clamp(.45rem,.65vw,.72rem)}
+.skeleton-buttons span{display:block;min-height:44px;border-radius:.42rem}
+@media(prefers-reduced-motion:reduce){.skeleton-shine{animation:none}}
+/* Titre du catalogue et filtres (Tous, Catégories, Prix) */
+.catalogue-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin:6px 2px 18px;padding-bottom:12px;border-bottom:1px solid #e6e6e6}
+.catalogue-head h1{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;color:#171717;letter-spacing:-.01em}
+.catalogue-filters{display:flex;gap:8px;align-items:center}
+.filter-dropdown{position:relative}
+.filter-pill{display:inline-flex;align-items:center;border:1px solid #d9d9d9;border-radius:999px;background:#fff;color:#171717}
+.filter-pill button{border:0;background:none;color:inherit;font:600 14px/1 inherit;padding:8px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.filter-pill:hover{border-color:#171717}
+.filter-pill.is-open{border-color:#171717}
+.filter-pill.is-active{background:#c9a36a;border-color:#c9a36a}
+.filter-pill .filter-clear{padding:8px 12px 8px 0;font-size:13px}
+.filter-pill button:focus-visible{outline:2px solid #171717;outline-offset:2px}
+.filter-caret{font-size:11px}
+.filter-menu{position:absolute;z-index:40;top:calc(100% + 8px);right:0;min-width:230px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #e6e6e6;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.12)}
+.filter-menu button{display:flex;justify-content:space-between;gap:16px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:none;color:#171717;font:14px/1.2 inherit;text-align:left;cursor:pointer}
+.filter-menu button:hover,.filter-menu button.is-selected{background:#f7f1e7}
+.filter-count{color:#9a7440;font-weight:600}
+@media(max-width:700px){
+ .catalogue-head{gap:10px;margin:4px 2px 14px;padding-bottom:10px}
+ .catalogue-head h1{font-size:24px;width:100%}
+ .filter-pill button{font-size:13px;padding:7px 12px}
+ .filter-pill .filter-clear{padding:7px 10px 7px 0}
+ .filter-dropdown:first-of-type .filter-menu{left:0;right:auto}
+}
