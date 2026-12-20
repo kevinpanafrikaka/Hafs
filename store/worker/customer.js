@@ -90,6 +90,26 @@ export async function customerApi(req,env,ctx){
   }
   if(req.method!=='POST')return json({error:'Méthode non autorisée.'},405);
   if(req.headers.get('Origin')!==url.origin)return json({error:'Demande refusée.'},403);
+  // Changer son mot de passe depuis Profil : l'ancien est demandé (un téléphone resté connecté
+  // ne suffit pas à prendre le compte), puis toutes les AUTRES sessions du compte sont fermées.
+  if(action==='profile/password'){
+   const raw=getCookie(req);
+   const account=await profileRow(req,db,'c.id, c.password_hash AS hash, c.password_salt AS salt');
+   if(!account)throw err('Reconnectez-vous pour continuer.',401);
+   const data=await body(req);
+   const {current,password}=data;
+   if(typeof current!=='string'||current.length<1||current.length>128)throw err('Mot de passe actuel incorrect.',400);
+   if(typeof password!=='string'||password.length<8||password.length>128)throw err('Mot de passe : 8 à 128 caractères.',400);
+   await bound(env,'password-change',account.id,5);
+   if(!equal(await passwordKey(env,current,account.salt??'p2:hafs-dummy-check'),account.hash??'0'.repeat(64)))throw err('Mot de passe actuel incorrect.',400);
+   const salt='p2:'+token(16), hash=await passwordKey(env,password,salt);
+   await db.batch([
+    db.prepare('UPDATE hafs_customers SET password_hash=?,password_salt=? WHERE id=?').bind(hash,salt,account.id),
+    db.prepare('DELETE FROM hafs_customer_sessions WHERE customer_id=? AND id_hash<>?').bind(account.id,await digest(raw)),
+    db.prepare('DELETE FROM hafs_password_reset WHERE customer_id=?').bind(account.id),
+   ]);
+   return json({ok:true});
+  }
   if(['profile','profile/photo','profile/photo/remove'].includes(action)){
    const account=await profileRow(req,db,'c.id');
    if(!account)throw err('Reconnectez-vous pour modifier votre profil.',401);
