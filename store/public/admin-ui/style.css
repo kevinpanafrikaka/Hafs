@@ -342,7 +342,7 @@ select.admin-select-native{display:none!important}
 .ft-bot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #747474;margin-top:1rem;padding-top:.7rem;color:#c8c8c8;font-size:.85rem}
 .ft-soc{display:flex;gap:.6rem}.ft-soc span{width:1.7rem;height:1.7rem;border-radius:50%;border:1px solid #555;display:grid;place-items:center;font-size:.62rem;color:#777}
 .ft-soc span.on{border-color:#fff;color:#fff}.ft-soc span.hl{outline:1px dashed #d4a85c;background:#5a4214;padding:0}
-.st-note{font-size:.88rem;color:#6a665f;margin:.6rem 0 0}
+.st-hint{display:block;font-weight:400;font-size:.82rem;color:#6a665f;margin-top:.3rem}
 @media(max-width:760px){.st-grid{grid-template-columns:1fr}.st-preview{position:static}.st-actions{width:100%}.st-actions button{flex:1}}
 
 
@@ -445,3 +445,53 @@ button.danger:not(:disabled):hover{background:#912018;border-color:#912018}
 /* Fenêtre « Annuler la commande ? » : contenu centré (demande de Kevin). */
 #cancel-dialog .hafs-publish-dialog-content{text-align:center;justify-items:center}
 #cancel-dialog .hafs-publish-actions{justify-content:center}
+/* Vue d'ensemble (maquette v4 validée par Kevin le 20/12) : accueil, choses à traiter, dernières commandes et actions, catalogue. */
+.ov-head{align-items:end}
+.ov-todo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-bottom:2rem}
+.ov-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.35rem;background:#fff;border:1px solid var(--dash-line);border-radius:.75rem;padding:1.2rem 1.3rem;transition:border-color .15s,box-shadow .15s}
+.ov-tile:hover{border-color:#b8915a;box-shadow:0 4px 14px rgba(23,23,21,.06)}
+.ov-tile:focus-visible{outline:3px solid #b8915a;outline-offset:2px}
+.ov-tile.hot{background:#171715;color:#fff;border-color:#171715}
+.ov-top{display:flex;align-items:baseline;gap:.55rem;flex-wrap:wrap}
+.ov-n{font:450 2.5rem/1 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.ov-t{font-weight:700;font-size:1.02rem}
+.ov-s{font-size:.88rem;color:#6a665f}.ov-tile.hot .ov-s{color:#c9c3b8}
+.ov-go{margin-top:auto;padding-top:.6rem;font-weight:700;font-size:.9rem;color:#8a6a3a}.ov-tile.hot .ov-go{color:#c9a36a}
+.ov-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:stretch;margin-bottom:1rem}
+.ov-card{display:flex;flex-direction:column}
+.ov-card-top{display:flex;justify-content:space-between;align-items:baseline;gap:.7rem;margin-bottom:.4rem}
+.ov-card-top h2{margin:0}
+#dashboard .ov-link{all:unset;cursor:pointer;color:#8a6a3a;font-weight:700;font-size:.9rem;white-space:nowrap}
+#dashboard .ov-link:hover{text-decoration:underline}
+#dashboard .ov-link:focus-visible{outline:3px solid #b8915a;outline-offset:2px}
+.ov-orders,.ov-events,.ov-cat2-items,.ov-legend{list-style:none;margin:0;padding:0}
+.ov-orders li+li,.ov-events li+li{border-top:1px solid #eee9e0}
+.ov-orders button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 7.5rem 8.4rem .6rem;gap:1rem;align-items:center;padding:.85rem .5rem;border-radius:.4rem}
+.ov-orders button:hover{background:#faf8f4}
+.ov-orders button:focus-visible{outline:3px solid #b8915a}
+.ov-orders strong,.ov-cat2-items strong{display:block}
+.ov-orders small,.ov-events small,.ov-cat2-items small{display:block;color:#6a665f;font-size:.84rem;margin-top:.15rem}
+.ov-amt{font-weight:700;text-align:right;white-space:nowrap}
+.ov-chev{color:#b5ada0;font-size:1.3rem}
+.ov-events li{display:flex;gap:.75rem;align-items:flex-start;padding:.8rem 0;overflow-wrap:anywhere}
+.ov-dot{flex:none;width:.55rem;height:.55rem;border-radius:50%;background:#d8d2c7;margin-top:.45rem}.ov-dot.pub{background:#1e7a46}
+.ov-cat2{background:#fff;border:1px solid var(--dash-line);border-radius:.75rem;padding:1.2rem 1.3rem}
+.ov-cat2-head{display:flex;align-items:baseline;gap:.8rem;margin-bottom:.9rem}
+.ov-cat2-head h2{font:500 1.45rem/1.15 Fraunces,Georgia,serif;margin:0}
+.ov-cat2-total{color:#6a665f;font-size:.95rem}#dashboard .ov-cat2-head .ov-link{margin-left:auto}
+.ov-bar{display:flex;gap:3px;height:.6rem;border-radius:1rem;overflow:hidden;background:#f1ede6}
+.ov-bar span{flex:0 0 0}.ov-bar .live,.ov-legend i.live{background:#1e7a46}.ov-bar .pend,.ov-legend i.pend{background:#d9a441}.ov-bar .draft,.ov-legend i.draft{background:#cfc8bb}
+.ov-legend{display:flex;gap:1.4rem;margin:.6rem 0 1rem;font-size:.92rem;color:#3d3a35}
+.ov-legend i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.45rem}.ov-legend b{margin-right:.2rem}
+.ov-cat2-items{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.ov-cat2-items li{display:flex;align-items:center;gap:.8rem;border:1px solid #eee9e0;border-radius:.6rem;padding:.7rem .9rem}
+.ov-cat2-items li>span{flex:1;min-width:0}
+#dashboard .ov-mini{all:unset;cursor:pointer;white-space:nowrap;font-weight:700;font-size:.85rem;padding:.45rem .85rem;border-radius:2rem;border:1px solid #d8d2c7;background:#fff;color:#171715}
+#dashboard .ov-mini.primary{background:#b8915a;border-color:#b8915a;color:#fff}
+#dashboard .ov-mini:focus-visible{outline:3px solid #b8915a;outline-offset:2px}
+#cat-more{margin:.8rem 0 0}
+@media(max-width:760px){#dashboard .ov-head .ov-add{width:100%}
+ .ov-todo{grid-template-columns:1fr;gap:.7rem}.ov-tile{padding:1rem 1.1rem}.ov-n{font-size:2rem}
+ .ov-grid{grid-template-columns:1fr}
+ .ov-orders button{grid-template-columns:minmax(0,1fr) auto;row-gap:.35rem;padding:.8rem .2rem}.ov-chev{display:none}.ov-amt{grid-row:1;grid-column:2}.ov-b{grid-column:2;justify-self:end}
+ .ov-cat2-items{grid-template-columns:1fr}.ov-legend{flex-wrap:wrap;gap:.5rem 1rem}.ov-cat2-head{flex-wrap:wrap}#dashboard .ov-cat2-head .ov-link{margin-left:0;width:100%}}

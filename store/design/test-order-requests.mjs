@@ -56,4 +56,9 @@ await check('delivery fee set, rejected when invalid, frozen when delivered',asy
  assert.equal(o.delivery_fee_gnf,30000);
  assert.equal((await updateOrder(db,ref,{rev:o.rev,fulfillment:'delivered',payment:'unpaid',deliveryFee:40000})).status,400);
  assert.ok((await updateOrder(db,ref,{rev:o.rev,fulfillment:'delivered',payment:'paid',deliveryFee:30000})).data.ok);});
+await check('overview summary: fees to fix and amount to collect',async()=>{const t=(await readOrders(db,new URL(origin+'/admin/api/orders'))).data.todo;
+ const fees=sql.prepare("SELECT COUNT(*) AS n FROM orders WHERE fulfillment IN ('new','preparing','shipping') AND delivery_fee_gnf IS NULL").get().n;
+ const pay=sql.prepare("SELECT COUNT(*) AS n,COALESCE(SUM(subtotal_gnf+COALESCE(delivery_fee_gnf,0)),0) AS s FROM orders WHERE payment='unpaid' AND fulfillment IN ('preparing','shipping','delivered')").get();
+ assert.equal(t.fees,fees);assert.equal(t.unpaidCount,pay.n);assert.equal(t.unpaid,pay.s);
+ if(fees)assert.ok(sql.prepare('SELECT delivery_fee_gnf FROM orders WHERE reference=?').get(t.feeRef).delivery_fee_gnf===null);else assert.equal(t.feeRef,null);});
 console.log('All local order request tests passed.');

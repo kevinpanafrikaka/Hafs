@@ -43,7 +43,7 @@ toastClose.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation
 function saveFeedback(message=''){
  const node=$('draft-save-error');node.textContent=message;node.hidden=!message;
 }
-let items=[],selected=null,siteState;
+let items=[],selected=null,siteState,actorName='';
 async function api(path,body,signal){
  const opts=body===undefined?{cache:'no-store'}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)};
  const r=await fetch('/admin/api/'+path,{...opts,signal});
@@ -89,6 +89,7 @@ function showView(view,focus=true){
  }
  note('');
  if(view==='orders'&&$('order-detail').hidden)loadOrders();
+ if(view==='overview')loadOverview();
  if(focus){
   const heading=[...$('view-'+view).querySelectorAll('h1')].find(h=>!h.closest('[hidden]'));
   heading.focus({preventScroll:true});window.scrollTo(0,0);
@@ -147,9 +148,24 @@ function openEditor(item,source){
  $('editor-panel').hidden=false;
  $('editor-title').focus();
 }
+// Date courte, heure de Conakry : « aujourd’hui 17:10 », « hier 19:40 » ou « 18 déc. 09:12 ».
+const conakryDay=d=>new Intl.DateTimeFormat('fr-CA',{timeZone:'Africa/Conakry'}).format(d);
+function shortDate(seconds){
+ const d=new Date(seconds*1000),time=new Intl.DateTimeFormat('fr',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Conakry'}).format(d);
+ const today=conakryDay(new Date()),yesterday=conakryDay(new Date(Date.now()-864e5)),day=conakryDay(d);
+ if(day===today)return 'aujourd’hui '+time;
+ if(day===yesterday)return 'hier '+time;
+ return new Intl.DateTimeFormat('fr',{day:'numeric',month:'short',timeZone:'Africa/Conakry'}).format(d)+' '+time;
+}
+// Les actions sont écrites par la base (déclencheurs) : « brouillon » (création si révision 1), « publication » ou « retrait ».
 function eventRow(e){
- const li=document.createElement('li');
- li.textContent=e.action+' · '+e.slug+' · '+new Intl.DateTimeFormat('fr',{dateStyle:'medium',timeStyle:'short'}).format(new Date(e.happened_at*1000));
+ const li=document.createElement('li'),dot=document.createElement('span'),text=document.createElement('span');
+ dot.className='ov-dot'+(e.action==='publication'?' pub':'');dot.setAttribute('aria-hidden','true');
+ const verb=e.action==='publication'?' a publié ':e.action==='retrait'?' a retiré ':e.revision===1?' a créé ':' a modifié ';
+ const target=e.slug==='site'?'les réglages du site':items.find(x=>x.slug===e.slug)?.draft.name??e.slug;
+ const who=document.createElement('strong'),what=document.createElement('strong'),when=document.createElement('small');
+ who.textContent=e.label||'Quelqu’un';what.textContent=target;when.textContent=shortDate(e.happened_at);
+ text.append(who,verb,what,when);li.append(dot,text);
  return li;
 }
 function refreshPublishState(){
@@ -215,10 +231,8 @@ function renderProducts(){
 }
 async function load(slug,state){
  const s=state??await api('state');await loadCategories();items=s.items;
- $('count-total').textContent=items.length;
- $('count-live').textContent=items.filter(x=>x.live).length;
- const drafts=items.filter(hasUnpublishedChanges);
- $('count-drafts').textContent=drafts.length;
+ if(s.actor?.label)actorName=s.actor.label.split(/\s+/)[0];
+ renderCatalogue();
  renderProducts();
  $('recent-empty').hidden=$('events-empty').hidden=!!s.events.length;
  $('events').replaceChildren(...s.events.map(eventRow));
@@ -350,6 +364,7 @@ async function restoreSession(){
    showView('orders',false);
    openOrder(linked).then(()=>$('order-title').focus?.()).catch(()=>note('Commande '+linked+' introuvable.'));
   }
+  else loadOverview();
   loadSite().catch(()=>note('Impossible de charger les réglages. Actualisez la page pour réessayer.'));
  }catch(e){
   if(e.status===401||e.status===403){
@@ -600,3 +615,95 @@ $('orders-back').addEventListener('click',()=>{currentOrder=null;$('order-detail
 action($('orders-refresh'),()=>loadOrders());
 action($('orders-prev'),()=>{orderPage--;return loadOrders();});
 action($('orders-next'),()=>{orderPage++;return loadOrders();});
+// ——— Vue d'ensemble ———
+// Accueil : le salut suit l'heure de Conakry, le prénom est celui de la personne connectée,
+// et la phrase annonce la chose la plus urgente (nouvelles commandes, puis frais à fixer).
+const plural=(n,one,many)=>n+' '+(n>1?many:one);
+function renderGreeting(todo){
+ const hour=Number(new Intl.DateTimeFormat('fr',{hour:'numeric',hourCycle:'h23',timeZone:'Africa/Conakry'}).format(new Date()));
+ const hello=hour<12?'Bonjour':hour<18?'Bon après-midi':'Bonsoir';
+ $('title-overview').textContent=actorName?hello+', '+actorName:hello;
+ const day=new Intl.DateTimeFormat('fr',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Conakry'}).format(new Date());
+ const intro=$('overview-intro');intro.replaceChildren(day.charAt(0).toUpperCase()+day.slice(1)+' · ');
+ if(!todo){intro.append('chargement des commandes…');return;}
+ const strong=t=>make('strong','',t);
+ if(todo.newCount)intro.append(strong(plural(todo.newCount,'nouvelle commande','nouvelles commandes')),todo.newCount>1?' t’attendent.':' t’attend.');
+ else if(todo.fees)intro.append(strong(plural(todo.fees,'frais de livraison','frais de livraison')),' à fixer.');
+ else intro.append('tout est à jour. Aucune commande en attente.');
+}
+let overviewTodo=null,overviewEpoch=0;
+async function loadOverview(){
+ const seq=++overviewEpoch;
+ renderGreeting(overviewTodo);
+ try{
+  const result=await api('orders?status=all&page=1');
+  if(seq!==overviewEpoch)return;
+  overviewTodo={...result.todo,newCount:result.counts?.new??0};
+  renderGreeting(overviewTodo);
+  const t=overviewTodo;
+  $('todo-new').classList.toggle('hot',t.newCount>0);
+  $('todo-new-n').textContent=t.newCount;$('todo-new-t').textContent=t.newCount>1?'nouvelles commandes':'nouvelle commande';
+  $('todo-new-s').textContent=t.newCount>1?'Reçues, pas encore préparées':t.newCount?'Reçue, pas encore préparée':'Aucune commande en attente';
+  $('todo-fee-n').textContent=t.fees;
+  $('todo-fee-s').textContent=t.fees?(t.fees>1?'Les clients attendent le montant total':'Le client attend le montant total'):'Tous les frais sont fixés';
+  $('todo-pay-n').textContent=new Intl.NumberFormat('fr-GN').format(t.unpaid);
+  $('todo-pay-s').textContent=t.unpaidCount?plural(t.unpaidCount,'commande pas encore payée','commandes pas encore payées'):'Tout est encaissé';
+  const recent=result.items.slice(0,4);
+  $('overview-orders-status').textContent=recent.length?'':'Aucune commande pour le moment.';
+  $('overview-orders-status').hidden=!!recent.length;
+  $('overview-orders').replaceChildren(...recent.map(o=>{
+   const li=make('li'),row=make('button');row.type='button';
+   const who=make('span');who.append(make('strong','',o.customer_name),make('small','',o.reference+' · '+shortDate(o.created_at)));
+   const st=make('span','ov-b');st.append(badge(o.fulfillment));
+   const chev=make('span','ov-chev','›');chev.setAttribute('aria-hidden','true');
+   row.append(who,make('span','ov-amt',money(o.subtotal_gnf+(hasFee(o)?o.delivery_fee_gnf:0))),st,chev);
+   row.setAttribute('aria-label','Commande '+o.reference+', '+o.customer_name+', '+stageLabels[o.fulfillment]);
+   action(row,()=>openOrderFromOverview(o.reference));li.append(row);return li;
+  }));
+ }catch{
+  if(seq!==overviewEpoch)return;
+  $('overview-orders-status').hidden=false;
+  $('overview-orders-status').textContent='Impossible de charger les commandes. Actualise la page pour réessayer.';
+ }
+}
+function showOrders(status){
+ orderStatus=status;orderPage=1;currentOrder=null;
+ for(const x of $('order-filter').querySelectorAll('[data-status]'))x.setAttribute('aria-pressed',String(x.dataset.status===status));
+ $('order-detail').hidden=true;$('orders-list').hidden=false;
+ showView('orders');
+}
+async function openOrderFromOverview(reference){
+ showView('orders',false);
+ await openOrder(reference);
+ $('order-title').focus({preventScroll:true});
+}
+$('todo-new').addEventListener('click',()=>showOrders('new'));
+$('todo-fee').addEventListener('click',()=>{const ref=overviewTodo?.fees===1&&overviewTodo.feeRef;if(ref)openOrderFromOverview(ref).catch(()=>showOrders('all'));else showOrders('all');});
+$('todo-pay').addEventListener('click',()=>showOrders('all'));
+// Catalogue : barre de couleur (en ligne / à republier / brouillon) et les produits qui demandent une action.
+function catalogueDetail(x){
+ if(!x.live)return 'Brouillon · pas encore publié';
+ const changed=editableKeys.filter(k=>JSON.stringify(x.draft[k])!==JSON.stringify(x.live[k]));
+ if(changed.length===1&&changed[0]==='price'&&typeof x.draft.price==='number'&&typeof x.live.price==='number')
+  return 'Prix modifié : '+new Intl.NumberFormat('fr-GN').format(x.live.price)+' → '+money(x.draft.price)+' · pas encore en ligne';
+ return 'Modifications pas encore en ligne';
+}
+function renderCatalogue(){
+ const n={live:0,pending:0,draft:0};for(const x of items)n[publicationState(x)]++;
+ $('cat-total').textContent=plural(items.length,'produit','produits');
+ $('cat-live').textContent=n.live;$('cat-pending').textContent=n.pending;$('cat-draft').textContent=n.draft;
+ $('cat-draft').nextSibling.textContent=n.draft>1?' brouillons':' brouillon';
+ for(const k of ['live','pending','draft'])$('cat-bar-'+k).style.flexGrow=String(n[k]);
+ $('cat-bar').setAttribute('aria-label',n.live+' en ligne, '+n.pending+' à republier, '+n.draft+' en brouillon');
+ const todo=[...items.filter(x=>publicationState(x)==='pending'),...items.filter(x=>publicationState(x)==='draft')];
+ $('cat-items').replaceChildren(...todo.slice(0,2).map(x=>{
+  const li=make('li'),text=make('span');text.append(make('strong','',x.draft.name),make('small','',catalogueDetail(x)));
+  const pending=!!x.live,button=make('button','ov-mini'+(pending?' primary':''),pending?'Republier':'Terminer la fiche');
+  button.type='button';button.setAttribute('aria-label',(pending?'Republier : ':'Terminer la fiche : ')+x.draft.name);button.setAttribute('aria-controls','editor-panel');
+  // Ouvre la fiche : la publication s'y fait avec ses vérifications (photo, prix, stock) et sa confirmation.
+  button.addEventListener('click',()=>{showView('products',false);openEditor(x,button);});
+  li.append(text,button);return li;
+ }));
+ $('cat-items').hidden=!todo.length;
+ $('cat-more').hidden=todo.length<=2;$('cat-more').textContent=todo.length>2?'+ '+plural(todo.length-2,'autre produit à traiter','autres produits à traiter'):'';
+}

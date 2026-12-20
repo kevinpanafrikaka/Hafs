@@ -27,13 +27,24 @@
    </div>
    <div id="boot-error" class="boot-error" hidden><p class="boot-error-title" role="alert">Connexion interrompue</p><p>Le serveur n’a pas répondu. Vérifiez votre connexion internet, puis réessayez.</p><button id="boot-retry" type="button">Réessayer</button></div>
    <section id="view-overview" class="dash-view" aria-labelledby="title-overview">
-    <header class="dash-header"><div><h1 id="title-overview" tabindex="-1">Vue d’ensemble</h1><p>Suivez l’état du catalogue et retrouvez les dernières actions.</p></div><button type="button" id="overview-add" aria-controls="editor-panel">Ajouter un produit</button></header>
-    <dl class="dash-stats">
-     <div><dt>Fiches enregistrées</dt><dd id="count-total">0</dd></div>
-     <div><dt>Produits publiés</dt><dd id="count-live">0</dd></div>
-     <div><dt>Brouillons à publier</dt><dd id="count-drafts">0</dd></div>
-    </dl>
-    <section class="dash-card" aria-labelledby="recent-heading"><div class="dash-card-top"><h2 id="recent-heading">Dernières actions</h2><button type="button" class="secondary" data-open-view="history">Voir l’historique</button></div><p id="recent-empty" class="dash-muted">Aucune action pour le moment.</p><ul id="recent-events" class="dash-list"></ul></section>
+    <header class="dash-header ov-head"><div><h1 id="title-overview" tabindex="-1">Bonjour</h1><p id="overview-intro"></p></div><button type="button" id="overview-add" class="gold ov-add" aria-controls="editor-panel">+ Ajouter un produit</button></header>
+    <div class="ov-todo" aria-label="À traiter">
+     <button type="button" id="todo-new" class="ov-tile"><span class="ov-top"><span class="ov-n" id="todo-new-n">0</span><span class="ov-t" id="todo-new-t">nouvelle commande</span></span><span class="ov-s" id="todo-new-s"></span><span class="ov-go">Traiter ›</span></button>
+     <button type="button" id="todo-fee" class="ov-tile"><span class="ov-top"><span class="ov-n" id="todo-fee-n">0</span><span class="ov-t">frais de livraison à fixer</span></span><span class="ov-s" id="todo-fee-s"></span><span class="ov-go">Fixer ›</span></button>
+     <button type="button" id="todo-pay" class="ov-tile"><span class="ov-top"><span class="ov-n" id="todo-pay-n">0</span><span class="ov-t">GNF à encaisser</span></span><span class="ov-s" id="todo-pay-s"></span><span class="ov-go">Voir ›</span></button>
+    </div>
+    <div class="ov-grid">
+     <section class="dash-card ov-card" aria-labelledby="ov-orders-h"><div class="ov-card-top"><h2 id="ov-orders-h">Dernières commandes</h2><button type="button" class="ov-link" data-open-view="orders">Tout voir ›</button></div>
+      <p id="overview-orders-status" class="dash-muted">Chargement des commandes…</p><ul id="overview-orders" class="ov-orders"></ul></section>
+     <section class="dash-card ov-card" aria-labelledby="recent-heading"><div class="ov-card-top"><h2 id="recent-heading">Dernières actions</h2><button type="button" class="ov-link" data-open-view="history">Historique ›</button></div>
+      <p id="recent-empty" class="dash-muted">Aucune action pour le moment.</p><ul id="recent-events" class="ov-events"></ul></section>
+    </div>
+    <section class="ov-cat2" aria-labelledby="cat-h">
+     <div class="ov-cat2-head"><h2 id="cat-h">Catalogue</h2><span class="ov-cat2-total" id="cat-total"></span><button type="button" class="ov-link" data-open-view="products">Gérer les produits ›</button></div>
+     <div class="ov-bar" id="cat-bar" role="img"><span class="live" id="cat-bar-live"></span><span class="pend" id="cat-bar-pending"></span><span class="draft" id="cat-bar-draft"></span></div>
+     <ul class="ov-legend"><li><i class="live"></i><b id="cat-live">0</b> en ligne</li><li><i class="pend"></i><b id="cat-pending">0</b> à republier</li><li><i class="draft"></i><b id="cat-draft">0</b> brouillon</li></ul>
+     <ul class="ov-cat2-items" id="cat-items"></ul><p class="dash-muted" id="cat-more" hidden></p>
+    </section>
    </section>
    <section id="view-products" class="dash-view" aria-labelledby="title-products" hidden>
     <header class="dash-header"><div><h1 id="title-products" tabindex="-1">Produits</h1><p>Créez, prévisualisez et publiez vos fiches produits.</p></div><button type="button" id="new" hidden>Ajouter un produit</button></header>
@@ -145,7 +156,7 @@
        <section class="st-card" aria-labelledby="site-contact-title"><h2 id="site-contact-title">Coordonnées</h2><p>Visibles dans le pied de page et utilisées pour les commandes WhatsApp.</p>
         <label class="st-f" data-field="email"><span>E-mail public</span><input name="email" type="email" autocomplete="email" maxlength="180" placeholder="contact@exemple.com" aria-describedby="site-email-warning"><span id="site-email-warning" class="st-warn" hidden></span></label>
         <label class="st-f" data-field="phone"><span>Téléphone</span><input name="phone" type="tel" autocomplete="tel" placeholder="+224 620 74 75 34" maxlength="24"></label>
-        <label class="st-f" data-field="whatsapp"><span>WhatsApp (commandes)</span><input name="whatsapp" type="tel" autocomplete="off" placeholder="+224 620 74 75 34" maxlength="24"></label>
+        <label class="st-f" data-field="whatsapp"><span>WhatsApp (commandes)</span><input name="whatsapp" type="tel" autocomplete="off" placeholder="+224 620 74 75 34" maxlength="24" aria-describedby="site-whatsapp-hint"><small class="st-hint" id="site-whatsapp-hint">Reçoit les commandes. N’apparaît pas dans le pied de page.</small></label>
         <label class="st-check"><input type="checkbox" id="site-same-phone"> Même numéro que le téléphone</label>
         <label class="st-f" data-field="location"><span>Localisation</span><input name="location" placeholder="Conakry, Guinée" maxlength="180"></label>
        </section>
@@ -161,7 +172,6 @@
         <div class="ft-bot"><span>© HAFS</span><span class="ft-soc"><span data-preview="instagram">IG</span><span data-preview="facebook">FB</span><span data-preview="tiktok">TT</span></span></div></div>
        <div class="st-bar"><div class="st-state" data-state="loading"><i aria-hidden="true"></i><div><p id="site-status" role="status">Chargement des réglages…</p><small id="site-status-detail"></small><p id="site-error" role="alert" hidden></p></div></div>
       <div class="st-actions"><button type="button" class="secondary" id="site-cancel" disabled>Annuler</button><button type="submit" class="gold" id="publish-site" disabled>Publier</button></div></div>
-       <p class="st-note">Le cadre pointillé montre ce qui change par rapport au site actuel. Le numéro WhatsApp n’apparaît pas dans le pied de page : il sert aux commandes.</p>
       </aside></div>
      </fieldset>
     </form>
