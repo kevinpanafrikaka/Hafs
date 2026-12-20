@@ -427,3 +427,6 @@ button.danger:not(:disabled):hover{background:#912018;border-color:#912018}
  #dashboard #nav-collapse{border:1px solid #444;color:#cfc9bd}
 }
 @media(max-width:760px){#nav-collapse{display:none!important}}
+/* Fenêtre « Annuler la commande ? » : contenu centré (demande de Kevin). */
+#cancel-dialog .hafs-publish-dialog-content{text-align:center;justify-items:center}
+#cancel-dialog .hafs-publish-actions{justify-content:center}
