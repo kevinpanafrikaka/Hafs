@@ -26,8 +26,8 @@ const profileOptions={
  orders:{label:'Mes achats',icon:iconPaths.bag},
  help:{label:'Besoin d’aide ?',icon:<><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.5M12 16.75h.01"/></>}
 };
-// « Kevin Kandet Bomboh » + « Bangoura » → « Kevin Bangoura » ; initiales « KB ».
-const whoName=user=>[(user.firstName??'').trim().split(/\s+/)[0],user.lastName??''].join(' ').trim();
+// Nom complet (« Kevin Kandet Bomboh Bangoura ») ; coupé par « … » en CSS s'il dépasse. Initiales « KB ».
+const whoName=user=>[user.firstName??'',user.lastName??''].join(' ').trim();
 const initials=user=>[user.firstName,user.lastName].map(x=>[...(x??'').trim()][0]??'').join('').toLocaleUpperCase('fr');
 function ProfileMenu({path,user,photoVersion,onLogout}){
  const [open,setOpen]=useState(false);
