@@ -379,45 +379,64 @@ $('upload').addEventListener('change',async e=>{
 });
 
 const siteForm=$('site'),siteFields=$('site-fields'),siteDialog=$('site-publish-dialog');
-const siteTabs=[...siteForm.querySelectorAll('[role="tab"]')];
 const siteContact=['email','phone','whatsapp','location'],siteSocial=['instagram','facebook','tiktok'];
+const samePhone=$('site-same-phone');
 let siteBusy=false;
-function activateSiteTab(tab,focus=false){
- for(const t of siteTabs){
-  const active=t===tab;
-  t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1;
-  $(t.getAttribute('aria-controls')).hidden=!active;
- }
- if(focus)tab.focus();
-}
-for(const [i,t] of siteTabs.entries()){
- t.addEventListener('click',()=>activateSiteTab(t));
- t.addEventListener('keydown',e=>{
-  const next={ArrowRight:(i+1)%siteTabs.length,ArrowLeft:(i+siteTabs.length-1)%siteTabs.length,Home:0,End:siteTabs.length-1}[e.key];
-  if(next===undefined)return;
-  e.preventDefault();activateSiteTab(siteTabs[next],true);
- });
-}
 const siteInput=k=>siteForm.elements[k];
-const siteValue=k=>siteInput(k).value.trim();
-const siteDirty=()=>[...siteContact,...siteSocial].some(k=>siteValue(k)!==(siteState.draft[k]??siteState.draft.socials[k]??''));
-const sitePending=()=>JSON.stringify(siteState.draft)!==JSON.stringify(siteState.live);
-function siteError(id,message=''){
- const el=$(id);el.textContent=message;el.hidden=!message;
+const compact=v=>v.replace(/\s+/g,'');
+// +224620747534 → +224 620 74 75 34 (affichage seulement ; les espaces sont retirés à l'enregistrement).
+const showPhone=v=>(v??'').replace(/^(\+224)(\d{3})(\d{2})(\d{2})(\d{2})$/,'$1 $2 $3 $4 $5');
+// Valeurs du formulaire, au format enregistré par le serveur.
+function siteValues(){
+ const phone=compact(siteInput('phone').value);
+ return {email:siteInput('email').value.trim(),phone,whatsapp:samePhone.checked?phone:compact(siteInput('whatsapp').value),location:siteInput('location').value.trim(),
+  socials:Object.fromEntries(siteSocial.map(k=>[k,siteInput(k).value.trim()]))};
+}
+const liveValue=k=>siteSocial.includes(k)?siteState.live.socials?.[k]??'':siteState.live[k]??'';
+const formValue=(v,k)=>siteSocial.includes(k)?v.socials[k]:v[k];
+const siteChanges=()=>{const v=siteValues();return [...siteContact,...siteSocial].filter(k=>formValue(v,k)!==liveValue(k));};
+// Extensions d'e-mail courantes : une autre n'est pas bloquée, seulement signalée (ex. « .gni »).
+const knownTld=/\.(com|gn|org|net|fr|info|biz|co|io|africa|me|pro|shop|store)$/i;
+function emailWarning(email){
+ if(!email)return '';
+ if(!/^[a-z0-9._+%-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email))return 'Adresse e-mail incomplète.';
+ const tld=email.split('.').pop();
+ return knownTld.test(email)?'':'« .'+tld+' » n’est pas une extension connue. Vouliez-vous dire .com ou .gn ?';
+}
+function siteError(id,message=''){const el=$(id);el.textContent=message;el.hidden=!message;}
+function renderPreview(changed){
+ const v=siteValues();
+ for(const k of ['email','phone','location']){
+  const li=siteForm.querySelector('[data-preview="'+k+'"]'),text=k==='phone'?showPhone(v.phone):v[k];
+  li.hidden=!text;const span=li.querySelector('span');span.textContent=text;span.classList.toggle('hl',changed.includes(k));
+ }
+ for(const k of siteSocial){const el=siteForm.querySelector('[data-preview="'+k+'"]');el.classList.toggle('on',!!v.socials[k]);el.classList.toggle('hl',changed.includes(k));}
 }
 function refreshSite(){
  siteFields.disabled=siteBusy||!siteState;
  if(!siteState)return;
- const dirty=siteDirty(),pending=sitePending();
- $('site-cancel').disabled=siteBusy||!dirty;
- $('site-save').disabled=siteBusy||!dirty;
- $('publish-site').hidden=dirty||!pending;
- $('publish-site').disabled=siteBusy||dirty||!pending;
- $('site-status').textContent=siteBusy?'Patientez…':dirty?'Modifications non enregistrées':pending?'Brouillon prêt à publier':'Aucune modification en cours';
+ const changed=siteChanges(),n=changed.length,state=siteForm.querySelector('.st-state');
+ for(const k of [...siteContact,...siteSocial])siteForm.querySelector('[data-field="'+k+'"]').classList.toggle('changed',changed.includes(k));
+ if(samePhone.checked)siteInput('whatsapp').value=siteInput('phone').value;
+ siteInput('whatsapp').disabled=samePhone.checked;
+ const warning=emailWarning(siteInput('email').value.trim());
+ siteError('site-email-warning',warning);siteForm.querySelector('[data-field="email"]').classList.toggle('warn',!!warning);
+ state.dataset.state=n?'pending':'live';
+ $('site-status').textContent=siteBusy?'Patientez…':n?(n>1?n+' modifications pas encore en ligne':'1 modification pas encore en ligne'):'Tout est en ligne';
+ $('site-status-detail').textContent=n?'Les visiteurs voient encore l’ancienne version.':'Le pied de page affiche ces coordonnées.';
+ $('site-cancel').disabled=siteBusy||!n;
+ $('publish-site').disabled=siteBusy||!n;
+ renderPreview(changed);
 }
+// Le formulaire part toujours de la version en ligne.
 function fillSite(){
- for(const k of siteContact)siteInput(k).value=siteState.draft[k]??'';
- for(const k of siteSocial)siteInput(k).value=siteState.draft.socials[k]??'';
+ const live=siteState.live;
+ siteInput('email').value=live.email??'';
+ siteInput('phone').value=showPhone(live.phone);
+ siteInput('whatsapp').value=showPhone(live.whatsapp);
+ siteInput('location').value=live.location??'';
+ for(const k of siteSocial)siteInput(k).value=live.socials?.[k]??'';
+ samePhone.checked=!!live.phone&&live.whatsapp===live.phone;
  refreshSite();
 }
 async function loadSite(){
@@ -425,43 +444,38 @@ async function loadSite(){
  fillSite();
 }
 siteForm.addEventListener('input',()=>{siteError('site-error');refreshSite();});
-$('site-cancel').addEventListener('click',()=>{if(!siteState||siteBusy)return;fillSite();siteError('site-error');(siteTabs.find(t=>t.tabIndex===0))?.focus();});
-siteForm.addEventListener('submit',async e=>{
+samePhone.addEventListener('change',()=>{if(!samePhone.checked)siteInput('whatsapp').value=showPhone(siteState?.live.whatsapp)||'';refreshSite();});
+$('site-cancel').addEventListener('click',()=>{if(!siteState||siteBusy)return;fillSite();siteError('site-error');$('site-heading').focus({preventScroll:true});});
+// Vérifie le formulaire ; renvoie le champ en erreur (focus) ou rien.
+function siteInvalid(){
+ const v=siteValues(),phoneOk=x=>!x||/^\+[1-9][0-9]{6,14}$/.test(x);
+ if(v.email&&!/^[a-z0-9._+%-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(v.email))return ['email','Saisis une adresse e-mail valide.'];
+ if(!phoneOk(v.phone))return ['phone','Ajoute l’indicatif au téléphone (+224…).'];
+ if(!phoneOk(v.whatsapp))return [samePhone.checked?'phone':'whatsapp','Ajoute l’indicatif au WhatsApp (+224…).'];
+ const bad=siteSocial.find(k=>!siteInput(k).validity.valid||(v.socials[k]&&!/^https:\/\//.test(v.socials[k])));
+ if(bad)return [bad,'Saisis un lien complet (https://…).'];
+ return null;
+}
+siteForm.addEventListener('submit',e=>{
  e.preventDefault();
- if(!siteState||siteBusy||!siteDirty())return;
- if(!siteInput('email').validity.valid){
-  activateSiteTab(siteTabs[0]);siteInput('email').focus();siteError('site-error','Saisis une adresse e-mail valide.');return;
- }
- const badSocial=siteSocial.find(k=>!siteInput(k).validity.valid);
- if(badSocial){
-  activateSiteTab(siteTabs[1]);siteInput(badSocial).focus();siteError('site-error','Saisis un lien complet pour ce réseau social.');return;
- }
- const phone=siteValue('phone').replace(/\s+/g,'');
- if(phone&&!/^\+[1-9][0-9]{6,14}$/.test(phone)){
-  activateSiteTab(siteTabs[0]);siteInput('phone').focus();siteError('site-error','Ajoute l’indicatif international au numéro de téléphone.');return;
- }
- const whatsapp=siteValue('whatsapp').replace(/\s+/g,'');
- if(whatsapp&&!/^\+[1-9][0-9]{6,14}$/.test(whatsapp)){
-  activateSiteTab(siteTabs[0]);siteInput('whatsapp').focus();siteError('site-error','Ajoute l’indicatif international au numéro WhatsApp.');return;
- }
- const payload={...siteState.draft,email:siteValue('email'),phone,whatsapp,location:siteValue('location'),socials:Object.fromEntries(siteSocial.map(k=>[k,siteValue(k)])),rev:siteState.rev};
- siteBusy=true;siteError('site-error');refreshSite();
- try{await api('site/draft',payload);await loadSite();successToast('Réglages enregistrés',$('publish-site'));}
- catch(err){siteError('site-error',err.message||'Impossible d’enregistrer les réglages.');}
- finally{siteBusy=false;refreshSite();}
-});
-$('publish-site').addEventListener('click',()=>{
- if(!siteState||siteBusy||siteDirty()||!sitePending())return;
+ if(!siteState||siteBusy||!siteChanges().length)return;
+ const invalid=siteInvalid();
+ if(invalid){siteInput(invalid[0]).focus();siteError('site-error',invalid[1]);return;}
  siteError('site-publish-error');siteDialog.showModal();
 });
 $('site-publish-cancel').addEventListener('click',()=>siteDialog.close());
 siteDialog.addEventListener('cancel',e=>{if(siteBusy)e.preventDefault();});
+// Publier = enregistrer le brouillon puis le mettre en ligne (deux appels au serveur, un seul bouton).
 $('site-publish-confirm').addEventListener('click',async()=>{
- if(!siteState||siteBusy||siteDirty()||!sitePending())return;
+ if(!siteState||siteBusy||!siteChanges().length)return;
  siteBusy=true;refreshSite();siteError('site-publish-error');
  for(const k of ['site-publish-confirm','site-publish-cancel'])$(k).disabled=true;
- try{await api('site/publish',{rev:siteState.rev});await loadSite();siteDialog.close();$('site-heading').focus({preventScroll:true});successToast('Réglages publiés',$('site-heading'));}
- catch(err){siteError('site-publish-error',err.message||'Impossible de publier les réglages.');}
+ try{
+  await api('site/draft',{...siteState.draft,...siteValues(),rev:siteState.rev});
+  siteState=await api('site');
+  await api('site/publish',{rev:siteState.rev});
+  await loadSite();siteDialog.close();$('site-heading').focus({preventScroll:true});successToast('Réglages publiés',$('site-heading'));
+ }catch(err){siteError('site-publish-error',err.message||'Impossible de publier les réglages.');}
  finally{
   siteBusy=false;refreshSite();
   for(const k of ['site-publish-confirm','site-publish-cancel'])$(k).disabled=false;
