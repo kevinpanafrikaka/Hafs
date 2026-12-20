@@ -46,12 +46,15 @@ function ProfileMenu({path,user,photoVersion,onLogout}){
   <button className="nav-icon profile-button" ref={trigger} type="button" aria-label="Profil" aria-expanded={open} aria-controls="profile-options" onClick={()=>setOpen(!open)}>
   {user?.hasPhoto&&failedPhoto!==photoVersion?<img key={photoVersion} className="nav-profile-photo" src={'/api/customer/profile/photo?v='+photoVersion} alt="" width="40" height="40" onError={()=>setFailedPhoto(photoVersion)}/>:<Icon name="profile"/>}
   </button>
-  <ul className="profile-options" id="profile-options" hidden={!open}>
+  <ul className={"profile-options"+(user?"":" profile-options-guest")} id="profile-options" hidden={!open}>
    {(user?['profile','orders',...(user.isAdmin?['admin']:[]),'help']:['connect','help']).map(key=>{
-    const {label,icon}=profileOptions[key];
-    const content=<><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg><span>{label}</span></>;
+    const {icon}=profileOptions[key];
+    // Visiteur : « Aide » devient « Besoin d’aide ? » avec une flèche, sous le bouton doré « Se connecter ».
+    const guestHelp=!user&&key==='help';
+    const label=guestHelp?'Besoin d’aide ?':profileOptions[key].label;
+    const content=<><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg><span>{label}</span>{guestHelp&&<span className="profile-help-arrow" aria-hidden="true">›</span>}</>;
     const href={admin:adminPreview,help:contactUrl,profile:user?'/profil':accountLoginUrl('/profil'),orders:user?'/mes-achats':accountLoginUrl('/mes-achats'),connect:accountLoginUrl(path)}[key];
-    return <li key={key} className={key==='connect'?'profile-login':undefined}><a href={href}>{content}</a></li>;
+    return <li key={key} className={key==='connect'?'profile-login':!user&&key==='help'?'profile-help':undefined}><a href={href}>{content}</a></li>;
    })}
    {user&&<li className="profile-connect"><button type="button" disabled={loggingOut} onClick={logout}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5H5v14h6m-2-7h11m-4-4 4 4-4 4"/></svg><span>Se déconnecter</span></button></li>}
    {logoutError&&<li className="profile-menu-error" role="alert">{logoutError}</li>}
