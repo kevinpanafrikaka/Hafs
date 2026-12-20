@@ -14,7 +14,7 @@ const normalize=(s,n)=>typeof s==='string'&&s.length<=n?s.trim().normalize('NFC'
 const mail=v=>{const e=normalize(v,254).toLowerCase();return /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(e)?e:''};
 const senderFor=env=>{
  const email=mail(env.BREVO_SENDER_EMAIL);
- if(!email)throw err('Le service d’e-mail n’est pas configuré.',503);
+ if(!email)throw err('Envoi d’e-mail indisponible.',503);
  return {name:'Hafs Store',email};
 };
 const clientIP=req=>req.headers.get('CF-Connecting-IP')??'local';
@@ -23,7 +23,7 @@ const clientIP=req=>req.headers.get('CF-Connecting-IP')??'local';
 // password derivation against a database-only leak; never use the preview access key for it.
 async function passwordKey(env,password,salt){
  if(!salt.startsWith('p2:'))return keyFor(password,salt);
- if(!env.CUSTOMER_PASSWORD_PEPPER)throw err('Le service de compte n’est pas configuré.',503);
+ if(!env.CUSTOMER_PASSWORD_PEPPER)throw err('Service indisponible, réessayez.',503);
  const input=createHmac('sha256',env.CUSTOMER_PASSWORD_PEPPER).update('hafs-password:'+password).digest();
  const key=await crypto.subtle.importKey('raw',input,'PBKDF2',false,['deriveBits']);
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:20000},key,256);
@@ -48,7 +48,7 @@ async function bound(env,kind,key,limit,seconds=900){
  const n=now(), end=(Math.floor(n/seconds)+1)*seconds, id=mac(env,[kind,key,end].join(':'));
  const db=env.RECIPE_DB;
  const record=await db.prepare('INSERT INTO hafs_customer_limits(id,attempts,expires) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET attempts=attempts+1 WHERE attempts<? RETURNING attempts').bind(id,end,limit).first();
- if(!record)throw err('Trop de tentatives. Réessayez dans quelques minutes.',429);
+ if(!record)throw err('Trop d’essais, réessayez plus tard.',429);
 }
 async function prune(db){
  const n=now();
@@ -59,13 +59,13 @@ async function prune(db){
  ]);
 }
 async function sendCode(env,email,code,sandbox=false,purpose='signup'){
- if(!env.BREVO_API_KEY)throw err('Le service d’e-mail n’est pas configuré.',503);
+ if(!env.BREVO_API_KEY)throw err('Envoi d’e-mail indisponible.',503);
  const res=await fetch('https://api.brevo.com/v3/smtp/email',{
   method:'POST',headers:{'content-type':'application/json','api-key':env.BREVO_API_KEY},signal:AbortSignal.timeout(10000),
   body:JSON.stringify({sender:senderFor(env),to:[{email}],...verificationEmail(code,purpose),
    ...(sandbox?{headers:{'X-Sib-Sandbox':'drop'}}:{})}),
  }).catch(()=>null);
- if(!res||!res.ok)throw err('L’e-mail n’a pas pu être envoyé. Réessayez un peu plus tard.',502);
+ if(!res||!res.ok)throw err('E-mail non envoyé, réessayez.',502);
  await res.body?.cancel();
 }
 export async function customerApi(req,env,ctx){
@@ -146,17 +146,17 @@ export async function customerApi(req,env,ctx){
     code_hash=CASE WHEN code_hash=? THEN NULL ELSE code_hash END
     WHERE id=? AND expires>? AND tries<5 AND code_hash IS NOT NULL RETURNING proof_hash`)
     .bind(codeHash,proofHash,codeHash,now()+900,codeHash,id,now()).first();
-   if(!row?.proof_hash)throw err('Code incorrect, expiré ou déjà utilisé. Demandez un nouveau code si nécessaire.',400);
+   if(!row?.proof_hash)throw err('Code invalide ou expiré.',400);
    return json({proof});
   }
   if(action==='reset/finish'){
    const {proof,password}=data;
-   if(typeof proof!=='string'||!idPattern.test(proof))throw err('Vérifiez votre e-mail avant de continuer.',400);
-   if(typeof password!=='string'||password.length<8||password.length>128)throw err('Le mot de passe doit contenir entre 8 et 128 caractères.',400);
+   if(typeof proof!=='string'||!idPattern.test(proof))throw err('Vérifiez d’abord votre e-mail.',400);
+   if(typeof password!=='string'||password.length<8||password.length>128)throw err('Mot de passe : 8 à 128 caractères.',400);
    await bound(env,'finish-ip',ip,20);
    const ph=await digest(proof);
    const pending=await db.prepare('SELECT id,customer_id FROM hafs_password_reset WHERE proof_hash=? AND expires>?').bind(ph,now()).first();
-   if(!pending)throw err('La vérification a expiré. Recommencez depuis « Mot de passe oublié ».',400);
+   if(!pending)throw err('Délai expiré, recommencez.',400);
    const salt='p2:'+token(16), hash=await passwordKey(env,password,salt);
    // Nouveau mot de passe, puis fermeture de toutes les sessions ouvertes de ce compte (sécurité).
    await db.batch([
@@ -168,8 +168,8 @@ export async function customerApi(req,env,ctx){
   }
   if(action==='signup/start'){
    const email=mail(data.email), first=normalize(data.first,80), last=normalize(data.last,80);
-   if(!first||!last||!email)throw err('Vérifiez votre prénom, votre nom et votre adresse e-mail.',400);
-   if(/\.(test|invalid|example|localhost)$/.test(email))throw err('Utilisez une adresse où vous pouvez recevoir le code.',400);
+   if(!first||!last||!email)throw err('Vérifiez nom, prénom et e-mail.',400);
+   if(/\.(test|invalid|example|localhost)$/.test(email))throw err('Adresse e-mail non utilisable.',400);
    await bound(env,'start-ip',ip,12,3600);
    await bound(env,'start-email',email,3,3600);
    ctx?.waitUntil?.(prune(db).catch(()=>{}));
@@ -189,18 +189,18 @@ export async function customerApi(req,env,ctx){
     code_hash=CASE WHEN code_hash=? THEN NULL ELSE code_hash END
     WHERE id=? AND expires>? AND tries<5 AND code_hash IS NOT NULL RETURNING proof_hash`)
     .bind(codeHash,proofHash,codeHash,now()+900,codeHash,id,now()).first();
-   if(!row?.proof_hash)throw err('Code incorrect, expiré ou déjà utilisé. Demandez un nouveau code si nécessaire.',400);
+   if(!row?.proof_hash)throw err('Code invalide ou expiré.',400);
    return json({proof});
   }
   if(action==='signup/finish'){
    const {proof,password}=data, residence=normalize(data.residence,100), phone=normalize(data.phone,32);
-   if(typeof proof!=='string'||!idPattern.test(proof))throw err('Vérifiez votre e-mail avant de continuer.',400);
-   if(typeof password!=='string'||password.length<8||password.length>128)throw err('Le mot de passe doit contenir entre 8 et 128 caractères.',400);
-   if((data.residence&&!residence)||(data.phone&&(!phone||!/^\+?[\d\s().-]{6,32}$/.test(phone))))throw err('Vérifiez la résidence et le numéro de téléphone.',400);
+   if(typeof proof!=='string'||!idPattern.test(proof))throw err('Vérifiez d’abord votre e-mail.',400);
+   if(typeof password!=='string'||password.length<8||password.length>128)throw err('Mot de passe : 8 à 128 caractères.',400);
+   if((data.residence&&!residence)||(data.phone&&(!phone||!/^\+?[\d\s().-]{6,32}$/.test(phone))))throw err('Vérifiez résidence et téléphone.',400);
    await bound(env,'finish-ip',ip,20);
    const ph=await digest(proof);
    const pending=await db.prepare('SELECT id FROM hafs_signup WHERE proof_hash=? AND expires>?').bind(ph,now()).first();
-   if(!pending)throw err('La vérification a expiré. Recommencez l’inscription.',400);
+   if(!pending)throw err('Délai expiré, recommencez.',400);
    const salt='p2:'+token(16), hash=await passwordKey(env,password,salt), id=token();
    const raw=token(), previous=getCookie(req);
    const d=await db.batch([
@@ -211,7 +211,7 @@ export async function customerApi(req,env,ctx){
     ...(previous?[db.prepare('DELETE FROM hafs_customer_sessions WHERE id_hash=? AND EXISTS(SELECT 1 FROM hafs_customers WHERE id=?)').bind(await digest(previous),id)]:[]),
     db.prepare('DELETE FROM hafs_signup WHERE id=? AND proof_hash=?').bind(pending.id,ph),
    ]);
-   if(!d[0]?.results?.length)throw err('Cette inscription n’a pas pu être finalisée. Si vous avez déjà un compte, connectez-vous.',409);
+   if(!d[0]?.results?.length)throw err('Compte existant : connectez-vous.',409);
    return json({ok:true},201,{'set-cookie':sessionCookie(raw)});
   }
   if(action==='login'){
@@ -235,6 +235,6 @@ export async function customerApi(req,env,ctx){
   return json({error:'Page introuvable.'},404);
  }catch(e){
   if(Number.isInteger(e?.status))return json({error:e.message},e.status);
-  return json({error:'Le service de compte est temporairement indisponible.'},503);
+  return json({error:'Service indisponible, réessayez.'},503);
  }
 }

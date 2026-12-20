@@ -14,6 +14,7 @@ import CustomerOrders from './CustomerOrders';
 import {accountLoginUrl} from './account-navigation.js';
 import {customerRequest} from './customer-api';
 import CardActions,{CardIcon} from './CardActions';
+import {Toaster,toast} from './Toast';
 
 const iconPaths={trash:<><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></>,delivery:<><path d="M1.5 5h13v12h-2.7m-5.3 0h-5V5m13 4h4l4 4v4h-2.8m-5.2 0h.2"/><circle cx="9.2" cy="17.5" r="2.5"/><circle cx="17.2" cy="17.5" r="2.5"/></>,profile:<><circle cx="12" cy="8" r="3.25"/><path d="M5.25 20v-1.3a4.45 4.45 0 0 1 4.45-4.45h4.6a4.45 4.45 0 0 1 4.45 4.45V20"/></>,bag:<><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,search:<><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></>,plus:<path d="M12 5v14M5 12h14"/>,close:<path d="m6 6 12 12M18 6 6 18"/>,phone:<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>,pin:<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></>,check:<path d="m5 12 4 4L19 6"/>,mail:<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></>,arrow:<path d="M6 18 18 6M7 6h11v11"/>,minus:<path d="M5 12h14"/>};
 function Icon({name,size=21}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[name]}</svg>}
@@ -218,6 +219,8 @@ function App(){
  const searched=selectProducts(query,products),results=filterProducts(searched,{category,band:priceBands.find(b=>b.id===bandId)}),count=Object.values(cart).reduce((a,b)=>a+b,0),total=products.reduce((sum,p)=>sum+(cart[p.id]??0)*p.price,0);
  useEffect(()=>{if(!catalogue)return;try{localStorage.setItem('hafs-shop-preview-cart-v1',JSON.stringify(cart))}catch{}},[cart,catalogue]);
  const update=(p,delta)=>{if(delta>0&&!cardActionState(p.inStock,cart[p.id]??0,false,p.maxQuantity).canAdd)return;setCart(old=>{if(delta>0&&!cardActionState(p.inStock,old[p.id]??0,false,p.maxQuantity).canAdd)return old;const n=Math.max(0,Math.min(p.maxQuantity,(old[p.id]??0)+delta));const next={...old};if(n)next[p.id]=n;else delete next[p.id];return next});if(delta>0)setNotice(p.name+' ajouté au panier.');};
+ // Ajout depuis une carte ou une fiche produit : toast vert (le panier lui-même a déjà ses propres retours).
+ const addToCart=p=>{if(!cardActionState(p.inStock,cart[p.id]??0,false,p.maxQuantity).canAdd)return;update(p,1);toast('Ajouté au panier');};
  function removeLine(item){
   const quantity=cart[item.id]??0;
   if(!quantity)return;
@@ -422,7 +425,7 @@ function App(){
     <div className="media"><ProductArt item={p}/></div>
     <div className="product-copy"><h2 id={'card-title-'+p.id}>{p.name}</h2><p className="product-description">{p.description}</p><p className="product-card-price">{money(p.price)}</p></div>
    </a>
-   <div className="product-info"><CardActions item={p} quantity={cart[p.id]??0} onAdd={()=>update(p,1)} discussHref={whatsappQuestion(p)}/></div>
+   <div className="product-info"><CardActions item={p} quantity={cart[p.id]??0} onAdd={()=>addToCart(p)} discussHref={whatsappQuestion(p)}/></div>
   </li>)}</ul>;
  }
  return <>
@@ -464,7 +467,7 @@ function App(){
         <div className="product-buy-row">
          <strong className="product-price">{money(product.price)}</strong>
          <div className="product-action-buttons">
-          <button className="dark" type="button" disabled={!cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd} onClick={()=>update(product,1)}><CardIcon name={cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd?'add':'bag'}/>{!product.inStock?'Rupture de stock':(cart[product.id]??0)>=product.maxQuantity?'Quantité maximale atteinte':'Ajouter au panier'}</button>
+          <button className="dark" type="button" disabled={!cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd} onClick={()=>addToCart(product)}><CardIcon name={cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd?'add':'bag'}/>{!product.inStock?'Rupture de stock':(cart[product.id]??0)>=product.maxQuantity?'Quantité maximale atteinte':'Ajouter au panier'}</button>
           {/* Lien wa.me : ouvre WhatsApp vers HAFS avec une question déjà commencée sur ce produit. */}
           <a className="outline product-whatsapp" href={whatsappQuestion(product)} target="_blank" rel="noopener noreferrer"><CardIcon name="whatsapp"/>Une question ? WhatsApp</a>
          </div>
@@ -490,6 +493,7 @@ function App(){
   </main>
   <ShopFooter catalogueHref={isCatalogue?"#catalogue":"/#catalogue"} settings={settings}/>
   <p className="sr-only" role="status">{notice}</p>
+  <Toaster/>
 
 
  </>

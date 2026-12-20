@@ -16,8 +16,8 @@ const shop={async fetch(request,env,ctx){
  // Comme en production : la vérification d'envoi d'e-mail de la recette n'est pas exposée,
  // et l'inscription répond clairement tant que la clé Brevo n'est pas réglée.
  if(target==='/api/customer/mail-check')return new Response(null,{status:404});
- if(target.startsWith('/api/customer/reset/')&&!env.BREVO_API_KEY)return Response.json({error:'La réinitialisation du mot de passe n’est pas encore disponible.'},{status:503,headers:{'cache-control':'no-store'}});
- if(target.startsWith('/api/customer/signup/')&&!env.BREVO_API_KEY)return Response.json({error:'Les inscriptions ne sont pas encore ouvertes.'},{status:503,headers:{'cache-control':'no-store'}});
+ if(target.startsWith('/api/customer/reset/')&&!env.BREVO_API_KEY)return Response.json({error:'Réinitialisation indisponible.'},{status:503,headers:{'cache-control':'no-store'}});
+ if(target.startsWith('/api/customer/signup/')&&!env.BREVO_API_KEY)return Response.json({error:'Inscriptions pas encore ouvertes.'},{status:503,headers:{'cache-control':'no-store'}});
  if(target.startsWith('/api/customer/'))return customerApi(request,env,ctx);
  // Commandes : répond 503 tant que ORDER_REQUESTS ne vaut pas "enabled".
  if(target==='/api/order-requests')return createOrderRequest(request,env);
