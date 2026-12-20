@@ -230,18 +230,33 @@ async function logout(){
  if(!result.ok)throw new Error('La déconnexion a échoué. Réessayez.');
  location.replace('/');
 }
-action($('logout'),logout);action($('logout-mobile'),logout);
+action($('logout'),logout);
+// Menu du compte (même contenu que dans la boutique, sans « Administration ») : s'ouvre au clic sur le profil,
+// se ferme en cliquant ailleurs, avec Échap ou quand le focus quitte le bloc.
+const accountMenu=$('account-menu'),accountButton=$('me-link');
+function setAccountMenu(open,restoreFocus=false){
+ accountMenu.hidden=!open;accountButton.setAttribute('aria-expanded',String(open));
+ if(!open&&restoreFocus)accountButton.focus();
+}
+accountButton.addEventListener('click',()=>setAccountMenu(accountMenu.hidden));
+document.addEventListener('pointerdown',e=>{if(!accountMenu.hidden&&!$('account').contains(e.target))setAccountMenu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!accountMenu.hidden){e.preventDefault();setAccountMenu(false,true);}});
+$('account').addEventListener('focusout',e=>{if(!accountMenu.hidden&&!$('account').contains(e.relatedTarget))setAccountMenu(false);});
 // Profil de la personne connectée (même compte que la boutique) : photo ou initiales, et nom complet.
 async function loadProfile(){
  const r=await fetch('/api/customer/session',{headers:{accept:'application/json'}});
  if(!r.ok)return;
  const user=(await r.json()).user;if(!user)return;
  const name=[user.firstName,user.lastName].filter(Boolean).join(' ').trim();
- if(name){$('me-name').textContent=name;$('me-link').title=name+' · Mon profil';}
- const avatar=$('me-avatar'),initials=((user.firstName||'')[0]||'')+((user.lastName||'')[0]||'');
- avatar.textContent=initials.toUpperCase();
- if(user.hasPhoto){const img=document.createElement('img');img.src='/api/customer/profile/photo?v='+Date.now();img.alt='';img.width=64;img.height=64;
-  img.addEventListener('load',()=>avatar.replaceChildren(img),{once:true});}
+ if(name){$('me-name').textContent=name;$('menu-name').textContent=name;$('menu-name').title=name;$('me-link').title=name;}
+ if(user.email){$('menu-email').textContent=user.email;$('menu-email').title=user.email;}
+ const initials=[user.firstName,user.lastName].map(x=>[...(x??'').trim()][0]??'').join('').toLocaleUpperCase('fr');
+ const version=Date.now();
+ for(const id of ['me-avatar','menu-avatar']){
+  const avatar=$(id);avatar.textContent=initials;
+  if(user.hasPhoto){const img=document.createElement('img');img.src='/api/customer/profile/photo?v='+version;img.alt='';img.width=64;img.height=64;
+   img.addEventListener('load',()=>avatar.replaceChildren(img),{once:true});}
+ }
 }
 // Pastille du menu : nombre de nouvelles commandes (« Reçue »).
 function setOrderCount(n){const b=$('nav-order-count');b.hidden=!n;b.textContent=n>99?'99+':String(n||'');}
