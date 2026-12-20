@@ -400,9 +400,10 @@ function App(){
          <strong className="product-price">{money(product.price)}</strong>
          <div className="product-action-buttons">
           <button className="dark" type="button" disabled={!cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd} onClick={()=>update(product,1)}><CardIcon name={cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd?'add':'bag'}/>{!product.inStock?'Rupture de stock':(cart[product.id]??0)>=product.maxQuantity?'Quantité maximale atteinte':'Ajouter au panier'}</button>
-          {user&&<button className="dark product-discuss" type="button" onClick={()=>location.assign(contactUrl)}><CardIcon name="chat"/>Discuter</button>}
          </div>
         </div>
+        {/* Lien wa.me : ouvre WhatsApp vers HAFS avec une question déjà commencée sur ce produit. */}
+        <a className="outline product-whatsapp" href={'https://wa.me/'+settings.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent('Bonjour HAFS, j’ai une question sur '+product.name+' ('+money(product.price)+') : ')} target="_blank" rel="noopener noreferrer"><CardIcon name="chat"/>Une question ? WhatsApp</a>
        </section>
      </div>
     </article>

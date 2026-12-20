@@ -239,3 +239,6 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .cart-whatsapp{justify-self:stretch;width:100%;display:flex;justify-content:center;align-items:center;text-decoration:none;text-align:center}
 .cart-receipt .secondary{background:#fff;border:1px solid var(--line);border-radius:.45rem;padding:.6rem .9rem}
 .cart-receipt .secondary:hover{background:#f0f0f0}
+.product-whatsapp{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;margin-top:.75rem;text-decoration:none;font-weight:600;color:var(--ink);background:#fff}
+.product-whatsapp:hover{color:#fff;background:var(--ink)}
+.product-whatsapp svg{width:18px;height:18px;flex:none}
