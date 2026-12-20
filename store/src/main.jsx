@@ -349,7 +349,7 @@ function App(){
   return <ul className="products" aria-label={label}>{items.map(p=><li className="product" key={p.id}>
    <a className="product-entry" href={productUrl(p)} id={'card-'+p.id} aria-labelledby={'card-title-'+p.id} onClick={e=>openProduct(e,p)}>
     <div className="media"><ProductArt item={p}/></div>
-    <div className="product-copy"><h2 id={'card-title-'+p.id}>{p.name}</h2><p className="product-description">{p.description}</p></div>
+    <div className="product-copy"><h2 id={'card-title-'+p.id}>{p.name}</h2><p className="product-description">{p.description}</p><p className="product-card-price">{money(p.price)}</p></div>
    </a>
    <div className="product-info"><CardActions item={p} quantity={cart[p.id]??0} onAdd={()=>update(p,1)} discussHref={whatsappQuestion(p)}/></div>
   </li>)}</ul>;
@@ -405,7 +405,7 @@ function App(){
          </div>
         </div>
         {/* Lien wa.me : ouvre WhatsApp vers HAFS avec une question déjà commencée sur ce produit. */}
-        <a className="outline product-whatsapp" href={whatsappQuestion(product)} target="_blank" rel="noopener noreferrer"><CardIcon name="chat"/>Une question ? WhatsApp</a>
+        <a className="outline product-whatsapp" href={whatsappQuestion(product)} target="_blank" rel="noopener noreferrer"><CardIcon name="whatsapp"/>Une question ? WhatsApp</a>
        </section>
      </div>
     </article>

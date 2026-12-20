@@ -70,10 +70,15 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .product-copy{padding:clamp(.45rem,.65vw,.72rem);padding-bottom:0}
 .product-info{display:flex;flex:1;flex-direction:column;padding:0 clamp(.45rem,.65vw,.72rem) clamp(.45rem,.65vw,.72rem)}
 .product h2{font-size:clamp(1rem,1.45vw,1.5rem);font-weight:550;line-height:1.12;overflow-wrap:anywhere}
-.product-description{font-size:clamp(.84rem,1vw,.98rem);line-height:1.3;margin:.25rem 0 .48rem;min-height:3.9em;color:#505050;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.product-description{font-size:clamp(.84rem,1vw,.98rem);line-height:1.3;margin:.25rem 0 .48rem;min-height:2.6em;color:#505050;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-actions{margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
 .card-action{position:relative;display:grid;text-decoration:none;place-items:center;min-height:44px;min-width:44px;border:1px solid transparent;border-radius:.42rem;background:#393939;color:#fff}
-.card-action-add{background:#171717}
+.card-action-add{background:#c9a36a;color:#171717}
+.card-action-add:not(:disabled):hover{background:#b8915a}
+/* Bouton WhatsApp : vert un peu plus foncé que #25D366 pour un meilleur contraste avec le logo blanc. */
+a.card-action{background:#1DA851;transition:transform .15s,box-shadow .15s,background .15s}
+a.card-action:hover{background:#178f45;transform:translateY(-2px);box-shadow:0 6px 14px rgba(29,168,81,.35)}
+.product-card-price{margin:0 0 .55rem;font-weight:700;font-size:clamp(.95rem,1.1vw,1.05rem);color:#171717}
 .card-action:disabled{background:#6e6e6e;color:#fff;opacity:1;cursor:not-allowed}
 .card-action:not(:disabled):hover{background:#454545}
 .card-action svg{width:24px;height:24px}
@@ -109,8 +114,8 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .product-cart-confirmation{font-size:.92rem;color:var(--muted)}
 .product-buy-row{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem clamp(.85rem,2vw,1.6rem);width:100%}
 .product-action-buttons{display:flex;align-items:stretch;gap:.55rem;min-width:0}
-.product-action-buttons .dark{background:#171717;color:#fff;border-color:#171717}
-.product-action-buttons .dark:not(:disabled):hover{background:#454545;border-color:#454545}
+.product-action-buttons .dark{background:#c9a36a;color:#171717;border-color:#c9a36a}
+.product-action-buttons .dark:not(:disabled):hover{background:#b8915a;border-color:#b8915a}
 .product-action-buttons .dark:disabled{opacity:1;cursor:not-allowed}
 .product-action-buttons .dark svg{width:18px;height:18px;flex:none}
 .product-action-buttons .product-discuss{gap:.36rem}
@@ -239,6 +244,6 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .cart-whatsapp{justify-self:stretch;width:100%;display:flex;justify-content:center;align-items:center;text-decoration:none;text-align:center}
 .cart-receipt .secondary{background:#fff;border:1px solid var(--line);border-radius:.45rem;padding:.6rem .9rem}
 .cart-receipt .secondary:hover{background:#f0f0f0}
-.product-whatsapp{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;margin-top:.75rem;text-decoration:none;font-weight:600;color:var(--ink);background:#fff}
-.product-whatsapp:hover{color:#fff;background:var(--ink)}
+.product-whatsapp{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;margin-top:.75rem;text-decoration:none;font-weight:600;color:#fff;background:#1DA851;border-color:#1DA851}
+.product-whatsapp:hover{color:#fff;background:#178f45;border-color:#178f45}
 .product-whatsapp svg{width:18px;height:18px;flex:none}
