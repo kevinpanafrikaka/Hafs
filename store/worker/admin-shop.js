@@ -18,12 +18,20 @@ export async function readOrders(db,url){
  if((status!=='all'&&!stages.includes(status))||!Number.isInteger(page)||page<1||page>10000)return {status:400,error:'Filtre invalide.'};
  const offset=(page-1)*30,list=summary+',customer_name,customer_phone,lines';
  const q=status==='all'?db.prepare('SELECT '+list+' FROM orders ORDER BY created_at DESC, reference DESC LIMIT 31 OFFSET ?').bind(offset):db.prepare('SELECT '+list+' FROM orders WHERE fulfillment=? ORDER BY created_at DESC,reference DESC LIMIT 31 OFFSET ?').bind(status,offset);
- const [rows,grouped]=await Promise.all([q.all(),db.prepare('SELECT fulfillment,COUNT(*) AS n FROM orders GROUP BY fulfillment').all()]);
+ // Résumé pour la Vue d'ensemble : frais de livraison à fixer (commandes en cours sans frais)
+ // et montant à encaisser (commandes non payées, en préparation, en livraison ou livrées).
+ const todoQ=db.prepare(`SELECT
+  COALESCE(SUM(CASE WHEN fulfillment IN ('new','preparing','shipping') AND delivery_fee_gnf IS NULL THEN 1 ELSE 0 END),0) AS fees,
+  (SELECT reference FROM orders WHERE fulfillment IN ('new','preparing','shipping') AND delivery_fee_gnf IS NULL ORDER BY created_at DESC LIMIT 1) AS feeRef,
+  COALESCE(SUM(CASE WHEN payment='unpaid' AND fulfillment IN ('preparing','shipping','delivered') THEN subtotal_gnf+COALESCE(delivery_fee_gnf,0) ELSE 0 END),0) AS unpaid,
+  COALESCE(SUM(CASE WHEN payment='unpaid' AND fulfillment IN ('preparing','shipping','delivered') THEN 1 ELSE 0 END),0) AS unpaidCount
+  FROM orders`);
+ const [rows,grouped,todo]=await Promise.all([q.all(),db.prepare('SELECT fulfillment,COUNT(*) AS n FROM orders GROUP BY fulfillment').all(),todoQ.first()]);
  // Compteurs des filtres (Toutes, Reçues, …) et nombre d'articles de chaque commande, sans renvoyer le détail des lignes.
  const counts={all:0};for(const s of stages)counts[s]=0;
  for(const g of grouped.results){if(Object.hasOwn(counts,g.fulfillment)){counts[g.fulfillment]=g.n;counts.all+=g.n;}}
  const items=rows.results.slice(0,30).map(({lines,...o})=>{let n=0;try{for(const x of JSON.parse(lines))n+=Number(x.quantity)||0;}catch{}return {...o,item_count:n};});
- return {data:{items,more:rows.results.length>30,page,counts}};
+ return {data:{items,more:rows.results.length>30,page,counts,todo:{fees:todo.fees,feeRef:todo.feeRef??null,unpaid:todo.unpaid,unpaidCount:todo.unpaidCount}}};
 }
 export async function readOrder(db,ref){
  if(!validRef(ref))return {status:404,error:'Commande introuvable.'};
