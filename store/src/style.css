@@ -45,7 +45,7 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .profile-who-avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;overflow:hidden;border-radius:50%;background:#181818;color:#fff;font:1.05rem Fraunces,Georgia,serif;box-shadow:inset 0 0 0 2px #181818,inset 0 0 0 3px #c9a36a}
 .profile-who-avatar img{width:100%;height:100%;object-fit:cover}
 .profile-who-text{min-width:0}
-.profile-who-text strong{display:block;font-size:1rem;overflow-wrap:anywhere}
+.profile-who-text strong{display:block;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-who-text small{display:block;color:#666;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-options-user :is(a,button){font-weight:500}
 .profile-options-user .profile-connect{margin-top:.35rem;padding-top:.35rem}
