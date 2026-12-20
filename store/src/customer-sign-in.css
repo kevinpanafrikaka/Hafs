@@ -125,18 +125,9 @@
 .login-password-head a{font-size:.88rem;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:.16em}
 .login-reset-done{margin:.8rem 0 0;padding:.6rem .8rem;border-radius:.6rem;background:#f4ecdf;color:#5c4524;font-size:.9rem}
 .auth-hint{color:#555;font-size:.85rem}
-/* Images : bandeau 16:9 en haut sur mobile et tablette, colonne de gauche sur ordinateur. */
-@media (max-width:1023px){
- .customer-login{padding-top:1rem}
- .customer-login-layout{width:min(100%,28rem)}
- .customer-signup .customer-login-layout{width:min(100%,36rem)}
- .customer-login-art{display:block;width:100%;aspect-ratio:16/9;max-height:15rem;border-radius:.85rem .85rem 0 0;background:#e9dcc8 url('/assets/connexion-hafs-mobile.webp') center / cover no-repeat}
- .customer-signup .customer-login-art{background-image:url('/assets/inscription-hafs-mobile.webp')}
- .customer-login-art+.customer-login-inner{border-top:0;border-radius:0 0 .85rem .85rem}
-}
+/* Images : sur ordinateur seulement (colonne de gauche). Sur mobile et tablette, pas d'image : le formulaire est visible tout de suite (choix de Kevin, 20/12). */
 @media (min-width:1024px){
  .customer-login-art{background:#e9dcc8 url('/assets/connexion-hafs.webp') center 55% / cover no-repeat}
  .customer-signup .customer-login-art{background:#e9dcc8 url('/assets/inscription-hafs.webp') center center / cover no-repeat}
 }
-@media (max-width:1023px){.customer-reset .customer-login-art{background-image:url('/assets/connexion-hafs-mobile.webp')}}
 @media (min-width:1024px){.customer-reset .customer-login-art{background-image:url('/assets/connexion-hafs.webp');background-position:center 55%}}
