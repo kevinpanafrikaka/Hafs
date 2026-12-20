@@ -342,7 +342,7 @@ a.card-action:hover{background:#178f45;transform:translateY(-2px);box-shadow:0 6
 .cart-summary-lines .cart-total{display:flex;padding-top:.8rem;border-top:1px solid #ddd;font-weight:700;font-size:1.1rem}
 .cart-summary .cart-cta,.cart-mobile-bar .cart-cta{width:100%;min-height:52px;border:0;border-radius:.65rem;background:#c9a36a;color:#171717;font-weight:700;font-size:1.05rem;margin:0}
 .cart-summary .cart-cta:hover,.cart-mobile-bar .cart-cta:hover{background:#b8915a}
-.cart-pay-title{margin:.2rem 0 0;font-size:.85rem;font-weight:600}
+.cart-pay-title{margin:.2rem 0 0;font-size:.85rem;font-weight:600;text-align:center}
 .cart-summary .payment-methods{margin-top:0}
 .cart-mobile-bar{display:none}
 /* Boutons des fenêtres de commande : doré comme le reste du parcours d'achat. */
