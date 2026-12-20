@@ -138,39 +138,32 @@
     </section>
    </section>
    <section id="view-settings" class="dash-view" aria-labelledby="site-heading" hidden>
-    <header class="dash-header"><h1 id="site-heading" tabindex="-1">Réglages</h1></header>
-    <form id="site" class="dash-card site-settings" novalidate>
-     <div class="site-tabs" role="tablist" aria-label="Rubriques des réglages">
-      <button id="site-tab-contact" type="button" role="tab" aria-selected="true" aria-controls="site-panel-contact">Coordonnées</button>
-      <button id="site-tab-social" type="button" role="tab" aria-selected="false" aria-controls="site-panel-social" tabindex="-1">Réseaux sociaux</button>
-     </div>
+    <header class="dash-header"><div><h1 id="site-heading" tabindex="-1">Réglages</h1><p>Coordonnées et réseaux sociaux affichés dans le pied de page de la vitrine et de la boutique.</p></div></header>
+    <form id="site" novalidate>
+     <div class="st-bar"><div class="st-state" data-state="loading"><i aria-hidden="true"></i><div><p id="site-status" role="status">Chargement des réglages…</p><small id="site-status-detail"></small><p id="site-error" role="alert" hidden></p></div></div>
+      <div class="st-actions"><button type="button" class="secondary" id="site-cancel" disabled>Annuler</button><button type="submit" class="gold" id="publish-site" disabled>Publier</button></div></div>
      <fieldset id="site-fields" class="site-fields" disabled>
-      <section id="site-panel-contact" class="site-panel" role="tabpanel" aria-labelledby="site-tab-contact">
-       <h2>Coordonnées HAFS</h2><p>Les coordonnées affichées sur le site public.</p>
-       <div class="site-grid">
-        <label>E-mail public<input name="email" type="email" autocomplete="email" maxlength="180" placeholder="contact@exemple.com"></label>
-        <label>Téléphone<input name="phone" type="tel" autocomplete="tel" placeholder="+224 620 74 75 34" maxlength="24"></label>
-        <label>WhatsApp<input name="whatsapp" type="tel" autocomplete="off" placeholder="+224 620 74 75 34" maxlength="24"></label>
-        <label class="site-full-width">Localisation<input name="location" placeholder="Conakry, Guinée" maxlength="180"></label>
-       </div>
-      </section>
-      <section id="site-panel-social" class="site-panel" role="tabpanel" aria-labelledby="site-tab-social" hidden>
-       <h2>Réseaux sociaux</h2><p>Les liens vers les pages HAFS.</p>
-       <div class="site-grid">
-        <label>Instagram<input name="instagram" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
-        <label>Facebook<input name="facebook" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
-        <label>TikTok<input name="tiktok" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
-       </div>
-      </section>
-     </fieldset>
-     <footer class="site-bar">
-      <div><p id="site-status" role="status">Chargement des réglages…</p><p id="site-error" role="alert" hidden></p></div>
-      <div class="site-actions">
-       <button type="button" class="secondary" id="site-cancel" disabled>Annuler</button>
-       <button type="submit" id="site-save" disabled>Enregistrer</button>
-       <button type="button" id="publish-site" hidden disabled>Publier</button>
+      <div class="st-grid"><div>
+       <section class="st-card" aria-labelledby="site-contact-title"><h2 id="site-contact-title">Coordonnées</h2><p>Visibles dans le pied de page et utilisées pour les commandes WhatsApp.</p>
+        <label class="st-f" data-field="email"><span>E-mail public</span><input name="email" type="email" autocomplete="email" maxlength="180" placeholder="contact@exemple.com" aria-describedby="site-email-warning"><span id="site-email-warning" class="st-warn" hidden></span></label>
+        <label class="st-f" data-field="phone"><span>Téléphone</span><input name="phone" type="tel" autocomplete="tel" placeholder="+224 620 74 75 34" maxlength="24"></label>
+        <label class="st-f" data-field="whatsapp"><span>WhatsApp (commandes)</span><input name="whatsapp" type="tel" autocomplete="off" placeholder="+224 620 74 75 34" maxlength="24"></label>
+        <label class="st-check"><input type="checkbox" id="site-same-phone"> Même numéro que le téléphone</label>
+        <label class="st-f" data-field="location"><span>Localisation</span><input name="location" placeholder="Conakry, Guinée" maxlength="180"></label>
+       </section>
+       <section class="st-card" aria-labelledby="site-social-title"><h2 id="site-social-title">Réseaux sociaux</h2><p>Laissez vide si HAFS n’a pas encore de page : l’icône restera grisée.</p>
+        <label class="st-soc" data-field="instagram"><b aria-hidden="true">IG</b><span class="visually-hidden">Instagram</span><input name="instagram" type="url" inputmode="url" placeholder="https://instagram.com/…" maxlength="500"></label>
+        <label class="st-soc" data-field="facebook"><b aria-hidden="true">FB</b><span class="visually-hidden">Facebook</span><input name="facebook" type="url" inputmode="url" placeholder="https://facebook.com/…" maxlength="500"></label>
+        <label class="st-soc" data-field="tiktok"><b aria-hidden="true">TT</b><span class="visually-hidden">TikTok</span><input name="tiktok" type="url" inputmode="url" placeholder="https://tiktok.com/@…" maxlength="500"></label>
+       </section>
       </div>
-     </footer>
+      <aside class="st-preview" aria-labelledby="site-preview-title"><h2 id="site-preview-title">Aperçu</h2><p>Ce que les visiteurs verront après « Publier ».</p>
+       <div class="ft" aria-hidden="true"><img src="/admin/assets/logo.svg" alt="" width="402" height="198"><p class="ft-tl">HAFS, une maison où chaque création a son propre caractère.</p><p class="ft-lab">Contact</p>
+        <ul><li data-preview="email"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span></span></li><li data-preview="phone"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-3l-5-2-1.6 2a12 12 0 0 1-6.4-6.4L10 8 8 3Z"/></svg><span></span></li><li data-preview="location"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span></span></li></ul>
+        <div class="ft-bot"><span>© HAFS</span><span class="ft-soc"><span data-preview="instagram">IG</span><span data-preview="facebook">FB</span><span data-preview="tiktok">TT</span></span></div></div>
+       <p class="st-note">Le cadre pointillé montre ce qui change par rapport au site actuel. Le numéro WhatsApp n’apparaît pas dans le pied de page : il sert aux commandes.</p>
+      </aside></div>
+     </fieldset>
     </form>
    </section>
    <section id="view-history" class="dash-view" aria-labelledby="title-history" hidden><header class="dash-header"><div><p class="dash-kicker">Suivi</p><h1 id="title-history" tabindex="-1">Historique</h1><p>Retrouvez les modifications et les publications récentes de vos fiches.</p></div></header><div class="dash-card"><p id="events-empty" class="dash-muted">Aucune action pour le moment.</p><ul id="events" class="dash-list"></ul></div></section>
@@ -201,7 +194,7 @@
 <dialog id="site-publish-dialog" class="hafs-publish-dialog" aria-labelledby="site-publish-title" aria-describedby="site-publish-description">
  <div class="hafs-publish-dialog-content">
   <h2 id="site-publish-title">Publier les réglages ?</h2>
-  <p id="site-publish-description">Les réglages enregistrés seront visibles sur le site de test.</p>
+  <p id="site-publish-description">Les nouvelles coordonnées seront visibles tout de suite dans le pied de page de la vitrine et de la boutique.</p>
   <p id="site-publish-error" class="hafs-action-error" role="alert" hidden></p>
   <div class="hafs-publish-actions">
    <button id="site-publish-cancel" type="button" class="secondary" autofocus>Annuler</button>
