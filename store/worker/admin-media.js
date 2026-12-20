@@ -30,7 +30,9 @@ export async function storePhoto(req,bucket,video=false){
  if(!seen)await bucket.put(key,bytes,{httpMetadata:{contentType:type}});
  return {path:'/media/'+key};
 }
-export async function servePhoto(bucket,key,method='GET',headers){
+// cacheControl : 'no-store' par défaut (admin). La boutique publique passe un cache long, car le nom du fichier
+// est l'empreinte SHA-256 de son contenu : une photo modifiée a toujours un nouveau nom.
+export async function servePhoto(bucket,key,method='GET',headers,cacheControl='no-store'){
  if(headers?.has('range')&&method==='GET'&&key.endsWith('.mp4')){
   const info=await bucket.head(key);if(!info)return new Response(null,{status:404});
   const match=headers.get('range').match(/^bytes=(\d*)-(\d*)$/);
@@ -44,7 +46,7 @@ export async function servePhoto(bucket,key,method='GET',headers){
  const obj=method==='HEAD'?await bucket.head(key):await bucket.get(key);
  if(!obj)return new Response(null,{status:404,headers:{'cache-control':'no-store'}});
  return new Response(method==='HEAD'?null:obj.body,{headers:{
-  'content-type':obj.httpMetadata.contentType,'content-length':String(obj.size),'cache-control':'no-store',
+  'content-type':obj.httpMetadata.contentType,'content-length':String(obj.size),'cache-control':cacheControl,
   'accept-ranges':key.endsWith('.mp4')?'bytes':'none','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; sandbox"
  }});
 }

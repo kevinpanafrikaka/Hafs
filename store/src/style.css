@@ -255,3 +255,15 @@ a.card-action:hover{background:#178f45;transform:translateY(-2px);box-shadow:0 6
 .product-whatsapp{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;margin-top:.75rem;text-decoration:none;font-weight:600;color:#fff;background:#1DA851;border-color:#1DA851}
 .product-whatsapp:hover{color:#fff;background:#178f45;border-color:#178f45}
 .product-whatsapp svg{width:18px;height:18px;flex:none}
+
+/* Squelette du catalogue (chargement). Le reflet est coupé si l'utilisateur réduit les animations. */
+.skeleton-shine{background:linear-gradient(90deg,#ececec 0%,#f6f6f6 50%,#ececec 100%);background-size:200% 100%;animation:skeleton-shine 1.3s ease-in-out infinite}
+@keyframes skeleton-shine{from{background-position:100% 0}to{background-position:-100% 0}}
+.skeleton-lines{display:grid;justify-items:center;gap:.45rem;padding:.8rem .7rem .6rem}
+.skeleton-lines span{display:block;height:.65rem;border-radius:.35rem;width:85%}
+.skeleton-lines span:first-child{height:1rem;width:60%;margin-bottom:.15rem}
+.skeleton-lines span:nth-child(3){width:70%}
+.skeleton-lines span:last-child{height:.9rem;width:45%;margin-top:.2rem}
+.skeleton-buttons{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;padding:0 clamp(.45rem,.65vw,.72rem) clamp(.45rem,.65vw,.72rem)}
+.skeleton-buttons span{display:block;min-height:44px;border-radius:.42rem}
+@media(prefers-reduced-motion:reduce){.skeleton-shine{animation:none}}

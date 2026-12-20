@@ -62,6 +62,14 @@ function ProfileMenu({path,user,photoVersion,onLogout}){
 
  </div>;
 }
+// Squelette affiché pendant le chargement du catalogue : 6 cartes grises de la forme des vraies cartes.
+function CatalogueSkeleton(){
+ return <ul className="products catalogue-skeleton" aria-hidden="true">{Array.from({length:6},(_,i)=><li className="product" key={i}>
+  <div className="media skeleton-shine"/>
+  <div className="skeleton-lines"><span className="skeleton-shine"/><span className="skeleton-shine"/><span className="skeleton-shine"/><span className="skeleton-shine"/></div>
+  <div className="skeleton-buttons"><span className="skeleton-shine"/><span className="skeleton-shine"/></div>
+ </li>)}</ul>;
+}
 function ProductArt({item,detail=false}){return <img src={item.image} alt={detail?'Flacon de '+item.name:''} width={detail?544:600} height={detail?680:750} loading={detail?'eager':'lazy'} decoding="async"/>}
 const isCartPath=path=>path==='/panier'||path==='/panier/';
 const isLoginPath=path=>path==='/connexion'||path==='/connexion/';
@@ -374,7 +382,7 @@ function App(){
   <main className="shell">
    {isSignup?<CustomerSignIn/>:isLogin?<CustomerLogin/>:isProfile?<CustomerProfile/>:isOrders?<CustomerOrders user={user}/>:isCart?(catalogue?renderCart():<p className="catalogue-empty" role="status">{catalogueMessage}</p>):isCatalogue?<section id="catalogue" className="catalogue" tabIndex="-1" aria-labelledby="catalogue-title">
     <h1 className="sr-only" id="catalogue-title">Parfums</h1><p className="sr-only" role="status">{results.length} parfum{results.length!==1?'s':''}</p>
-    {!catalogue?<p className="catalogue-empty" role="status">{catalogueMessage}</p>:results.length?renderProducts(results,'Produits'):!products.length?<div className="catalogue-empty"><h2>Les produits arrivent bientôt</h2><p>Le catalogue HAFS est en préparation.</p></div>:<div className="catalogue-empty"><h2>Aucun produit trouvé</h2><p>Essaie un autre nom ou une note olfactive.</p><button className="outline" type="button" onClick={()=>setQuery('')}>Effacer la recherche</button></div>}
+    {!catalogue?(catalogueFailed?<p className="catalogue-empty" role="status">{catalogueMessage}</p>:<><p className="sr-only" role="status">{catalogueMessage}</p><CatalogueSkeleton/></>):results.length?renderProducts(results,'Produits'):!products.length?<div className="catalogue-empty"><h2>Les produits arrivent bientôt</h2><p>Le catalogue HAFS est en préparation.</p></div>:<div className="catalogue-empty"><h2>Aucun produit trouvé</h2><p>Essaie un autre nom ou une note olfactive.</p><button className="outline" type="button" onClick={()=>setQuery('')}>Effacer la recherche</button></div>}
    </section>:<div className="product-page">
     {!catalogue?<p className="catalogue-empty" role="status">{catalogueMessage}</p>:product?<><article className="product-hero" aria-labelledby="product-title">
      <div className="product-hero-art"><ProductArt item={product} detail/></div>
