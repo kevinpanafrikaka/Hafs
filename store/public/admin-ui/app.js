@@ -68,20 +68,8 @@ function action(el,fn){
  });
 }
 const dashViews=['overview','products','orders','settings','history'];
-const menuButton=$('menu-toggle');
-const mobileLayout=matchMedia('(max-width: 760px)');
-function setMenu(open,restoreFocus=false){
- const expanded=!!open&&mobileLayout.matches;
- $('dashboard').classList.toggle('menu-open',expanded);
- menuButton.setAttribute('aria-expanded',String(expanded));
- menuButton.textContent=expanded?'Fermer':'Menu';
- $('dash-main').inert=expanded;
- if(expanded)$('dash-sidebar').querySelector('[aria-current]').focus();
- else if(restoreFocus&&mobileLayout.matches)menuButton.focus();
-}
 function showView(view,focus=true){
  if(!dashViews.includes(view)||$('dashboard').classList.contains('is-loading'))return;
- setMenu(false);
  for(const id of dashViews)$('view-'+id).hidden=id!==view;
  for(const button of $('dash-sidebar').querySelectorAll('[data-view]')){
   if(button.dataset.view===view)button.setAttribute('aria-current','page');
@@ -96,20 +84,18 @@ function showView(view,focus=true){
  }
 }
 // Menu réduit aux icônes par défaut sur ordinateur ; le choix (agrandi ou réduit) est mémorisé dans ce navigateur.
+// Sur téléphone, ce même menu devient une barre fixe en bas de l'écran (voir style.css).
 const navToggle=$('nav-collapse');
 function setNavCollapsed(collapsed){
  $('dashboard').classList.toggle('nav-collapsed',collapsed);
  navToggle.setAttribute('aria-expanded',String(!collapsed));
- navToggle.setAttribute('aria-label',collapsed?'Agrandir le menu':'Réduire le menu');
+ const label=collapsed?'Agrandir le menu':'Réduire le menu';
+ navToggle.setAttribute('aria-label',label);navToggle.querySelector('.nav-label').textContent=label;
  try{localStorage.setItem('hafs-admin-menu',collapsed?'reduit':'agrandi');}catch{}
 }
 let savedNav=null;try{savedNav=localStorage.getItem('hafs-admin-menu');}catch{}
 setNavCollapsed(savedNav!=='agrandi');
 navToggle.addEventListener('click',()=>setNavCollapsed(!$('dashboard').classList.contains('nav-collapsed')));
-menuButton.addEventListener('click',()=>setMenu(menuButton.getAttribute('aria-expanded')!=='true'));
-$('menu-overlay').addEventListener('click',()=>setMenu(false,true));
-mobileLayout.addEventListener('change',()=>setMenu(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuButton.getAttribute('aria-expanded')==='true'){e.preventDefault();setMenu(false,true);}});
 for(const button of $('dashboard').querySelectorAll('[data-view],[data-open-view]'))button.addEventListener('click',()=>showView(button.dataset.view??button.dataset.openView));
 let editorAnchor=null,editorEpoch=0,photoPending=false,draftSaving=false;
 const editor=$('editor');
@@ -239,11 +225,26 @@ async function load(slug,state){
  $('recent-events').replaceChildren(...s.events.slice(0,4).map(eventRow));
  if(slug!==undefined&&!$('editor-panel').hidden)display(items.find(x=>x.slug===slug));
 }
-action($('logout'),async()=>{
+async function logout(){
  const result=await fetch('/api/customer/logout',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
  if(!result.ok)throw new Error('La déconnexion a échoué. Réessayez.');
  location.replace('/');
-});
+}
+action($('logout'),logout);action($('logout-mobile'),logout);
+// Profil de la personne connectée (même compte que la boutique) : photo ou initiales, et nom complet.
+async function loadProfile(){
+ const r=await fetch('/api/customer/session',{headers:{accept:'application/json'}});
+ if(!r.ok)return;
+ const user=(await r.json()).user;if(!user)return;
+ const name=[user.firstName,user.lastName].filter(Boolean).join(' ').trim();
+ if(name){$('me-name').textContent=name;$('me-link').title=name+' · Mon profil';}
+ const avatar=$('me-avatar'),initials=((user.firstName||'')[0]||'')+((user.lastName||'')[0]||'');
+ avatar.textContent=initials.toUpperCase();
+ if(user.hasPhoto){const img=document.createElement('img');img.src='/api/customer/profile/photo?v='+Date.now();img.alt='';img.width=64;img.height=64;
+  img.addEventListener('load',()=>avatar.replaceChildren(img),{once:true});}
+}
+// Pastille du menu : nombre de nouvelles commandes (« Reçue »).
+function setOrderCount(n){const b=$('nav-order-count');b.hidden=!n;b.textContent=n>99?'99+':String(n||'');}
 function startNewProduct(){
  const open=!$('editor-panel').hidden;
  if(open&&selected&&!canLeaveEditor())return;
@@ -365,6 +366,7 @@ async function restoreSession(){
    openOrder(linked).then(()=>$('order-title').focus?.()).catch(()=>note('Commande '+linked+' introuvable.'));
   }
   else loadOverview();
+  loadProfile().catch(()=>{});
   loadSite().catch(()=>note('Impossible de charger les réglages. Actualisez la page pour réessayer.'));
  }catch(e){
   if(e.status===401||e.status===403){
@@ -517,6 +519,7 @@ async function loadOrders(){
   const result=await api('orders?'+new URLSearchParams({status:orderStatus,page:String(orderPage)}));
   if(seq!==orderEpoch)return;
   for(const b of $('order-filter').querySelectorAll('[data-count]'))b.textContent=result.counts?.[b.dataset.count]??'';
+  setOrderCount(result.counts?.new??0);
   $('orders-status').textContent=result.items.length?'':orderStatus==='all'?'Aucune commande pour le moment.':'Aucune commande avec ce statut.';
   $('orders-table').hidden=!result.items.length;
   $('orders-pages').hidden=orderPage===1&&!result.more;
@@ -641,7 +644,7 @@ async function loadOverview(){
   overviewTodo={...result.todo,newCount:result.counts?.new??0};
   renderGreeting(overviewTodo);
   const t=overviewTodo;
-  $('todo-new').classList.toggle('hot',t.newCount>0);
+  setOrderCount(t.newCount);
   $('todo-new-n').textContent=t.newCount;$('todo-new-t').textContent=t.newCount>1?'nouvelles commandes':'nouvelle commande';
   $('todo-new-s').textContent=t.newCount>1?'Reçues, pas encore préparées':t.newCount?'Reçue, pas encore préparée':'Aucune commande en attente';
   $('todo-fee-n').textContent=t.fees;

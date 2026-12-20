@@ -28,20 +28,22 @@
 body{background:#f4f2ee}
 body>main{width:100%;margin:0}
 #dashboard{--dash-ink:#171715;--dash-muted:#55524e;--dash-line:#dad6cf;display:grid;min-height:100svh;grid-template-columns:minmax(13.5rem,16rem) minmax(0,1fr);font:1rem/1.45 'Source Sans 3',system-ui,sans-serif}
-.dash-mobile,#menu-overlay{display:none}
+.dash-mobile{display:none}
 .dash-sidebar{position:sticky;top:0;align-self:start;height:100vh;height:100svh;display:flex;flex-direction:column;min-width:0;padding:1.6rem 1.05rem 1.2rem;background:#171715;color:#fff;overflow:auto}
-.dash-brand{display:grid;justify-items:start;gap:.7rem;padding:.1rem .65rem 1.6rem}
+.dash-brand{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:0 .3rem 0 .55rem;margin-bottom:1.6rem}
 .dash-brand img,.dash-mobile img{display:block;width:6.3rem;height:auto}
 
 .dash-nav{display:grid;gap:.35rem}
-.dash-nav button,.dash-account button{display:flex;align-items:center;gap:.75rem;width:100%;text-align:start;background:transparent;color:#ece9e5;border:1px solid transparent;padding:.62rem .75rem;min-height:44px;border-radius:.45rem}
+.dash-nav button{position:relative;display:flex;align-items:center;gap:.75rem;width:100%;text-align:start;background:transparent;color:#cfc9bd;border:1px solid transparent;padding:.62rem .75rem;min-height:44px;border-radius:.5rem}
 .dash-nav svg{width:1.2rem;height:1.2rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-.dash-nav button[aria-current=page]{background:#f4f2ee;color:#171715;font-weight:700}
-.dash-nav button:not([aria-current]):hover,.dash-account button:hover{background:#33322f}
-.dash-nav button[aria-current=page]:hover{background:#fff;color:#171715}
+.dash-nav button[aria-current=page]{background:#2a2926;color:#fff;font-weight:700}
+.dash-nav button[aria-current=page]::before{content:"";position:absolute;left:-.9rem;top:.5rem;bottom:.5rem;width:3px;border-radius:0 3px 3px 0;background:#c9a36a}
+.dash-nav button[aria-current=page] svg{stroke:#c9a36a}
+.dash-nav button:not([aria-current]):hover{background:#2a2926;color:#fff}
+
 .dash-sidebar :focus-visible,.dash-mobile :focus-visible{outline-color:#fff}
-.dash-account{margin-top:auto;display:grid;gap:.4rem;padding-top:2rem}
-#dashboard #logout{margin:0;border:1px solid #6c6964}
+
+
 .dash-main{min-width:0}
 .dash-content{max-width:82rem;margin:auto;padding:clamp(1.15rem,4vw,4rem)}
 .dash-header{background:transparent;color:inherit;padding:0;display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
@@ -70,11 +72,10 @@ body>main{width:100%;margin:0}
  #dashboard{display:block;--nav-mobile-height:3.8rem}
  .dash-mobile{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;min-height:var(--nav-mobile-height);background:#171715;color:#fff;padding:.35rem 1rem}
  .dash-mobile img{width:4.6rem}
- #menu-toggle{border:1px solid #777;background:transparent}
- .dash-sidebar{display:none;position:fixed;inset:var(--nav-mobile-height) auto 0 0;width:min(18rem,85vw);height:auto;z-index:4}
- .dash-brand{display:none}
- #dashboard.menu-open .dash-sidebar{display:flex}
- #dashboard.menu-open #menu-overlay{display:block;position:fixed;inset:var(--nav-mobile-height) 0 0;background:#0008;z-index:3}
+
+ 
+
+
  #dashboard #message{top:calc(var(--nav-mobile-height) + .3rem)}
  .dash-content{padding-inline:1rem}
  .dash-stats{gap:.5rem}
@@ -85,21 +86,19 @@ body>main{width:100%;margin:0}
 
 /* One short, directional gesture per menu icon. No idle motion. */
 .dash-nav button{--icon-bg:#171715}
-.dash-nav button[aria-current=page]{--icon-bg:#f4f2ee}
-.dash-nav button[aria-current=page]:hover{--icon-bg:#fff}
-.dash-nav button:not([aria-current]):hover{--icon-bg:#33322f}
-.dash-nav svg,.dash-account svg{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.dash-nav button[aria-current=page],.dash-nav button:not([aria-current]):hover{--icon-bg:#2a2926}
+.dash-nav svg,.sb-shop svg,.sb-out svg,.sb-toggle svg{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 @media (prefers-reduced-motion:no-preference){
- .dash-nav button:is(:hover,:focus-visible,:active) .tile-one,.menu-open .dash-nav button[aria-current=page] .tile-one{animation:hafs-tile .36s ease both}
- .dash-nav button:is(:hover,:focus-visible,:active) .tile-two,.menu-open .dash-nav button[aria-current=page] .tile-two{animation:hafs-tile .36s .04s ease both}
- .dash-nav button:is(:hover,:focus-visible,:active) .tile-three,.menu-open .dash-nav button[aria-current=page] .tile-three{animation:hafs-tile .36s .08s ease both}
- .dash-nav button:is(:hover,:focus-visible,:active) .tile-four,.menu-open .dash-nav button[aria-current=page] .tile-four{animation:hafs-tile .36s .12s ease both}
- .dash-nav button:is(:hover,:focus-visible,:active) .sprayer,.menu-open .dash-nav button[aria-current=page] .sprayer{animation:hafs-spray .36s ease both}
- .dash-nav button:is(:hover,:focus-visible,:active) .slider-one,.menu-open .dash-nav button[aria-current=page] .slider-one{animation:hafs-slide .38s ease both}
- .dash-nav button:is(:hover,:focus-visible,:active) .slider-two,.menu-open .dash-nav button[aria-current=page] .slider-two{--slider-travel:-2.4px;animation:hafs-slide .38s .045s ease both}
- .dash-nav button:is(:hover,:focus-visible,:active) .slider-three,.menu-open .dash-nav button[aria-current=page] .slider-three{animation:hafs-slide .38s .09s ease both}
- .dash-nav button:is(:hover,:focus-visible,:active) .clock-hands,.menu-open .dash-nav button[aria-current=page] .clock-hands{transform-origin:12px 12px;animation:hafs-clock .42s ease both}
- .dash-account button:is(:hover,:focus-visible,:active) .logout-arrow{animation:hafs-out .36s ease both}
+ .dash-nav button:is(:hover,:focus-visible,:active) .tile-one{animation:hafs-tile .36s ease both}
+ .dash-nav button:is(:hover,:focus-visible,:active) .tile-two{animation:hafs-tile .36s .04s ease both}
+ .dash-nav button:is(:hover,:focus-visible,:active) .tile-three{animation:hafs-tile .36s .08s ease both}
+ .dash-nav button:is(:hover,:focus-visible,:active) .tile-four{animation:hafs-tile .36s .12s ease both}
+ .dash-nav button:is(:hover,:focus-visible,:active) .sprayer{animation:hafs-spray .36s ease both}
+ .dash-nav button:is(:hover,:focus-visible,:active) .slider-one{animation:hafs-slide .38s ease both}
+ .dash-nav button:is(:hover,:focus-visible,:active) .slider-two{--slider-travel:-2.4px;animation:hafs-slide .38s .045s ease both}
+ .dash-nav button:is(:hover,:focus-visible,:active) .slider-three{animation:hafs-slide .38s .09s ease both}
+ .dash-nav button:is(:hover,:focus-visible,:active) .clock-hands{transform-origin:12px 12px;animation:hafs-clock .42s ease both}
+ :is(.sb-out):is(:hover,:focus-visible,:active) .logout-arrow{animation:hafs-out .36s ease both}
 }
 @keyframes hafs-tile{0%,100%{opacity:1;transform:translateY(0)}45%{opacity:.65;transform:translateY(-1.4px)}}
 @keyframes hafs-spray{0%,100%{transform:translateY(0)}45%{transform:translateY(1.6px)}}
@@ -428,20 +427,20 @@ button.danger:not(:disabled):hover{background:#912018;border-color:#912018}
 }
 
 /* Menu de gauche réduit aux icônes (par défaut sur ordinateur), avec un bouton pour l'agrandir. */
-#nav-collapse svg{transition:transform .2s}
-#dashboard:not(.nav-collapsed) #nav-collapse svg{transform:scaleX(-1)}
-@media(min-width:761px){
- #dashboard.nav-collapsed{grid-template-columns:4.75rem minmax(0,1fr)}
- .nav-collapsed .dash-sidebar{padding:1.1rem .6rem;align-items:center;overflow:visible;z-index:6}
- .nav-collapsed .dash-brand{padding:.1rem 0 1rem;justify-items:center}
- .nav-collapsed .dash-brand img{width:3.2rem}
- .nav-collapsed .dash-nav button,.nav-collapsed .dash-account button{position:relative;justify-content:center;width:3.4rem;height:3.4rem;padding:0;gap:0}
- .nav-collapsed .dash-account{padding-top:1rem}
- .nav-collapsed .nav-label{position:absolute;left:calc(100% + .6rem);top:50%;transform:translateY(-50%);background:#171715;color:#fff;font-size:.88rem;font-weight:600;padding:.35rem .65rem;border-radius:.4rem;white-space:nowrap;box-shadow:0 4px 16px #0003;opacity:0;pointer-events:none;transition:opacity .12s}
- .nav-collapsed :is(.dash-nav,.dash-account) button:is(:hover,:focus-visible) .nav-label{opacity:1}
- #dashboard #nav-collapse{border:1px solid #444;color:#cfc9bd}
-}
-@media(max-width:760px){#nav-collapse{display:none!important}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Fenêtre « Annuler la commande ? » : contenu centré (demande de Kevin). */
 #cancel-dialog .hafs-publish-dialog-content{text-align:center;justify-items:center}
 #cancel-dialog .hafs-publish-actions{justify-content:center}
@@ -451,12 +450,12 @@ button.danger:not(:disabled):hover{background:#912018;border-color:#912018}
 .ov-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.35rem;background:#fff;border:1px solid var(--dash-line);border-radius:.75rem;padding:1.2rem 1.3rem;transition:border-color .15s,box-shadow .15s}
 .ov-tile:hover{border-color:#b8915a;box-shadow:0 4px 14px rgba(23,23,21,.06)}
 .ov-tile:focus-visible{outline:3px solid #b8915a;outline-offset:2px}
-.ov-tile.hot{background:#171715;color:#fff;border-color:#171715}
+
 .ov-top{display:flex;align-items:baseline;gap:.55rem;flex-wrap:wrap}
 .ov-n{font:450 2.5rem/1 Fraunces,Georgia,serif;letter-spacing:-.02em}
 .ov-t{font-weight:700;font-size:1.02rem}
-.ov-s{font-size:.88rem;color:#6a665f}.ov-tile.hot .ov-s{color:#c9c3b8}
-.ov-go{margin-top:auto;padding-top:.6rem;font-weight:700;font-size:.9rem;color:#8a6a3a}.ov-tile.hot .ov-go{color:#c9a36a}
+.ov-s{font-size:.88rem;color:#6a665f}
+.ov-go{margin-top:auto;padding-top:.6rem;font-weight:700;font-size:.9rem;color:#8a6a3a}
 .ov-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:stretch;margin-bottom:1rem}
 .ov-card{display:flex;flex-direction:column}
 .ov-card-top{display:flex;justify-content:space-between;align-items:baseline;gap:.7rem;margin-bottom:.4rem}
@@ -495,3 +494,62 @@ button.danger:not(:disabled):hover{background:#912018;border-color:#912018}
  .ov-grid{grid-template-columns:1fr}
  .ov-orders button{grid-template-columns:minmax(0,1fr) auto;row-gap:.35rem;padding:.8rem .2rem}.ov-chev{display:none}.ov-amt{grid-row:1;grid-column:2}.ov-b{grid-column:2;justify-self:end}
  .ov-cat2-items{grid-template-columns:1fr}.ov-legend{flex-wrap:wrap;gap:.5rem 1rem}.ov-cat2-head{flex-wrap:wrap}#dashboard .ov-cat2-head .ov-link{margin-left:0;width:100%}}
+
+/* Menu de gauche v2 (validé par Kevin le 20/12) : flèche pour réduire à côté du logo, titre « Gestion »,
+   onglet actif gris foncé avec trait doré, compteur de nouvelles commandes, lien vers la boutique, profil en bas. */
+.dash-sidebar{padding:1.4rem .9rem 1rem}
+.dash-brand img{width:5.6rem}
+.sb-toggle,.sb-out{display:grid;place-items:center;flex:none;background:transparent;color:#a9a49b;border-radius:.5rem;padding:0;min-height:0;position:relative}
+.sb-toggle{width:2.2rem;height:2.2rem;border:0}
+.sb-toggle svg{transform:scaleX(-1);transition:transform .2s}.nav-collapsed .sb-toggle svg{transform:none}
+.sb-toggle .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sb-out{width:2.4rem;height:2.4rem;border:1px solid #3a3936}
+.sb-toggle:hover,.sb-out:hover{background:#2a2926;color:#fff}
+.sb-out .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sb-label{font:700 .68rem/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7d7870;padding:0 .75rem;margin:0 0 .55rem}
+.dash-nav{gap:.2rem}
+.nav-short{display:none}
+.sb-count{margin-left:auto;background:#c9a36a;color:#171715;font:800 .72rem/1.2 system-ui,sans-serif;border-radius:1rem;padding:.1rem .45rem}
+.sb-shop{display:flex;align-items:center;gap:.75rem;padding:.62rem .75rem;margin-top:.8rem;border-radius:.5rem;color:#a9a49b;text-decoration:none;font-size:.95rem;position:relative}
+.sb-shop:hover{background:#2a2926;color:#fff}
+.sb-me{margin-top:auto;border-top:1px solid #2f2e2b;padding-top:.9rem;display:flex;align-items:center;gap:.6rem}
+#me-link{flex:1;min-width:0;display:flex;align-items:center;gap:.65rem;color:#fff;text-decoration:none;padding:.35rem;border-radius:.5rem}
+#me-link:hover{background:#2a2926}
+.sb-av{flex:none;width:2.3rem;height:2.3rem;border-radius:50%;background:#b8915a;color:#fff;display:grid;place-items:center;font:700 .82rem system-ui,sans-serif;overflow:hidden}
+.sb-av img{width:100%;height:100%;object-fit:cover;display:block}
+.sb-me-text{min-width:0}.sb-me-text b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-me-text small{display:block;color:#8f8a81;font-size:.78rem}
+@media(min-width:761px){
+ #dashboard.nav-collapsed{grid-template-columns:4.75rem minmax(0,1fr)}
+ .nav-collapsed .dash-sidebar{padding:1.1rem .6rem;align-items:center;overflow:visible;z-index:6}
+ .nav-collapsed .dash-brand{flex-direction:column;gap:.9rem;padding:0;margin-bottom:1.3rem}
+ .nav-collapsed .dash-brand img{width:3.2rem}
+ .nav-collapsed .sb-label,.nav-collapsed .sb-me-text{display:none}
+ .nav-collapsed .dash-nav button{justify-content:center;width:3.4rem;height:3.4rem;padding:0;gap:0}
+ .nav-collapsed .dash-nav button[aria-current=page]::before{left:-.6rem}
+ .nav-collapsed .sb-count{position:absolute;top:.3rem;right:.3rem;margin:0;padding:.05rem .35rem;font-size:.62rem}
+ .nav-collapsed .sb-shop{justify-content:center;width:3.4rem;padding:.75rem 0}
+ .nav-collapsed .sb-me{flex-direction:column;gap:.5rem;border:0}
+ .nav-collapsed #me-link{flex:none;padding:0}
+ .nav-collapsed :is(.dash-nav button,.sb-shop) .nav-label{position:absolute;left:calc(100% + .6rem);top:50%;transform:translateY(-50%);background:#171715;color:#fff;font-size:.88rem;font-weight:600;padding:.35rem .65rem;border-radius:.4rem;white-space:nowrap;box-shadow:0 4px 16px #0003;opacity:0;pointer-events:none;transition:opacity .15s}
+ .nav-collapsed :is(.dash-nav button,.sb-shop):is(:hover,:focus-visible) .nav-label{opacity:1}
+}
+/* Téléphone : le menu de gauche devient une barre fixe en bas (Accueil, Produits, Commandes, Réglages, Profil). */
+@media(max-width:760px){
+ #dashboard{--bottom-nav:4.2rem}
+ .dash-sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:6;height:auto;display:flex;flex-direction:row;align-items:stretch;padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom));border-top:1px solid #2c2b28;overflow:visible}
+ .dash-brand,.sb-label,.sb-shop,#logout,.sb-me-text,.dash-nav .nav-label{display:none}
+ .dash-nav{display:flex;flex:4;gap:0}
+ .dash-nav button,#me-link{flex:1;flex-direction:column;justify-content:center;gap:.25rem;padding:.35rem 0;min-height:3.5rem;font:600 .7rem/1 system-ui,sans-serif;color:#a9a49b;text-align:center}
+ .dash-nav button[aria-current=page]{background:transparent;color:#fff}
+ .dash-nav button[aria-current=page]::before{display:none}
+ .dash-nav svg{width:1.45rem;height:1.45rem}
+ .nav-short,.dash-nav .nav-label+.nav-short{display:inline}
+ .dash-nav button[data-view=products] .nav-short,.dash-nav button[data-view=orders] .nav-short,.dash-nav button[data-view=settings] .nav-short{display:none}
+ .dash-nav button:not([data-view=overview]) .nav-label{display:inline}
+ .sb-count{position:absolute;top:.2rem;left:calc(50% + .4rem);margin:0;padding:.05rem .35rem;font-size:.62rem}
+ .sb-me{flex:1;margin:0;padding:0;border:0}
+ #me-link{display:flex;align-items:center;padding:.35rem 0;color:#a9a49b}
+ #me-link .sb-av{width:1.6rem;height:1.6rem;font-size:.62rem}
+ .dash-main{padding-bottom:calc(var(--bottom-nav) + env(safe-area-inset-bottom))}
+ .dash-mobile .sb-out{color:#ece9e5;border-color:#444}
+}
