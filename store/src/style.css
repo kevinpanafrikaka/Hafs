@@ -39,6 +39,17 @@ dialog{border:1px solid #d5d5d5;color:var(--ink);background:#fff;padding:0;max-h
 .profile-options .profile-login a:hover{background:#b8915a}
 .profile-options .profile-help{margin-bottom:.6rem;padding-bottom:.6rem;border-bottom:1px solid #ececec}
 .profile-options .profile-help a{font-weight:500;color:#444}
+/* Client connecté : en-tête du compte, liens plus légers, « Se déconnecter » rouge sans bloc rose (rose au survol). */
+.profile-options-user:not([hidden]){width:17rem;padding:.5rem}
+.profile-options .profile-who{display:flex;align-items:center;gap:.75rem;padding:.6rem .6rem .8rem;margin-bottom:.35rem;border-bottom:1px solid #ececec}
+.profile-who-avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;overflow:hidden;border-radius:50%;background:#181818;color:#fff;font:1.05rem Fraunces,Georgia,serif;box-shadow:inset 0 0 0 2px #181818,inset 0 0 0 3px #c9a36a}
+.profile-who-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-who-text{min-width:0}
+.profile-who-text strong{display:block;font-size:1rem;overflow-wrap:anywhere}
+.profile-who-text small{display:block;color:#666;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-options-user :is(a,button){font-weight:500}
+.profile-options-user .profile-connect{margin-top:.35rem;padding-top:.35rem}
+.profile-options-user .profile-connect :is(a,button){background:transparent;font-weight:600}
 @keyframes profile-enter{from{opacity:0;transform:translateY(-.25rem)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.profile-options:not([hidden]){animation:none}}
 .profile-dialog{width:min(100% - 2rem,25rem)}.profile-content{padding:1rem}.profile-content header{display:flex;align-items:center;justify-content:space-between;gap:1rem}.profile-content p{margin-top:.65rem;color:var(--muted)}

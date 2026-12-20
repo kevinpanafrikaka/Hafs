@@ -23,9 +23,12 @@ const profileOptions={
  admin:{label:'Administration',icon:<><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></>},
  connect:{label:'Se connecter',icon:<path d="M13 5h6v14h-6M4 12h11m-4-4 4 4-4 4"/>},
  profile:{label:'Profil',icon:iconPaths.profile},
- orders:{label:'Mes achats',message:'Le suivi des commandes n’est pas encore disponible.',icon:<><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h4"/></>},
- help:{label:'Aide',icon:<><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.5M12 16.75h.01"/></>}
+ orders:{label:'Mes achats',icon:iconPaths.bag},
+ help:{label:'Besoin d’aide ?',icon:<><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.5M12 16.75h.01"/></>}
 };
+// « Kevin Kandet Bomboh » + « Bangoura » → « Kevin Bangoura » ; initiales « KB ».
+const whoName=user=>[(user.firstName??'').trim().split(/\s+/)[0],user.lastName??''].join(' ').trim();
+const initials=user=>[user.firstName,user.lastName].map(x=>[...(x??'').trim()][0]??'').join('').toLocaleUpperCase('fr');
 function ProfileMenu({path,user,photoVersion,onLogout}){
  const [open,setOpen]=useState(false);
  const wrapper=useRef(null),trigger=useRef(null);
@@ -49,12 +52,15 @@ function ProfileMenu({path,user,photoVersion,onLogout}){
   <button className="nav-icon profile-button" ref={trigger} type="button" aria-label="Profil" aria-expanded={open} aria-controls="profile-options" onClick={()=>setOpen(!open)}>
   {user?.hasPhoto&&failedPhoto!==photoVersion?<img key={photoVersion} className="nav-profile-photo" src={'/api/customer/profile/photo?v='+photoVersion} alt="" width="40" height="40" onError={()=>setFailedPhoto(photoVersion)}/>:<Icon name="profile"/>}
   </button>
-  <ul className={"profile-options"+(user?"":" profile-options-guest")} id="profile-options" hidden={!open}>
+  <ul className={"profile-options"+(user?" profile-options-user":" profile-options-guest")} id="profile-options" hidden={!open}>
+   {/* Client connecté : en-tête avec la photo (ou les initiales), le nom et l'e-mail du compte. */}
+   {user&&<li className="profile-who">
+    <span className="profile-who-avatar" aria-hidden="true">{user.hasPhoto&&failedPhoto!==photoVersion?<img src={'/api/customer/profile/photo?v='+photoVersion} alt="" width="44" height="44"/>:initials(user)}</span>
+    <span className="profile-who-text"><strong>{whoName(user)}</strong><small>{user.email}</small></span>
+   </li>}
    {(user?['profile','orders',...(user.isAdmin?['admin']:[]),'help']:['help','connect']).map(key=>{
     const {icon}=profileOptions[key];
-    // Visiteur : « Aide » devient « Besoin d’aide ? », au-dessus du bouton doré « Se connecter ».
-    const guestHelp=!user&&key==='help';
-    const label=guestHelp?'Besoin d’aide ?':profileOptions[key].label;
+    const label=profileOptions[key].label;
     const content=<><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg><span>{label}</span></>;
     const href={admin:adminPreview,help:contactUrl,profile:user?'/profil':accountLoginUrl('/profil'),orders:user?'/mes-achats':accountLoginUrl('/mes-achats'),connect:accountLoginUrl(path)}[key];
     return <li key={key} className={key==='connect'?'profile-login':!user&&key==='help'?'profile-help':undefined}><a href={href}>{content}</a></li>;
