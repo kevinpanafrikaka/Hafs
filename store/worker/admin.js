@@ -55,7 +55,11 @@ export async function adminModule(req,env){
   const landing=path==='/admin'||path==='/admin/';
   const account=await profileRow(req,db,'c.id, (SELECT a.editor_username FROM hafs_shop_admins a WHERE a.customer_id=c.id) AS editor');
   if(!account){
-   if(req.method==='GET'&&landing)return secure(new Response(null,{status:303,headers:{Location:'/connexion?retour=%2Fadmin'}}));
+   if(req.method==='GET'&&landing){
+    // Garde la commande demandée (lien du message WhatsApp) pour y revenir après la connexion.
+    const order=url.searchParams.get('commande'),back='/admin'+(/^HAFS-[0-9A-Z-]{6,20}$/.test(order??'')?'?commande='+order:'');
+    return secure(new Response(null,{status:303,headers:{Location:'/connexion?retour='+encodeURIComponent(back)}}));
+   }
    return err('Connecte-toi pour continuer.',401);
   }
   if(!account.editor)return err('Cet espace est réservé à l’administration.',403);
