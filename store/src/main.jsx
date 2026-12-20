@@ -147,7 +147,7 @@ function App(){
  const product=productAt(path,products),isCatalogue=path==='/',isCart=isCartPath(path),isLogin=isLoginPath(path),isSignup=isSignupPath(path),isReset=isResetPath(path),isProfile=isProfilePath(path),isOrders=isOrdersPath(path);
  const recommendations=product?relatedProducts(product,products):[];
  const social=product?productSocialSummary(product):null;
- useEffect(()=>{document.title=product?product.name+' · Boutique HAFS':isCatalogue?'Boutique HAFS · Aperçu privé':isCart?'Mon panier · Boutique HAFS':isLogin?'Connexion · Boutique HAFS':isSignup?'Inscription · Boutique HAFS':isReset?'Mot de passe oublié · Boutique HAFS':isProfile?'Profil · Boutique HAFS':isOrders?'Mes achats · Boutique HAFS':'Parfum introuvable · Boutique HAFS';},[product,isCatalogue,isCart,isLogin,isSignup,isReset,isProfile,isOrders]);
+ useEffect(()=>{document.title=product?product.name+' · Boutique HAFS':isCatalogue?'Boutique HAFS':isCart?'Mon panier · Boutique HAFS':isLogin?'Connexion · Boutique HAFS':isSignup?'Inscription · Boutique HAFS':isReset?'Mot de passe oublié · Boutique HAFS':isProfile?'Profil · Boutique HAFS':isOrders?'Mes achats · Boutique HAFS':'Parfum introuvable · Boutique HAFS';},[product,isCatalogue,isCart,isLogin,isSignup,isReset,isProfile,isOrders]);
  useEffect(()=>{if(!isCart)setRemoved(null)},[isCart]);
  useEffect(()=>{
   const previous=history.scrollRestoration;
