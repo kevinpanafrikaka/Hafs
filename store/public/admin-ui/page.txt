@@ -1,18 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HAFS · Administration</title><link rel="stylesheet" href="/admin/assets/style.css"><script type="module" src="/admin/assets/app.js"></script></head>
-<body class="auth-page"><main>
-<section id="access" aria-labelledby="access-title">
- <div class="access-brand">
-  <img class="access-logo" src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198">
- </div>
- <div class="access-panel">
-  <div class="access-inner">
-   <h1 id="access-title">Administration</h1>
-   <div id="session-pending"><p id="session-status" class="access-intro" role="status">Vérification de votre session…</p><button id="session-retry" type="button" hidden>Réessayer</button></div>
-   <p id="access-message" role="status" aria-live="polite" aria-atomic="true"></p>
-  </div>
- </div>
-</section>
-<section id="dashboard" hidden aria-label="Administration HAFS">
+<body><main>
+<section id="dashboard" class="is-loading" aria-label="Administration HAFS" aria-busy="true">
  <div class="dash-mobile"><img src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198"><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="dash-sidebar">Menu</button></div>
  <div id="menu-overlay" aria-hidden="true"></div>
  <aside id="dash-sidebar" class="dash-sidebar" aria-label="Navigation et compte">
@@ -29,6 +17,15 @@
  <div id="dash-main" class="dash-main">
   <div class="dash-content">
    <p id="message" role="status" aria-live="polite"></p>
+   <div id="dash-skeleton" class="dash-skeleton">
+    <p id="boot-status" class="visually-hidden" role="status">Chargement de votre espace…</p>
+    <div aria-hidden="true">
+     <div class="sk sk-title"></div><div class="sk sk-line"></div>
+     <div class="dash-stats"><div><div class="sk sk-label"></div><div class="sk sk-number"></div></div><div><div class="sk sk-label"></div><div class="sk sk-number"></div></div><div><div class="sk sk-label"></div><div class="sk sk-number"></div></div></div>
+     <div class="dash-card"><div class="sk sk-heading"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
+    </div>
+   </div>
+   <div id="boot-error" class="boot-error" hidden><p class="boot-error-title" role="alert">Connexion interrompue</p><p>Le serveur n’a pas répondu. Vérifiez votre connexion internet, puis réessayez.</p><button id="boot-retry" type="button">Réessayer</button></div>
    <section id="view-overview" class="dash-view" aria-labelledby="title-overview">
     <header class="dash-header"><div><h1 id="title-overview" tabindex="-1">Vue d’ensemble</h1><p>Suivez l’état du catalogue et retrouvez les dernières actions.</p></div><button type="button" id="overview-add" aria-controls="editor-panel">Ajouter un produit</button></header>
     <dl class="dash-stats">

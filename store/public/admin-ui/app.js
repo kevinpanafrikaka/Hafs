@@ -3,11 +3,7 @@ import {filterProducts,hasUnpublishedChanges,publicationState,productPreview,sto
 const $=id=>document.getElementById(id);
 enhanceAdminSelects();
 const values=f=>Object.fromEntries(new FormData(f));
-const note=s=>{
- const target=$('access').hidden?'message':'access-message';
- $(target==='message'?'access-message':'message').textContent='';
- $(target).textContent=s;
-};
+const note=s=>{$('message').textContent=s;};
 const toast=$('hafs-toast'),toastClose=$('hafs-toast-close'),operationStatus=$('hafs-operation-status');
 const toastHold=new Set();
 let toastTimer=null,toastStart=0,toastRemaining=4000,toastReturn=null,announcement=0;
@@ -84,7 +80,7 @@ function setMenu(open,restoreFocus=false){
  else if(restoreFocus&&mobileLayout.matches)menuButton.focus();
 }
 function showView(view,focus=true){
- if(!dashViews.includes(view))return;
+ if(!dashViews.includes(view)||$('dashboard').classList.contains('is-loading'))return;
  setMenu(false);
  for(const id of dashViews)$('view-'+id).hidden=id!==view;
  for(const button of $('dash-sidebar').querySelectorAll('[data-view]')){
@@ -207,7 +203,7 @@ function renderProducts(){
  $('items').replaceChildren(...shown.map(productCard));
 }
 async function load(slug,state){
- const s=state??await api('state');await loadCategories();$('access').hidden=true;document.body.classList.remove('auth-page');$('dashboard').hidden=false;$('logout').hidden=false;items=s.items;
+ const s=state??await api('state');await loadCategories();items=s.items;
  $('count-total').textContent=items.length;
  $('count-live').textContent=items.filter(x=>x.live).length;
  const drafts=items.filter(hasUnpublishedChanges);
@@ -327,13 +323,16 @@ $('publish-confirm').addEventListener('click',async()=>{
  const focus=closeProductEditor(target.slug);
  successToast(updated?'Produit publié':'Produit publié. Actualise la liste pour voir son statut.',focus);
 });
+// Le serveur a déjà vérifié la session avant d'envoyer cette page : ici, on charge seulement les données.
+// Pendant ce temps, le squelette de l'admin reste affiché ; si le serveur ne répond pas, on propose de réessayer.
 async function restoreSession(){
- const pending=$('session-pending'),retry=$('session-retry');
- pending.hidden=false;retry.hidden=true;
- $('session-status').textContent='Vérification de votre session…';
+ const dashboard=$('dashboard'),skeleton=$('dash-skeleton'),failure=$('boot-error');
+ dashboard.classList.add('is-loading');dashboard.setAttribute('aria-busy','true');
+ skeleton.hidden=false;failure.hidden=true;
  try{
   const state=await api('state',undefined,AbortSignal.timeout(8000));
   await load(undefined,state);
+  dashboard.classList.remove('is-loading');dashboard.removeAttribute('aria-busy');skeleton.hidden=true;
   // Lien du message WhatsApp : /admin?commande=HAFS-261220-01 ouvre directement cette commande.
   const linked=new URLSearchParams(location.search).get('commande');
   if(/^HAFS-[0-9A-Z-]{6,20}$/.test(linked??'')){
@@ -345,12 +344,12 @@ async function restoreSession(){
   if(e.status===401||e.status===403){
    location.replace(e.status===401?'/connexion?retour='+encodeURIComponent('/admin'+location.search):'/');
   }else{
-   $('session-status').textContent='Impossible de vérifier votre session. Réessayez dans un instant.';
-   retry.hidden=false;
+   skeleton.hidden=true;failure.hidden=false;dashboard.removeAttribute('aria-busy');
+   $('boot-retry').focus({preventScroll:true});
   }
  }
 }
-$('session-retry').addEventListener('click',restoreSession);
+$('boot-retry').addEventListener('click',restoreSession);
 restoreSession();
 
 $('upload').addEventListener('change',async e=>{
