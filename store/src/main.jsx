@@ -329,7 +329,7 @@ function App(){
       <h2 id="cart-summary-title">Récapitulatif</h2>
       <dl className="cart-summary-lines">
        <div><dt>Produits ({count})</dt><dd>{money(total)}</dd></div>
-       <div><dt>Livraison</dt><dd>À confirmer par HAFS</dd></div>
+       <div><dt>Livraison</dt><dd>À discuter</dd></div>
        <div className="cart-total"><dt>Total des produits</dt><dd>{money(total)}</dd></div>
       </dl>
       <button type="button" className="dark cart-cta cart-test-start" onClick={openCheckout}>Commander</button>
@@ -370,7 +370,7 @@ function App(){
       <div className="cart-test-heading"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Vérifier la commande</h2></div>
       <div className="cart-delivery-review"><p><strong>{delivery.recipient}</strong> · {delivery.phone}</p>{delivery.email&&<p>{delivery.email}</p>}<p>{delivery.address}</p></div>
       <ul className="cart-review-lines" aria-label="Produits commandés">{items.map(item=><li key={item.id}>{cart[item.id]} × {item.name}</li>)}</ul>
-      <dl className="cart-test-totals"><div><dt>Total des produits</dt><dd>{money(total)}</dd></div><div><dt>Frais de livraison</dt><dd>À confirmer par HAFS</dd></div><div><dt>Paiement</dt><dd>À la livraison</dd></div></dl>
+      <dl className="cart-test-totals"><div><dt>Total des produits</dt><dd>{money(total)}</dd></div><div><dt>Frais de livraison</dt><dd>À discuter</dd></div><div><dt>Paiement</dt><dd>À la livraison</dd></div></dl>
       <p className="cart-test-disclaimer">Après l’envoi, vous confirmerez votre commande avec HAFS sur WhatsApp (frais de livraison et rendez-vous).</p>
       {checkoutError&&<p role="alert">{checkoutError}</p>}
       <div className="cart-test-actions"><button type="button" className="secondary cart-cta" disabled={sending} onClick={()=>changeCheckoutStep('delivery')}>Modifier les coordonnées</button><button type="button" className="dark cart-cta" disabled={sending} onClick={confirmCheckout}>{sending?'Envoi…':'Envoyer la commande'}</button></div>
