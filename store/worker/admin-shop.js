@@ -16,24 +16,34 @@ export async function readOrders(db,url){
  const status=url.searchParams.get('status')||'all';
  const page=Number(url.searchParams.get('page')||1);
  if((status!=='all'&&!stages.includes(status))||!Number.isInteger(page)||page<1||page>10000)return {status:400,error:'Filtre invalide.'};
- const offset=(page-1)*30;
- const q=status==='all'?db.prepare('SELECT '+summary+' FROM orders ORDER BY created_at DESC, reference DESC LIMIT 31 OFFSET ?').bind(offset):db.prepare('SELECT '+summary+' FROM orders WHERE fulfillment=? ORDER BY created_at DESC,reference DESC LIMIT 31 OFFSET ?').bind(status,offset);
- const rows=(await q.all()).results;
- return {data:{items:rows.slice(0,30),more:rows.length>30,page}};
+ const offset=(page-1)*30,list=summary+',customer_name,customer_phone,lines';
+ const q=status==='all'?db.prepare('SELECT '+list+' FROM orders ORDER BY created_at DESC, reference DESC LIMIT 31 OFFSET ?').bind(offset):db.prepare('SELECT '+list+' FROM orders WHERE fulfillment=? ORDER BY created_at DESC,reference DESC LIMIT 31 OFFSET ?').bind(status,offset);
+ const [rows,grouped]=await Promise.all([q.all(),db.prepare('SELECT fulfillment,COUNT(*) AS n FROM orders GROUP BY fulfillment').all()]);
+ // Compteurs des filtres (Toutes, Reçues, …) et nombre d'articles de chaque commande, sans renvoyer le détail des lignes.
+ const counts={all:0};for(const s of stages)counts[s]=0;
+ for(const g of grouped.results){if(Object.hasOwn(counts,g.fulfillment)){counts[g.fulfillment]=g.n;counts.all+=g.n;}}
+ const items=rows.results.slice(0,30).map(({lines,...o})=>{let n=0;try{for(const x of JSON.parse(lines))n+=Number(x.quantity)||0;}catch{}return {...o,item_count:n};});
+ return {data:{items,more:rows.results.length>30,page,counts}};
 }
 export async function readOrder(db,ref){
  if(!validRef(ref))return {status:404,error:'Commande introuvable.'};
  const row=await db.prepare('SELECT '+summary+',customer_name,customer_phone,delivery_address,customer_email,lines FROM orders WHERE reference=?').bind(ref).first();
  return row?{data:{...row,lines:JSON.parse(row.lines)}}:{status:404,error:'Commande introuvable.'};
 }
+// Frais de livraison en GNF : entier entre 0 (offerte) et 10 000 000. Absents = inchangés.
+const validFee=x=>Number.isSafeInteger(x)&&x>=0&&x<=10_000_000;
 export async function updateOrder(db,ref,b){
  if(!validRef(ref)||!Number.isSafeInteger(b.rev)||!stages.includes(b.fulfillment)||!['unpaid','paid'].includes(b.payment))return {status:400,error:'Statut invalide.'};
- const current=await db.prepare('SELECT rev,fulfillment,payment FROM orders WHERE reference=?').bind(ref).first();
+ if(b.deliveryFee!==undefined&&!validFee(b.deliveryFee))return {status:400,error:'Frais de livraison invalides.'};
+ const current=await db.prepare('SELECT rev,fulfillment,payment,delivery_fee_gnf FROM orders WHERE reference=?').bind(ref).first();
  if(!current)return {status:404,error:'Commande introuvable.'};
  if(b.rev!==current.rev)return {status:409,error:'Cette commande a changé. Recharge la fiche.'};
  if(b.fulfillment!==current.fulfillment&&!transitions[current.fulfillment].includes(b.fulfillment))return {status:400,error:'Cette transition de livraison n’est pas disponible.'};
  if((b.fulfillment==='cancelled'&&b.payment==='paid')||(b.payment==='paid'&&!['shipping','delivered'].includes(b.fulfillment))||(current.payment==='paid'&&b.payment==='unpaid'))return {status:400,error:'Vérifie le statut de livraison et le paiement déjà enregistré.'};
- if(current.fulfillment===b.fulfillment&&current.payment===b.payment)return {data:{ok:true,rev:current.rev}};
- const changed=await db.prepare('UPDATE orders SET fulfillment=?,payment=?,rev=rev+1 WHERE reference=? AND rev=? RETURNING rev').bind(b.fulfillment,b.payment,ref,b.rev).first();
+ const fee=b.deliveryFee===undefined?current.delivery_fee_gnf:b.deliveryFee;
+ // Les frais sont figés une fois la commande livrée ou annulée (choix de Kevin).
+ if(fee!==current.delivery_fee_gnf&&['delivered','cancelled'].includes(current.fulfillment))return {status:400,error:'Frais figés : commande terminée.'};
+ if(current.fulfillment===b.fulfillment&&current.payment===b.payment&&fee===current.delivery_fee_gnf)return {data:{ok:true,rev:current.rev}};
+ const changed=await db.prepare('UPDATE orders SET fulfillment=?,payment=?,delivery_fee_gnf=?,rev=rev+1 WHERE reference=? AND rev=? RETURNING rev').bind(b.fulfillment,b.payment,fee,ref,b.rev).first();
  return changed?{data:{ok:true,rev:changed.rev}}:{status:409,error:'Cette commande a changé. Recharge la fiche.'};
 }

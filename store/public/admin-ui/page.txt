@@ -1,18 +1,18 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HAFS · Administration</title><link rel="stylesheet" href="/admin/assets/style.css"><script type="module" src="/admin/assets/app.js"></script></head>
 <body><main>
-<section id="dashboard" class="is-loading" aria-label="Administration HAFS" aria-busy="true">
+<section id="dashboard" class="is-loading nav-collapsed" aria-label="Administration HAFS" aria-busy="true">
  <div class="dash-mobile"><img src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198"><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="dash-sidebar">Menu</button></div>
  <div id="menu-overlay" aria-hidden="true"></div>
  <aside id="dash-sidebar" class="dash-sidebar" aria-label="Navigation et compte">
   <div class="dash-brand"><img src="/admin/assets/logo.svg" alt="HAFS" width="402" height="198"></div>
   <nav class="dash-nav" aria-label="Administration">
-   <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><svg aria-hidden="true" viewBox="0 0 24 24"><rect class="tile-one" x="3" y="3" width="7" height="7" rx="1.25"/><rect class="tile-two" x="14" y="3" width="7" height="7" rx="1.25"/><rect class="tile-three" x="3" y="14" width="7" height="7" rx="1.25"/><rect class="tile-four" x="14" y="14" width="7" height="7" rx="1.25"/></svg>Vue d’ensemble</button>
-   <button type="button" data-view="products" aria-controls="view-products"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5.5" y="9" width="13" height="12" rx="2.75"/><path d="M9 9V6h6v3M9 13h6M9 16h4"/><path class="sprayer" d="M10 6V3h5"/></svg>Produits</button>
-   <button type="button" data-view="orders" aria-controls="view-orders"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h4"/></svg>Commandes</button>
-   <button type="button" data-view="settings" aria-controls="view-settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><rect class="slider-one" x="7" y="3" width="3" height="4" rx="1" fill="var(--icon-bg)"/><rect class="slider-two" x="14" y="10" width="3" height="4" rx="1" fill="var(--icon-bg)"/><rect class="slider-three" x="9" y="17" width="3" height="4" rx="1" fill="var(--icon-bg)"/></svg>Réglages</button>
+   <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><svg aria-hidden="true" viewBox="0 0 24 24"><rect class="tile-one" x="3" y="3" width="7" height="7" rx="1.25"/><rect class="tile-two" x="14" y="3" width="7" height="7" rx="1.25"/><rect class="tile-three" x="3" y="14" width="7" height="7" rx="1.25"/><rect class="tile-four" x="14" y="14" width="7" height="7" rx="1.25"/></svg><span class="nav-label">Vue d’ensemble</span></button>
+   <button type="button" data-view="products" aria-controls="view-products"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5.5" y="9" width="13" height="12" rx="2.75"/><path d="M9 9V6h6v3M9 13h6M9 16h4"/><path class="sprayer" d="M10 6V3h5"/></svg><span class="nav-label">Produits</span></button>
+   <button type="button" data-view="orders" aria-controls="view-orders"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h4"/></svg><span class="nav-label">Commandes</span></button>
+   <button type="button" data-view="settings" aria-controls="view-settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><rect class="slider-one" x="7" y="3" width="3" height="4" rx="1" fill="var(--icon-bg)"/><rect class="slider-two" x="14" y="10" width="3" height="4" rx="1" fill="var(--icon-bg)"/><rect class="slider-three" x="9" y="17" width="3" height="4" rx="1" fill="var(--icon-bg)"/></svg><span class="nav-label">Réglages</span></button>
 
   </nav>
-  <div class="dash-account"><button type="button" id="logout"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path class="logout-arrow" d="M9 12h11m-4-4 4 4-4 4"/></svg>Se déconnecter</button></div>
+  <div class="dash-account"><button type="button" id="nav-collapse" aria-pressed="true" aria-label="Agrandir le menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m13 6 6 6-6 6M5 6l6 6-6 6"/></svg><span class="nav-label">Réduire le menu</span></button><button type="button" id="logout"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path class="logout-arrow" d="M9 12h11m-4-4 4 4-4 4"/></svg><span class="nav-label">Se déconnecter</span></button></div>
  </aside>
  <div id="dash-main" class="dash-main">
   <div class="dash-content">
@@ -102,16 +102,39 @@
     </div>
    </section>
    <section id="view-orders" class="dash-view" aria-labelledby="title-orders" hidden>
-    <header class="dash-header"><div><h1 id="title-orders" tabindex="-1">Commandes</h1><p>Suivez les livraisons et les paiements à la réception.</p></div><button id="orders-refresh" class="secondary" type="button">Actualiser</button></header>
-    <div id="orders-list" class="dash-card">
-     <label for="order-filter">Statut de livraison</label><select id="order-filter"><option value="all">Toutes les commandes</option><option value="new">Reçues</option><option value="preparing">En préparation</option><option value="shipping">En livraison</option><option value="delivered">Livrées</option><option value="cancelled">Annulées</option></select>
-     <p id="orders-status" role="status" class="dash-muted"></p><ul id="orders-items" class="dash-list"></ul>
+    <div id="orders-list">
+     <header class="dash-header"><div><h1 id="title-orders" tabindex="-1">Commandes</h1><p>Suivez les livraisons et les paiements à la réception.</p></div><button id="orders-refresh" class="secondary" type="button">Actualiser</button></header>
+     <div id="order-filter" class="ord-pills" role="group" aria-label="Statut de livraison">
+      <button type="button" data-status="all" aria-pressed="true">Toutes<b data-count="all"></b></button>
+      <button type="button" data-status="new" aria-pressed="false">Reçues<b data-count="new"></b></button>
+      <button type="button" data-status="preparing" aria-pressed="false">En préparation<b data-count="preparing"></b></button>
+      <button type="button" data-status="shipping" aria-pressed="false">En livraison<b data-count="shipping"></b></button>
+      <button type="button" data-status="delivered" aria-pressed="false">Livrées<b data-count="delivered"></b></button>
+      <button type="button" data-status="cancelled" aria-pressed="false">Annulées<b data-count="cancelled"></b></button>
+     </div>
+     <p id="orders-status" role="status" class="dash-muted"></p>
+     <div id="orders-table" class="ord-list" hidden>
+      <div class="ord-headrow" aria-hidden="true"><span>Commande</span><span>Client</span><span class="r">Livraison</span><span class="r">Total</span><span class="c-st">Statut</span><span>Paiement</span><span></span></div>
+      <ul id="orders-items"></ul>
+     </div>
      <div class="actions" id="orders-pages" hidden><button class="secondary" type="button" id="orders-prev">Page précédente</button><button class="secondary" type="button" id="orders-next">Page suivante</button></div>
     </div>
-    <section id="order-detail" class="dash-card" aria-labelledby="order-title" hidden>
-     <div class="dash-card-top"><h2 id="order-title" tabindex="-1">Commande</h2><button class="secondary" type="button" id="orders-back">Retour aux commandes</button></div>
-     <dl id="order-customer" class="order-customer"></dl><h3>Articles</h3><ul id="order-lines" class="dash-list"></ul><p id="order-total"></p>
-     <form id="order-form"><div class="form-grid"><label>Livraison<select name="fulfillment"></select></label><label>Paiement<select name="payment"><option value="unpaid">À encaisser</option><option value="paid">Encaissé</option></select></label></div><button type="submit">Enregistrer les statuts</button></form>
+    <section id="order-detail" aria-labelledby="order-title" hidden>
+     <button class="ord-back" type="button" id="orders-back">← Toutes les commandes</button>
+     <div class="ord-head"><h1 id="order-title" tabindex="-1">Commande</h1><span id="order-badge" class="badge"></span></div>
+     <p id="order-sub" class="ord-sub"></p>
+     <section class="ord-card ord-follow" aria-labelledby="order-follow-title">
+      <h2 id="order-follow-title">Suivi</h2>
+      <ol id="order-steps" class="steps"></ol>
+      <div id="order-actions" class="act"><button id="order-next" class="gold" type="button"></button><button id="order-cancel" class="link-red" type="button">Annuler la commande</button></div>
+      <div class="payrow"><p><strong>Paiement :</strong> <span id="order-pay"></span><span id="order-pay-hint" class="hint"></span></p><button id="order-paid" class="secondary" type="button">Marquer comme encaissé</button></div>
+     </section>
+     <div class="ord-grid">
+      <section class="ord-card" aria-labelledby="order-lines-title"><h2 id="order-lines-title">Articles</h2><ul id="order-lines" class="lines"></ul>
+       <dl class="sum"><dt>Sous-total</dt><dd id="order-subtotal"></dd><dt><label for="order-fee">Livraison</label></dt><dd class="fee"><form id="order-fee-form" class="fee-form"><input id="order-fee" name="fee" inputmode="numeric" autocomplete="off" placeholder="ex. 30 000" aria-describedby="order-fee-hint"><span>GNF</span><button class="secondary" type="submit">Enregistrer</button></form><span id="order-fee-fixed"></span></dd><dt class="total">Total</dt><dd id="order-total" class="total"></dd></dl>
+       <p id="order-fee-hint" class="hint">Le client voit ces frais dans « Mes achats ».</p></section>
+      <section class="ord-card cust" aria-labelledby="order-customer-title"><h2 id="order-customer-title">Client</h2><dl id="order-customer"></dl></section>
+     </div>
     </section>
    </section>
    <section id="view-settings" class="dash-view" aria-labelledby="site-heading" hidden>
@@ -165,6 +188,14 @@
    <button id="publish-cancel" type="button" class="secondary" autofocus>Annuler</button>
    <button id="publish-confirm" type="button">Publier</button>
   </div>
+ </div>
+</dialog>
+<dialog id="cancel-dialog" class="hafs-publish-dialog" aria-labelledby="cancel-title" aria-describedby="cancel-description">
+ <div class="hafs-publish-dialog-content">
+  <h2 id="cancel-title">Annuler la commande ?</h2>
+  <p id="cancel-description"></p>
+  <p id="cancel-error" role="alert" hidden></p>
+  <div class="hafs-publish-actions"><button id="cancel-keep" type="button" class="secondary" autofocus>Non, la garder</button><button id="cancel-confirm" type="button" class="danger">Oui, annuler</button></div>
  </div>
 </dialog>
 <dialog id="site-publish-dialog" class="hafs-publish-dialog" aria-labelledby="site-publish-title" aria-describedby="site-publish-description">

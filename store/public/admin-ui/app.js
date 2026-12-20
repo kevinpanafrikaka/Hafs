@@ -90,10 +90,21 @@ function showView(view,focus=true){
  note('');
  if(view==='orders'&&$('order-detail').hidden)loadOrders();
  if(focus){
-  const heading=$('view-'+view).querySelector('h1');
+  const heading=[...$('view-'+view).querySelectorAll('h1')].find(h=>!h.closest('[hidden]'));
   heading.focus({preventScroll:true});window.scrollTo(0,0);
  }
 }
+// Menu réduit aux icônes par défaut sur ordinateur ; le choix (agrandi ou réduit) est mémorisé dans ce navigateur.
+const navToggle=$('nav-collapse');
+function setNavCollapsed(collapsed){
+ $('dashboard').classList.toggle('nav-collapsed',collapsed);
+ navToggle.setAttribute('aria-expanded',String(!collapsed));
+ navToggle.setAttribute('aria-label',collapsed?'Agrandir le menu':'Réduire le menu');
+ try{localStorage.setItem('hafs-admin-menu',collapsed?'reduit':'agrandi');}catch{}
+}
+let savedNav=null;try{savedNav=localStorage.getItem('hafs-admin-menu');}catch{}
+setNavCollapsed(savedNav!=='agrandi');
+navToggle.addEventListener('click',()=>setNavCollapsed(!$('dashboard').classList.contains('nav-collapsed')));
 menuButton.addEventListener('click',()=>setMenu(menuButton.getAttribute('aria-expanded')!=='true'));
 $('menu-overlay').addEventListener('click',()=>setMenu(false,true));
 mobileLayout.addEventListener('change',()=>setMenu(false));
@@ -458,56 +469,120 @@ $('site-publish-confirm').addEventListener('click',async()=>{
 });
 
 const money=n=>new Intl.NumberFormat('fr-GN').format(n)+' GNF';
+const orderDate=(s,long)=>new Intl.DateTimeFormat('fr',long?{dateStyle:'long',timeStyle:'short',timeZone:'Africa/Conakry'}:{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Conakry'}).format(new Date(s*1000));
+// Étiquettes de statut : mêmes mots et mêmes couleurs que « Mes achats » côté client.
 const stageLabels={new:'Reçue',preparing:'En préparation',shipping:'En livraison',delivered:'Livrée',cancelled:'Annulée'};
-const nextStages={new:['preparing','cancelled'],preparing:['shipping','cancelled'],shipping:['delivered','cancelled'],delivered:[],cancelled:[]};
-const paymentText=p=>p==='paid'?'Encaissé':'À encaisser';
-let orderPage=1, orderEpoch=0, currentOrder=null;
+const stageTone={new:'new',preparing:'progress',shipping:'progress',delivered:'done',cancelled:'cancelled'};
+const nextStage={new:'preparing',preparing:'shipping',shipping:'delivered'};
+const stepOrder=['new','preparing','shipping','delivered'];
+const articleText=n=>n+(n>1?' articles':' article');
+const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const badge=s=>make('span','badge '+stageTone[s],stageLabels[s]);
+const payTag=o=>o.fulfillment==='cancelled'?make('span','ord-none','—'):o.payment==='paid'?make('span','tag ok','Encaissé'):make('span','tag todo','À encaisser');
+const hasFee=o=>Number.isSafeInteger(o.delivery_fee_gnf);
+let orderPage=1, orderEpoch=0, currentOrder=null, orderStatus='all';
 async function loadOrders(){
  const seq=++orderEpoch;
- $('orders-status').textContent='Chargement des commandes…';$('orders-items').replaceChildren();$('orders-pages').hidden=true;
+ $('orders-status').textContent='Chargement des commandes…';$('orders-table').hidden=true;$('orders-pages').hidden=true;
  try{
-  const query=new URLSearchParams({status:$('order-filter').value,page:String(orderPage)});
-  const result=await api('orders?'+query);
+  const result=await api('orders?'+new URLSearchParams({status:orderStatus,page:String(orderPage)}));
   if(seq!==orderEpoch)return;
-  $('orders-status').textContent=result.items.length?'':$('order-filter').value==='all'?'Aucune commande pour le moment.':'Aucune commande avec ce statut.';
+  for(const b of $('order-filter').querySelectorAll('[data-count]'))b.textContent=result.counts?.[b.dataset.count]??'';
+  $('orders-status').textContent=result.items.length?'':orderStatus==='all'?'Aucune commande pour le moment.':'Aucune commande avec ce statut.';
+  $('orders-table').hidden=!result.items.length;
   $('orders-pages').hidden=orderPage===1&&!result.more;
   $('orders-prev').disabled=orderPage<=1;$('orders-next').disabled=!result.more;
   $('orders-items').replaceChildren(...result.items.map(o=>{
-   const li=document.createElement('li'),summary=document.createElement('div'),button=document.createElement('button');
-   li.className='order-row';
-   const head=document.createElement('strong'),meta=document.createElement('small');
-   head.textContent=o.reference;meta.textContent=[stageLabels[o.fulfillment],o.fulfillment==='cancelled'?'':paymentText(o.payment),o.delivery_fee_gnf===null?money(o.subtotal_gnf)+' · Livraison à confirmer':money(o.subtotal_gnf+o.delivery_fee_gnf)].filter(Boolean).join(' · ');
-   summary.append(head,meta);button.type='button';button.className='secondary';button.textContent='Ouvrir';button.setAttribute('aria-label','Ouvrir la commande '+o.reference);
-   action(button,()=>openOrder(o.reference));li.append(summary,button);return li;
+   const li=make('li'),row=make('button','ord-row'+(o.fulfillment==='cancelled'?' cancelled':''));
+   row.type='button';
+   const cell=(cls,title,sub)=>{const c=make('span',cls);if(title!==null)c.append(make('strong','',title));if(sub)c.append(make('small','',sub));return c;};
+   const fee=make('span','c-fee');
+   fee.append(hasFee(o)?document.createTextNode(money(o.delivery_fee_gnf)):o.fulfillment==='cancelled'?make('span','ord-none','—'):make('span','tag fix','À fixer'));
+   const total=hasFee(o)?cell('c-tot',money(o.subtotal_gnf+o.delivery_fee_gnf),'livraison incluse'):cell('c-tot',money(o.subtotal_gnf),o.fulfillment==='cancelled'?'':'hors livraison');
+   const status=make('span','c-st');status.append(badge(o.fulfillment));
+   const pay=make('span','c-pay');pay.append(payTag(o));
+   const chevron=make('span','ord-chev','›');chevron.setAttribute('aria-hidden','true');
+   row.append(cell('c-ref',o.reference,orderDate(o.created_at)+' · '+articleText(o.item_count)),cell('c-cli',o.customer_name,o.customer_phone),fee,total,status,pay,chevron);
+   row.setAttribute('aria-label','Commande '+o.reference+', '+o.customer_name+', '+stageLabels[o.fulfillment]);
+   action(row,()=>openOrder(o.reference));li.append(row);return li;
   }));
  }catch{if(seq===orderEpoch)$('orders-status').textContent='Impossible de charger les commandes. Clique sur Actualiser pour réessayer.';}
 }
+// Lien wa.me : chiffres seulement ; un numéro guinéen à 9 chiffres reçoit l'indicatif 224.
+const waNumber=p=>{const d=String(p).replace(/\D/g,'');return d.length===9?'224'+d:d;};
 async function openOrder(reference){
- const order=await api('orders/'+encodeURIComponent(reference));currentOrder=order;
+ const o=await api('orders/'+encodeURIComponent(reference));currentOrder=o;
  $('orders-list').hidden=true;$('order-detail').hidden=false;
- $('order-title').textContent='Commande '+order.reference;
- const fields=[['Client',order.customer_name],['Téléphone',order.customer_phone],...(order.customer_email?[['E-mail',order.customer_email]]:[]),['Adresse de livraison',order.delivery_address],['Date',new Intl.DateTimeFormat('fr',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Conakry'}).format(new Date(order.created_at*1000))]];
- $('order-customer').replaceChildren(...fields.flatMap(([key,val])=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=key;b.textContent=val;return [a,b];}));
- $('order-lines').replaceChildren(...order.lines.map(x=>{const li=document.createElement('li');li.textContent=x.quantity+' × '+x.name+' · '+money(x.unit_price_gnf);return li;}));
- $('order-total').textContent=order.delivery_fee_gnf===null?'Sous-total : '+money(order.subtotal_gnf)+' · Frais de livraison à confirmer':'Total : '+money(order.subtotal_gnf+order.delivery_fee_gnf)+' (livraison : '+money(order.delivery_fee_gnf)+')';
- const f=$('order-form');
- f.elements.fulfillment.replaceChildren(...[order.fulfillment,...nextStages[order.fulfillment].filter(s=>s!=='cancelled'||order.payment!=='paid')].map(s=>new Option(stageLabels[s],s)));
- syncAdminSelect(f.elements.fulfillment);f.elements.payment.value=order.payment;syncPayment();$('order-title').focus();
+ $('order-title').textContent=o.reference;
+ $('order-badge').className='badge '+stageTone[o.fulfillment];$('order-badge').textContent=stageLabels[o.fulfillment];
+ $('order-sub').textContent='Reçue le '+orderDate(o.created_at,true)+' · Paiement à la livraison';
+ // Suivi : étapes, bouton doré vers l'étape suivante, annulation à part.
+ const cancelled=o.fulfillment==='cancelled',reached=stepOrder.indexOf(o.fulfillment);
+ $('order-steps').classList.toggle('cancelled',cancelled);
+ $('order-steps').replaceChildren(...stepOrder.map((s,i)=>{const li=make('li',!cancelled&&i<=reached?'done':'',stageLabels[s]);if(i===reached)li.setAttribute('aria-current','step');return li;}));
+ const next=nextStage[o.fulfillment];
+ $('order-next').hidden=!next;if(next)$('order-next').textContent='Passer à « '+stageLabels[next]+' »';
+ $('order-cancel').hidden=!next||o.payment==='paid';
+ $('order-actions').hidden=!next;
+ // Paiement : « Encaissé » seulement en livraison ou livrée, et définitif.
+ $('order-pay').replaceChildren(payTag(o));
+ const canPay=!cancelled&&o.payment!=='paid'&&['shipping','delivered'].includes(o.fulfillment);
+ $('order-paid').hidden=cancelled||o.payment==='paid';$('order-paid').disabled=!canPay;
+ $('order-pay-hint').textContent=cancelled?'Commande annulée : rien à encaisser.':o.payment==='paid'?'':canPay?'':'Vous pourrez le marquer encaissé quand la commande sera en livraison.';
+ // Articles et frais de livraison (modifiables jusqu'à « Livrée » ou « Annulée »).
+ $('order-lines').replaceChildren(...o.lines.map(x=>{const li=make('li'),name=make('span','',x.name);name.append(make('small','',x.quantity+' × '+money(x.unit_price_gnf)));li.append(name,make('strong','',money(x.quantity*x.unit_price_gnf)));return li;}));
+ $('order-subtotal').textContent=money(o.subtotal_gnf);
+ const frozen=['delivered','cancelled'].includes(o.fulfillment);
+ $('order-fee-form').hidden=frozen;$('order-fee-fixed').hidden=!frozen;
+ $('order-fee').value=hasFee(o)?new Intl.NumberFormat('fr-GN').format(o.delivery_fee_gnf):'';
+ $('order-fee-fixed').textContent=hasFee(o)?money(o.delivery_fee_gnf):'—';
+ $('order-fee-hint').textContent=frozen?'Frais figés : la commande est terminée.':'Le client voit ces frais dans « Mes achats ».';
+ $('order-total').textContent=hasFee(o)?money(o.subtotal_gnf+o.delivery_fee_gnf):money(o.subtotal_gnf)+' + livraison';
+ // Client : appel direct et WhatsApp avec la référence déjà écrite.
+ const tel=make('a','','Appeler');tel.href='tel:'+String(o.customer_phone).replace(/[^\d+]/g,'');
+ const wa=make('a','wa','WhatsApp');wa.href='https://wa.me/'+waNumber(o.customer_phone)+'?text='+encodeURIComponent('Bonjour, c’est HAFS au sujet de votre commande '+o.reference+'.');wa.target='_blank';wa.rel='noopener';
+ const buttons=make('div','cbtns');buttons.append(tel,wa);
+ const fields=[['Nom',o.customer_name],['Téléphone',o.customer_phone,buttons],['Adresse de livraison',o.delivery_address],...(o.customer_email?[['E-mail',o.customer_email]]:[])];
+ $('order-customer').replaceChildren(...fields.flatMap(([k,v,extra])=>{const dd=make('dd','',v);if(extra)dd.append(extra);return [make('dt','',k),dd];}));
+ $('order-title').focus({preventScroll:true});window.scrollTo(0,0);
 }
-function syncPayment(){
- const f=$('order-form'),canPay=['shipping','delivered'].includes(f.elements.fulfillment.value);
- if(!canPay)f.elements.payment.value='unpaid';
- f.elements.payment.disabled=!canPay||currentOrder?.payment==='paid';syncAdminSelect(f.elements.payment);
-}
-$('order-form').elements.fulfillment.addEventListener('change',syncPayment);
-action($('order-form'),async()=>{
+async function saveOrder(change,message){
  if(!currentOrder)return;
- const f=$('order-form');
- await api('orders/'+encodeURIComponent(currentOrder.reference),{rev:currentOrder.rev,fulfillment:f.elements.fulfillment.value,payment:f.elements.payment.value});
- await openOrder(currentOrder.reference);note('Statuts enregistrés.');
+ const o=currentOrder;
+ await api('orders/'+encodeURIComponent(o.reference),{rev:o.rev,fulfillment:o.fulfillment,payment:o.payment,...change});
+ await openOrder(o.reference);successToast(message,$('order-title'));
+}
+action($('order-next'),()=>{const next=nextStage[currentOrder?.fulfillment];return next&&saveOrder({fulfillment:next},'Commande : '+stageLabels[next]);});
+action($('order-paid'),()=>saveOrder({payment:'paid'},'Paiement encaissé'));
+action($('order-fee-form'),()=>{
+ const raw=$('order-fee').value.replace(/[\s\u202f\u00a0.]/g,'');
+ if(!/^\d{1,8}$/.test(raw)||Number(raw)>10_000_000)throw new Error('Saisis un montant en GNF, par exemple 30 000.');
+ return saveOrder({deliveryFee:Number(raw)},'Frais de livraison enregistrés');
 });
-$('order-filter').addEventListener('change',()=>{orderPage=1;loadOrders();});
-$('orders-back').addEventListener('click',()=>{currentOrder=null;$('order-detail').hidden=true;$('orders-list').hidden=false;$('order-filter').focus();loadOrders();});
-action($('orders-refresh'),()=>currentOrder?openOrder(currentOrder.reference):loadOrders());
+// Annulation : définitive, donc confirmée dans une fenêtre.
+const cancelDialog=$('cancel-dialog');let cancelling=false;
+$('order-cancel').addEventListener('click',()=>{
+ if(!currentOrder)return;
+ $('cancel-title').textContent='Annuler la commande '+currentOrder.reference+' ?';
+ $('cancel-description').textContent=currentOrder.customer_name+' · '+money(currentOrder.subtotal_gnf)+'. Une commande annulée ne peut plus être reprise.';
+ $('cancel-error').hidden=true;cancelDialog.showModal();
+});
+$('cancel-keep').addEventListener('click',()=>{if(!cancelling)cancelDialog.close();});
+cancelDialog.addEventListener('cancel',e=>{if(cancelling)e.preventDefault();});
+cancelDialog.addEventListener('close',()=>{if($('order-detail').hidden)return;($('order-cancel').hidden?$('order-title'):$('order-cancel')).focus({preventScroll:true});});
+$('cancel-confirm').addEventListener('click',async()=>{
+ if(!currentOrder||cancelling)return;
+ cancelling=true;for(const k of ['cancel-confirm','cancel-keep'])$(k).disabled=true;
+ try{await saveOrder({fulfillment:'cancelled',payment:'unpaid'},'Commande annulée');cancelling=false;cancelDialog.close();}
+ catch(e){$('cancel-error').textContent=e.message||'Impossible d’annuler. Réessayez.';$('cancel-error').hidden=false;}
+ finally{cancelling=false;for(const k of ['cancel-confirm','cancel-keep'])$(k).disabled=false;}
+});
+for(const b of $('order-filter').querySelectorAll('[data-status]'))b.addEventListener('click',()=>{
+ orderStatus=b.dataset.status;orderPage=1;
+ for(const x of $('order-filter').querySelectorAll('[data-status]'))x.setAttribute('aria-pressed',String(x===b));
+ loadOrders();
+});
+$('orders-back').addEventListener('click',()=>{currentOrder=null;$('order-detail').hidden=true;$('orders-list').hidden=false;$('title-orders').focus({preventScroll:true});loadOrders();});
+action($('orders-refresh'),()=>loadOrders());
 action($('orders-prev'),()=>{orderPage--;return loadOrders();});
 action($('orders-next'),()=>{orderPage++;return loadOrders();});
