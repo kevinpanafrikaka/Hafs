@@ -57,28 +57,20 @@ with sync_playwright() as p:
    assert not options.is_visible()
    profile.press('Enter')
    assert profile.get_attribute('aria-expanded')=='true'
-   assert options.get_by_role('listitem').all_text_contents()==['Profil','Mes achats','Aide','Se connecter']
+   assert options.get_by_role('listitem').all_text_contents()==['Se connecter','Besoin d’aide ?']
    opts,avatar=options.bounding_box(),profile.bounding_box()
    assert 0<=opts['x'] and opts['x']+opts['width']<=width and avatar['y']+avatar['height']<=opts['y']
-   assert options.get_by_role('link',name='Aide').get_attribute('href')=='https://home.hafsa.workers.dev/contact/'
+   assert options.get_by_role('link',name='Besoin d’aide ?').get_attribute('href')=='https://home.hafsa.workers.dev/contact/'
    profile.press('Tab')
-   assert options.get_by_role('link',name='Profil').evaluate('(el)=>el===document.activeElement')
-   assert options.get_by_role('link',name='Profil').get_attribute('href')=='/connexion'
-   assert options.get_by_role('link',name='Se connecter').evaluate('(el)=>getComputedStyle(el).color')=='rgb(163, 22, 37)'
+   assert options.get_by_role('link',name='Se connecter').evaluate('(el)=>el===document.activeElement')
+   assert options.get_by_role('link',name='Se connecter').get_attribute('href')=='/connexion'
+   assert options.get_by_role('link',name='Se connecter').evaluate('(el)=>getComputedStyle(el).color')=='rgb(23, 23, 23)'
    pg.keyboard.press('Escape')
    assert not options.is_visible() and profile.evaluate('(el)=>el===document.activeElement')
    profile.click()
    assert options.is_visible()
-   pg.locator('.sample-banner').click()
+   pg.locator('main').click(position={'x':5,'y':5})
    assert not options.is_visible()
-   for label,message in [('Mes achats','Le suivi des commandes n’est pas encore disponible.')]:
-    profile.click()
-    options.get_by_role('button',name=label).click()
-    dialog=pg.get_by_role('dialog',name=label)
-    assert dialog.get_by_text(message,exact=False).is_visible()
-    assert not options.is_visible()
-    dialog.get_by_role('button',name='Fermer').click()
-    assert not dialog.is_visible() and profile.evaluate('(el)=>el===document.activeElement')
    profile.click()
    options.get_by_role('link',name='Se connecter').click()
    pg.wait_for_url('**/connexion')
