@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {customerRequest} from './customer-api';
 import {Eye} from './CustomerSignIn';
-import {accountReturnPath} from './account-navigation.js';
+import {accountReturnPath,accountSignupUrl} from './account-navigation.js';
 import {toast} from './Toast';
 
 export default function CustomerLogin(){
@@ -44,7 +44,7 @@ export default function CustomerLogin(){
     </div>
     <button className="dark signin-cta" type="submit" disabled={busy}>{busy?'Connexion…':'Se connecter'}</button>
    </form>
-   <p className="customer-login-signup">Pas encore de compte ? <a href="/inscription">S’inscrire</a></p>
+   <p className="customer-login-signup">Pas encore de compte ? <a href={accountSignupUrl(new URLSearchParams(location.search).get('retour'))}>S’inscrire</a></p>
    </div>
   </div>
  </section>;

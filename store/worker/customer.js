@@ -77,7 +77,7 @@ export async function customerApi(req,env,ctx){
    if(action==='orders'){
     const account=await profileRow(req,db,'c.id');
     if(!account)throw err('Connectez-vous pour retrouver vos achats.',401);
-    const rows=await db.prepare('SELECT reference,created_at AS createdAt,subtotal_gnf AS subtotal,lines FROM orders WHERE customer_id=? ORDER BY created_at DESC,reference DESC LIMIT 50').bind(account.id).all();
+    const rows=await db.prepare('SELECT reference,created_at AS createdAt,subtotal_gnf AS subtotal,delivery_fee_gnf AS deliveryFee,fulfillment,lines FROM orders WHERE customer_id=? ORDER BY created_at DESC,reference DESC LIMIT 50').bind(account.id).all();
     return json({orders:rows.results.map(({lines,...order})=>({...order,lines:JSON.parse(lines)}))});
    }
    if(action==='profile')return json({user:await profileRow(req,db,profileColumns)});
@@ -96,7 +96,7 @@ export async function customerApi(req,env,ctx){
    const data=await body(req,action==='profile/photo'?132096:4096);
    if(action==='profile'){
     const first=normalize(data.first,80), last=normalize(data.last,80);
-    if(!first||!last||/[\p{Cc}]/u.test(first+last))throw err('Indique un prénom et un nom valides.',400);
+    if(!first||!last||/[\p{Cc}]/u.test(first+last))throw err('Indiquez un prénom et un nom valides.',400);
     await bound(env,'profile-update',account.id,30);
     await db.prepare('UPDATE hafs_customers SET first_name=?,last_name=? WHERE id=?').bind(first,last,account.id).run();
    }else if(action==='profile/photo'){

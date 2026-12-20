@@ -1,7 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import './customer-sign-in.css';
 import {customerRequest} from './customer-api';
-import {toast} from './Toast';
+import {toast,toastAfterReload} from './Toast';
+import {accountLoginUrl,accountReturnPath} from './account-navigation.js';
 
 const exampleEmail='nom@exemple.com';
 
@@ -85,7 +86,10 @@ export default function CustomerSignIn(){
   return submit(e,async()=>{
    const {password,residence,phone}=values;
    await customerRequest('signup/finish',{proof,password,residence,phone});
-   setProof('');setValues({});location.replace('/profil');
+   setProof('');setValues({});
+   // Compte créé : retour à la page d'où vient le client (?retour=), sinon la boutique, avec un toast vert.
+   toastAfterReload('Compte créé');
+   location.replace(accountReturnPath(new URLSearchParams(location.search).get('retour')));
   });
  }
  const titles={signup:'Créer un compte',code:'Vérifier votre e-mail',profile:'Créer votre mot de passe'};
@@ -105,7 +109,7 @@ export default function CustomerSignIn(){
     {field('email','Adresse e-mail',{placeholder:exampleEmail,type:'email',maxLength:254})}
     <button type="submit" className="dark signin-cta" disabled={busy}>{busy?'Envoi en cours…':'Recevoir le code'}</button>
    </form>
-   <p className="customer-login-signup">Déjà un compte ? <a href="/connexion">Se connecter</a></p>
+   <p className="customer-login-signup">Déjà un compte ? <a href={accountLoginUrl(new URLSearchParams(location.search).get('retour'))}>Se connecter</a></p>
   </>:step==='code'?<>
    <p>Saisissez le code à 6 chiffres envoyé à <strong>{values.email}</strong>.</p>
    <form className="signin-form" onSubmit={verify}>
