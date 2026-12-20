@@ -56,7 +56,7 @@ function ProfileMenu({path,user,photoVersion,onLogout}){
    {/* Client connecté : en-tête avec la photo (ou les initiales), le nom et l'e-mail du compte. */}
    {user&&<li className="profile-who">
     <span className="profile-who-avatar" aria-hidden="true">{user.hasPhoto&&failedPhoto!==photoVersion?<img src={'/api/customer/profile/photo?v='+photoVersion} alt="" width="44" height="44"/>:initials(user)}</span>
-    <span className="profile-who-text"><strong>{whoName(user)}</strong><small>{user.email}</small></span>
+    <span className="profile-who-text"><strong title={whoName(user)}>{whoName(user)}</strong><small title={user.email}>{user.email}</small></span>
    </li>}
    {(user?['profile','orders',...(user.isAdmin?['admin']:[]),'help']:['help','connect']).map(key=>{
     const {icon}=profileOptions[key];
