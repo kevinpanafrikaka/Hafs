@@ -391,38 +391,41 @@ function App(){
      <div className="product-hero-info">
       <div className="product-content">
        <div className="product-summary">
+        <a className="product-back" href="/" onClick={e=>{e.preventDefault();go('/','')}}>← Tous les produits</a>
         <h1 id="product-title" tabIndex="-1">{product.name}</h1>
         <p className="product-hero-description">{product.description}</p>
-        <ul className="product-social" aria-label="Avis et ventes">
-         <li>{social.reviews}</li><li>{social.sales}</li>
-        </ul>
+        {/* On n'affiche les avis et les ventes que s'il y en a : « Aucun avis » ferait mauvaise impression. */}
+        {(product.reviewCount>0||product.salesCount>0)&&<ul className="product-social" aria-label="Avis et ventes">
+         {product.reviewCount>0&&<li>{social.reviews}</li>}{product.salesCount>0&&<li>{social.sales}</li>}
+        </ul>}
        </div>
       </div>
       <span className="product-divider" aria-hidden="true"/>
+      <section className="product-purchase" aria-label="Achat">
+        {(cart[product.id]??0)>0&&<p className="product-cart-confirmation">{cart[product.id]} dans le panier</p>}
+        <div className="product-buy-row">
+         <strong className="product-price">{money(product.price)}</strong>
+         <div className="product-action-buttons">
+          <button className="dark" type="button" disabled={!cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd} onClick={()=>update(product,1)}><CardIcon name={cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd?'add':'bag'}/>{!product.inStock?'Rupture de stock':(cart[product.id]??0)>=product.maxQuantity?'Quantité maximale atteinte':'Ajouter au panier'}</button>
+          {/* Lien wa.me : ouvre WhatsApp vers HAFS avec une question déjà commencée sur ce produit. */}
+          <a className="outline product-whatsapp" href={whatsappQuestion(product)} target="_blank" rel="noopener noreferrer"><CardIcon name="whatsapp"/>Une question ? WhatsApp</a>
+         </div>
+        </div>
+       </section>
       <section className="product-payment" aria-label="Paiement">
         <h2 className="payment-title"><Icon name="delivery" size={20}/>Paiement à la livraison</h2>
         <p className="payment-description">Commandez maintenant, payez à la réception.</p>
-        <h3 className="payment-methods-title" id="payment-methods-title">Moyens de paiement</h3>
+        <h3 className="payment-methods-title" id="payment-methods-title">Payez à la livraison par</h3>
         <ul className="payment-methods" aria-labelledby="payment-methods-title">
          {[['Orange Money','orange.svg'],['MoMo','momo.webp'],['PayCard','paycard.png'],['Kulu','kulu.svg']].map(([name,file])=>
           <li key={name}><img src={'/assets/pay-'+file} alt={name} decoding="async"/></li>
          )}
         </ul>
        </section>
-       <section className="product-purchase" aria-label="Achat">
-        {(cart[product.id]??0)>0&&<p className="product-cart-confirmation">{cart[product.id]} dans le panier</p>}
-        <div className="product-buy-row">
-         <strong className="product-price">{money(product.price)}</strong>
-         <div className="product-action-buttons">
-          <button className="dark" type="button" disabled={!cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd} onClick={()=>update(product,1)}><CardIcon name={cardActionState(product.inStock,cart[product.id]??0,false,product.maxQuantity).canAdd?'add':'bag'}/>{!product.inStock?'Rupture de stock':(cart[product.id]??0)>=product.maxQuantity?'Quantité maximale atteinte':'Ajouter au panier'}</button>
-         </div>
-        </div>
-        {/* Lien wa.me : ouvre WhatsApp vers HAFS avec une question déjà commencée sur ce produit. */}
-        <a className="outline product-whatsapp" href={whatsappQuestion(product)} target="_blank" rel="noopener noreferrer"><CardIcon name="whatsapp"/>Une question ? WhatsApp</a>
-       </section>
      </div>
     </article>
     {!!recommendations.length&&<section className="related-products" aria-label="Parfums suggérés">
+     <h2 className="related-title">Vous aimerez aussi</h2>
      {renderProducts(recommendations,'Autres parfums')}
     </section>}</>:<section className="catalogue-empty"><h1 id="product-title" tabIndex="-1">Parfum introuvable</h1><p>Reviens au catalogue pour découvrir les parfums disponibles.</p></section>}
    </div>}
