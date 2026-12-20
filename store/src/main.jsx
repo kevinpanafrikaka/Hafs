@@ -47,9 +47,9 @@ function ProfileMenu({path,user,photoVersion,onLogout}){
   {user?.hasPhoto&&failedPhoto!==photoVersion?<img key={photoVersion} className="nav-profile-photo" src={'/api/customer/profile/photo?v='+photoVersion} alt="" width="40" height="40" onError={()=>setFailedPhoto(photoVersion)}/>:<Icon name="profile"/>}
   </button>
   <ul className={"profile-options"+(user?"":" profile-options-guest")} id="profile-options" hidden={!open}>
-   {(user?['profile','orders',...(user.isAdmin?['admin']:[]),'help']:['connect','help']).map(key=>{
+   {(user?['profile','orders',...(user.isAdmin?['admin']:[]),'help']:['help','connect']).map(key=>{
     const {icon}=profileOptions[key];
-    // Visiteur : « Aide » devient « Besoin d’aide ? », sous le bouton doré « Se connecter ».
+    // Visiteur : « Aide » devient « Besoin d’aide ? », au-dessus du bouton doré « Se connecter ».
     const guestHelp=!user&&key==='help';
     const label=guestHelp?'Besoin d’aide ?':profileOptions[key].label;
     const content=<><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg><span>{label}</span></>;
