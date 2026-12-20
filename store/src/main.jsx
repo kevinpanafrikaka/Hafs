@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
+import CatalogueFilters,{filterProducts,priceBands} from './CatalogueFilters';
 import {selectProducts,money,cardActionState, productAt,productUrl,relatedProducts,productSocialSummary} from './catalogue';
 import './style.css';
 import ShopFooter,{contactUrl} from './ShopFooter';
@@ -93,6 +94,7 @@ const deliveryFields=[
  ['address','Adresse de livraison',140,'Kipé, portail noir'],
 ];
 function App(){
+ const [category,setCategory]=useState(null),[bandId,setBandId]=useState(null);
  const [query,setQuery]=useState(()=>history.state?.query??readQuery()),[path,setPath]=useState(()=>location.pathname),[cart,setCart]=useState(readCart),[notice,setNotice]=useState('');
  const [catalogue,setCatalogue]=useState(null),[catalogueFailed,setCatalogueFailed]=useState(false);
  const products=catalogue??[];
@@ -208,7 +210,7 @@ function App(){
    </div>
   </form>;
  }
- const results=selectProducts(query,products),count=Object.values(cart).reduce((a,b)=>a+b,0),total=products.reduce((sum,p)=>sum+(cart[p.id]??0)*p.price,0);
+ const searched=selectProducts(query,products),results=filterProducts(searched,{category,band:priceBands.find(b=>b.id===bandId)}),count=Object.values(cart).reduce((a,b)=>a+b,0),total=products.reduce((sum,p)=>sum+(cart[p.id]??0)*p.price,0);
  useEffect(()=>{if(!catalogue)return;try{localStorage.setItem('hafs-shop-preview-cart-v1',JSON.stringify(cart))}catch{}},[cart,catalogue]);
  const update=(p,delta)=>{if(delta>0&&!cardActionState(p.inStock,cart[p.id]??0,false,p.maxQuantity).canAdd)return;setCart(old=>{if(delta>0&&!cardActionState(p.inStock,old[p.id]??0,false,p.maxQuantity).canAdd)return old;const n=Math.max(0,Math.min(p.maxQuantity,(old[p.id]??0)+delta));const next={...old};if(n)next[p.id]=n;else delete next[p.id];return next});if(delta>0)setNotice(p.name+' ajouté au panier.');};
  function removeLine(item){
@@ -381,8 +383,8 @@ function App(){
   </header>
   <main className="shell">
    {isSignup?<CustomerSignIn/>:isLogin?<CustomerLogin/>:isProfile?<CustomerProfile/>:isOrders?<CustomerOrders user={user}/>:isCart?(catalogue?renderCart():<p className="catalogue-empty" role="status">{catalogueMessage}</p>):isCatalogue?<section id="catalogue" className="catalogue" tabIndex="-1" aria-labelledby="catalogue-title">
-    <h1 className="sr-only" id="catalogue-title">Parfums</h1><p className="sr-only" role="status">{results.length} parfum{results.length!==1?'s':''}</p>
-    {!catalogue?(catalogueFailed?<p className="catalogue-empty" role="status">{catalogueMessage}</p>:<><p className="sr-only" role="status">{catalogueMessage}</p><CatalogueSkeleton/></>):results.length?renderProducts(results,'Produits'):!products.length?<div className="catalogue-empty"><h2>Les produits arrivent bientôt</h2><p>Le catalogue HAFS est en préparation.</p></div>:<div className="catalogue-empty"><h2>Aucun produit trouvé</h2><p>Essaie un autre nom ou une note olfactive.</p><button className="outline" type="button" onClick={()=>setQuery('')}>Effacer la recherche</button></div>}
+    {catalogue&&products.length>0&&<CatalogueFilters items={searched} category={category} setCategory={setCategory} bandId={bandId} setBandId={setBandId}/>}{!(catalogue&&products.length>0)&&<h1 className="sr-only" id="catalogue-title">Nos produits</h1>}<p className="sr-only" role="status">{results.length} produit{results.length!==1?'s':''}</p>
+    {!catalogue?(catalogueFailed?<p className="catalogue-empty" role="status">{catalogueMessage}</p>:<><p className="sr-only" role="status">{catalogueMessage}</p><CatalogueSkeleton/></>):results.length?renderProducts(results,'Produits'):!products.length?<div className="catalogue-empty"><h2>Les produits arrivent bientôt</h2><p>Le catalogue HAFS est en préparation.</p></div>:(category||bandId)&&searched.length?<div className="catalogue-empty"><h2>Aucun produit dans cette sélection</h2><p>Essaie une autre catégorie ou une autre tranche de prix.</p><button className="outline" type="button" onClick={()=>{setCategory(null);setBandId(null)}}>Tout afficher</button></div>:<div className="catalogue-empty"><h2>Aucun produit trouvé</h2><p>Essaie un autre nom ou une note olfactive.</p><button className="outline" type="button" onClick={()=>setQuery('')}>Effacer la recherche</button></div>}
    </section>:<div className="product-page">
     {!catalogue?<p className="catalogue-empty" role="status">{catalogueMessage}</p>:product?<><article className="product-hero" aria-labelledby="product-title">
      <div className="product-hero-art"><ProductArt item={product} detail/></div>
