@@ -68,6 +68,10 @@
 .customer-profile{padding:clamp(1.5rem,5vw,4.6rem) 0 clamp(2.5rem,6vw,5rem)}
 .customer-profile h1{font-family:Fraunces,Georgia,serif;font-size:clamp(2.45rem,5vw,3.8rem);line-height:1.05;margin:0 0 .6rem}
 .profile-intro{font-size:clamp(1rem,1.7vw,1.2rem);color:#555;margin:0 0 clamp(1.4rem,3vw,2.4rem)}
+.customer-profile h1,.profile-intro{text-align:center}
+/* Boutons principaux du profil en doré, comme « Ajouter au panier » et « Se connecter ». */
+.profile-gold.dark{background:#c9a36a;border-color:#c9a36a;color:#171717;font-weight:700}
+.profile-gold.dark:not(:disabled):hover{background:#b8915a;border-color:#b8915a}
 .customer-profile-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(1rem,3vw,3rem)}
 .customer-identity{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;min-width:0;min-height:340px;padding:4.2rem 1.25rem 2rem;border-radius:1rem;color:#fff;background:#181818}
 .customer-identity::before{content:"";position:absolute;z-index:-1;width:115%;aspect-ratio:1;left:-24%;top:-54%;border-radius:50%;opacity:.65;background:repeating-radial-gradient(ellipse at center,transparent 0 16px,#404040 17px 18px)}
@@ -94,7 +98,6 @@
 .profile-verified{display:inline-flex;align-items:center;gap:.3rem;padding:.32rem .7rem;border-radius:2rem;background:#f1f1f1;font-size:.88rem;font-weight:600;white-space:nowrap}
 .profile-save-actions{display:flex;flex-wrap:wrap;gap:.7rem}
 .profile-save-actions button{min-height:44px}
-.profile-feedback{padding:.65rem .9rem;border:1px solid #dedede;border-radius:.6rem}
 @media(max-width:760px){.customer-profile-grid{grid-template-columns:minmax(0,1fr)}.customer-identity{min-height:290px;padding-top:3.4rem}.customer-avatar{width:7rem}}
 
 .customer-orders-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:1rem;list-style:none;padding:0;margin:0 0 1.5rem}

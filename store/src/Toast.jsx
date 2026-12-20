@@ -10,9 +10,23 @@ export function toast(text,type='success'){
  if(show)show(item);else pending=item;
 }
 
+// Pour un toast à afficher APRÈS un changement de page (ex. « Compte créé » puis retour à la boutique) :
+// le message est gardé dans sessionStorage, puis le Toaster de la page suivante l'affiche au chargement.
+export function toastAfterReload(text,type='success'){
+ try{sessionStorage.setItem('hafs-toast',JSON.stringify({text,type}));}catch{}
+}
+
 export function Toaster(){
  const [current,setCurrent]=useState(null);
- useEffect(()=>{show=setCurrent;if(pending){setCurrent(pending);pending=null;}return()=>{show=null}},[]);
+ useEffect(()=>{
+  show=setCurrent;
+  try{
+   const saved=sessionStorage.getItem('hafs-toast');
+   if(saved){sessionStorage.removeItem('hafs-toast');const {text,type}=JSON.parse(saved);toast(text,type);}
+  }catch{}
+  if(pending){setCurrent(pending);pending=null;}
+  return()=>{show=null};
+ },[]);
  useEffect(()=>{
   if(!current)return;
   if(current.type!=='error'){const timer=setTimeout(()=>setCurrent(null),4000);return()=>clearTimeout(timer);}
