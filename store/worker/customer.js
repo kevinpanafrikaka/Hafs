@@ -72,7 +72,7 @@ export async function customerApi(req,env,ctx){
  const url=new URL(req.url),action=url.pathname.slice(base.length),db=env.RECIPE_DB;
  try{
   if(req.method==='GET'){
-   if(action==='session')return json({user:await profileRow(req,db,'c.first_name AS firstName, '+photoColumn+', EXISTS(SELECT 1 FROM hafs_shop_admins a WHERE a.customer_id=c.id) AS isAdmin')});
+   if(action==='session')return json({user:await profileRow(req,db,'c.first_name AS firstName, c.last_name AS lastName, c.email, '+photoColumn+', EXISTS(SELECT 1 FROM hafs_shop_admins a WHERE a.customer_id=c.id) AS isAdmin')});
    if(action==='checkout')return json({user:await profileRow(req,db,'c.first_name AS firstName, c.last_name AS lastName, c.email, c.phone')});
    if(action==='orders'){
     const account=await profileRow(req,db,'c.id');
