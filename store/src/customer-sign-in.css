@@ -131,3 +131,8 @@
  .customer-signup .customer-login-art{background:#e9dcc8 url('/assets/inscription-hafs.webp') center center / cover no-repeat}
 }
 @media (min-width:1024px){.customer-reset .customer-login-art{background-image:url('/assets/connexion-hafs.webp');background-position:center 55%}}
+/* Titres et sous-titres centrés, sur ordinateur comme sur mobile (demande de Kevin, 20/12). */
+.customer-login-inner>h1,.customer-login-inner>p{text-align:center}
+.customer-login .auth-steps{justify-content:center}
+/* Le titre reçoit le focus au chargement (lecteurs d'écran) : ce n'est pas un élément cliquable, pas de cadre noir. */
+.customer-login-inner>h1[tabindex="-1"]:focus{outline:none}
