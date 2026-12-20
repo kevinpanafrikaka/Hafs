@@ -14,7 +14,7 @@ import {accountLoginUrl} from './account-navigation.js';
 import {customerRequest} from './customer-api';
 import CardActions,{CardIcon} from './CardActions';
 
-const iconPaths={trash:<><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></>,delivery:<><path d="M1.5 5h13v12h-2.7m-5.3 0h-5V5m13 4h4l4 4v4h-2.8m-5.2 0h.2"/><circle cx="9.2" cy="17.5" r="2.5"/><circle cx="17.2" cy="17.5" r="2.5"/></>,profile:<><circle cx="12" cy="8" r="3.25"/><path d="M5.25 20v-1.3a4.45 4.45 0 0 1 4.45-4.45h4.6a4.45 4.45 0 0 1 4.45 4.45V20"/></>,bag:<><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,search:<><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></>,plus:<path d="M12 5v14M5 12h14"/>,close:<path d="m6 6 12 12M18 6 6 18"/>,arrow:<path d="M6 18 18 6M7 6h11v11"/>,minus:<path d="M5 12h14"/>};
+const iconPaths={trash:<><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></>,delivery:<><path d="M1.5 5h13v12h-2.7m-5.3 0h-5V5m13 4h4l4 4v4h-2.8m-5.2 0h.2"/><circle cx="9.2" cy="17.5" r="2.5"/><circle cx="17.2" cy="17.5" r="2.5"/></>,profile:<><circle cx="12" cy="8" r="3.25"/><path d="M5.25 20v-1.3a4.45 4.45 0 0 1 4.45-4.45h4.6a4.45 4.45 0 0 1 4.45 4.45V20"/></>,bag:<><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,search:<><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></>,plus:<path d="M12 5v14M5 12h14"/>,close:<path d="m6 6 12 12M18 6 6 18"/>,phone:<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>,pin:<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></>,check:<path d="m5 12 4 4L19 6"/>,mail:<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></>,arrow:<path d="M6 18 18 6M7 6h11v11"/>,minus:<path d="M5 12h14"/>};
 function Icon({name,size=21}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[name]}</svg>}
 const adminPreview='/admin';
 const profileOptions={
@@ -89,10 +89,11 @@ function readCart(){
 const emptyDelivery={recipient:'',phone:'',email:'',address:''};
 const deliveryFields=[
  ['recipient','Nom et prénom',80,'Aïcha Diallo'],
- ['phone','Numéro de téléphone',24,'+224 6XX XX XX XX'],
+ ['phone','Numéro de téléphone',24,'6XX XX XX XX'],
+ ['address','Adresse de livraison',140,'Quartier, commune, point de repère'],
  ['email','E-mail (facultatif)',254,'nom@exemple.com'],
- ['address','Adresse de livraison',140,'Kipé, portail noir'],
 ];
+const checkoutSteps=['Coordonnées','Vérification','Confirmation'];
 function App(){
  const [category,setCategory]=useState(null),[bandId,setBandId]=useState(null);
  const [query,setQuery]=useState(()=>history.state?.query??readQuery()),[path,setPath]=useState(()=>location.pathname),[cart,setCart]=useState(readCart),[notice,setNotice]=useState('');
@@ -285,7 +286,8 @@ function App(){
    const lines=products.filter(item=>cart[item.id]).map(item=>'- '+cart[item.id]+' × '+item.name);
    const message=['Bonjour HAFS, voici ma commande '+result.reference+' :',...lines,'Total des produits : '+money(result.subtotal),'','Nom : '+delivery.recipient,'Téléphone : '+delivery.phone,'Adresse : '+delivery.address].join('\n');
    const whatsappUrl='https://wa.me/'+settings.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(message);
-   flushSync(()=>{setReceipt({...result,whatsappUrl});setCart({});setRemoved(null);setDelivery(emptyDelivery)});
+   const ordered=products.filter(item=>cart[item.id]);
+   flushSync(()=>{setReceipt({...result,whatsappUrl,firstName:delivery.recipient.trim().split(/\s+/)[0],count:ordered.reduce((n,item)=>n+cart[item.id],0),images:ordered.slice(0,3).map(item=>item.image)});setCart({});setRemoved(null);setDelivery(emptyDelivery)});
    receiptTitle.current?.focus();
   }catch(error){setCheckoutError(error.name==='TypeError'||error.name==='TimeoutError'?'Connexion interrompue. Réessaie : la même commande ne sera pas enregistrée deux fois.':error.message);}
   finally{checkoutBusy.current=false;setSending(false);}
@@ -346,34 +348,64 @@ function App(){
      </div>
     </div>:<div className="cart-empty"><span className="cart-empty-icon"><Icon name="bag" size={28}/></span><h2>Votre panier est vide</h2><p className="muted">Les produits que vous ajoutez apparaîtront ici.</p><a href="/" className="dark cart-cta" id="cart-discover" onClick={openCatalogue}>Découvrir les produits</a></div>}
     <dialog ref={checkout} className="cart-test-dialog" aria-labelledby="test-order-title" onCancel={e=>{if(checkoutBusy.current)e.preventDefault()}} onClose={()=>{setDelivery(emptyDelivery);if(receipt){setReceipt(null);document.getElementById('cart-title')?.focus()}}}>
+     {/* En-tête commun aux 3 écrans : étapes (1 Coordonnées → 2 Vérification → 3 Confirmation) et bouton fermer. */}
+     <div className="checkout-top">
+      <ol className="checkout-steps" aria-label="Étapes de la commande">{checkoutSteps.map((label,i)=>{
+       const current=receipt?2:checkoutStep==='delivery'?0:1;
+       return <li key={label} className={i<current?'done':i===current?'current':undefined} aria-current={i===current?'step':undefined}><span className="checkout-step-dot">{i<current?<Icon name="check" size={13}/>:i+1}</span><span className="checkout-step-label">{label}</span></li>;
+      })}</ol>
+      <button type="button" className="checkout-close" aria-label="Fermer" disabled={sending} onClick={()=>checkout.current?.close()}><Icon name="close" size={18}/></button>
+     </div>
      {receipt?<div className="cart-receipt">
-      <div className="cart-receipt-check" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>
-      <h2 id="test-order-title" tabIndex="-1" ref={receiptTitle}>Commande enregistrée</h2>
-      <dl className="cart-test-totals"><div><dt>Total des produits</dt><dd>{money(receipt.subtotal)}</dd></div></dl>
-      <div className="cart-receipt-ref"><p className="cart-receipt-label">Référence de commande</p><strong ref={orderReference} className="cart-test-reference">{receipt.reference}</strong><button type="button" className="secondary cart-cta" aria-label="Copier la référence" onClick={copyOrderReference}>Copier</button><p className="cart-copy-status" role="status">{copyStatus}</p></div>
-      <p className="cart-test-disclaimer">Dernière étape : envoyez votre commande à HAFS sur WhatsApp pour confirmer la livraison. Paiement à la livraison.</p>
-      <a className="dark cart-cta cart-whatsapp" href={receipt.whatsappUrl} target="_blank" rel="noopener noreferrer">Envoyer sur WhatsApp</a>
-      <button type="button" className="secondary cart-cta cart-receipt-close" onClick={()=>checkout.current?.close()}>Fermer</button>
+      <div className="cart-receipt-check" aria-hidden="true"><Icon name="check" size={30}/></div>
+      <div className="checkout-title"><h2 id="test-order-title" tabIndex="-1" ref={receiptTitle}>Merci{receipt.firstName?', '+receipt.firstName:''}&#8239;!</h2><p>Votre commande est enregistrée.</p></div>
+      <div className="checkout-card">
+       <div className="cart-receipt-ref"><div><p className="checkout-card-title">Référence</p><strong ref={orderReference} className="cart-test-reference">{receipt.reference}</strong></div><button type="button" className="checkout-pill" aria-label="Copier la référence" onClick={copyOrderReference}>Copier</button></div>
+       <p className="cart-copy-status" role="status">{copyStatus}</p>
+       <dl className="checkout-summary">
+        <div><dt>{receipt.count} article{receipt.count>1?'s':''}</dt><dd className="checkout-thumbs">{receipt.images.map(src=><img key={src} src={src} alt="" width="30" height="36"/>)}</dd></div>
+        <div><dt>Total des produits</dt><dd><strong>{money(receipt.subtotal)}</strong></dd></div>
+        <div><dt>Paiement</dt><dd>À la livraison</dd></div>
+       </dl>
+      </div>
+      <p className="checkout-last-step"><strong>Dernière étape</strong>Envoyez votre commande sur WhatsApp pour fixer la livraison avec HAFS.</p>
+      <a className="checkout-whatsapp" href={receipt.whatsappUrl} target="_blank" rel="noopener noreferrer"><CardIcon name="whatsapp"/>Envoyer sur WhatsApp</a>
+      <a href="/" className="checkout-continue" onClick={e=>{checkout.current?.close();openCatalogue(e)}}>Continuer mes achats</a>
      </div>:checkoutStep==='delivery'?<>
-      <div className="cart-test-heading"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Coordonnées de livraison</h2></div>
+      <div className="cart-test-heading checkout-title"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Coordonnées de livraison</h2><p>Pour que HAFS puisse vous livrer et vous contacter.</p></div>
+      {/* Mini-récapitulatif : le client garde sa commande sous les yeux. */}
+      <div className="checkout-mini"><span className="checkout-thumbs">{items.slice(0,3).map(item=><img key={item.id} src={item.image} alt="" width="38" height="46"/>)}<span>{count} article{count>1?'s':''}</span></span><strong>{money(total)}</strong></div>
       <form noValidate autoComplete="off" className="cart-delivery-form" onSubmit={reviewDelivery}>
        {deliveryFields.map(([key,label,limit,example])=>{
         const error=fieldErrors[key];
+        const input=<input id={'delivery-'+key} name={key} autoComplete="off" type={key==='phone'?'tel':key==='email'?'email':'text'} inputMode={key==='phone'?'tel':key==='email'?'email':undefined} maxLength={limit} required={key!=='email'} aria-invalid={error?true:undefined} aria-describedby={error?'delivery-'+key+'-error':undefined} placeholder={example} value={delivery[key]} onChange={e=>{setFieldErrors(previous=>({...previous,[key]:''}));setDelivery({...delivery,[key]:e.target.value})}}/>;
         return <div key={key} className="cart-delivery-field">
-         <label htmlFor={'delivery-'+key}>{label}</label><input id={'delivery-'+key} name={key} autoComplete="off" type={key==='phone'?'tel':key==='email'?'email':'text'} inputMode={key==='phone'?'tel':key==='email'?'email':undefined} maxLength={limit} required={key!=='email'} aria-invalid={error?true:undefined} aria-describedby={error?'delivery-'+key+'-error':undefined} placeholder={example} value={delivery[key]} onChange={e=>{setFieldErrors(previous=>({...previous,[key]:''}));setDelivery({...delivery,[key]:e.target.value})}}/>
+         <label htmlFor={'delivery-'+key}>{label}</label>
+         {key==='phone'?<div className="checkout-phone"><span aria-hidden="true">+224</span>{input}</div>:input}
          {error&&<p id={'delivery-'+key+'-error'} role="alert" className="cart-field-error">{error}</p>}
         </div>;
        })}
-       <div className="cart-test-actions cart-delivery-wide"><button type="button" className="secondary cart-cta" onClick={()=>checkout.current?.close()}>Annuler</button><button className="dark cart-cta" type="submit">Voir le récapitulatif</button></div>
+       <div className="cart-test-actions cart-delivery-wide"><button type="button" className="secondary cart-cta" onClick={()=>checkout.current?.close()}>Retour</button><button className="dark cart-cta" type="submit">Continuer</button></div>
       </form>
      </>:<>
-      <div className="cart-test-heading"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Vérifier la commande</h2></div>
-      <div className="cart-delivery-review"><p><strong>{delivery.recipient}</strong> · {delivery.phone}</p>{delivery.email&&<p>{delivery.email}</p>}<p>{delivery.address}</p></div>
-      <ul className="cart-review-lines" aria-label="Produits commandés">{items.map(item=><li key={item.id}>{cart[item.id]} × {item.name}</li>)}</ul>
+      <div className="cart-test-heading checkout-title"><h2 id="test-order-title" tabIndex="-1" ref={checkoutHeading}>Vérifier la commande</h2></div>
+      <section className="checkout-card" aria-labelledby="checkout-delivery-title">
+       <div className="checkout-card-head"><h3 id="checkout-delivery-title" className="checkout-card-title">Livraison</h3><button type="button" className="checkout-link" disabled={sending} onClick={()=>changeCheckoutStep('delivery')}>Modifier</button></div>
+       <ul className="checkout-contact">
+        <li><Icon name="profile" size={17}/><strong>{delivery.recipient}</strong></li>
+        <li><Icon name="phone" size={17}/>{delivery.phone}</li>
+        <li><Icon name="pin" size={17}/>{delivery.address}</li>
+        {delivery.email&&<li><Icon name="mail" size={17}/>{delivery.email}</li>}
+       </ul>
+      </section>
+      <section className="checkout-card" aria-labelledby="checkout-items-title">
+       <h3 id="checkout-items-title" className="checkout-card-title">Articles ({count})</h3>
+       <ul className="checkout-items">{items.map(item=><li key={item.id}><img src={item.image} alt="" width="40" height="48"/><span><strong>{item.name}</strong><span>Quantité : {cart[item.id]}</span></span><span>{money(item.price*cart[item.id])}</span></li>)}</ul>
+      </section>
       <dl className="cart-test-totals"><div><dt>Total des produits</dt><dd>{money(total)}</dd></div><div><dt>Frais de livraison</dt><dd>À discuter</dd></div><div><dt>Paiement</dt><dd>À la livraison</dd></div></dl>
-      <p className="cart-test-disclaimer">Après l’envoi, vous confirmerez votre commande avec HAFS sur WhatsApp (frais de livraison et rendez-vous).</p>
+      <p className="cart-test-disclaimer">Livraison et rendez-vous à confirmer avec HAFS sur WhatsApp.</p>
       {checkoutError&&<p role="alert">{checkoutError}</p>}
-      <div className="cart-test-actions"><button type="button" className="secondary cart-cta" disabled={sending} onClick={()=>changeCheckoutStep('delivery')}>Modifier les coordonnées</button><button type="button" className="dark cart-cta" disabled={sending} onClick={confirmCheckout}>{sending?'Envoi…':'Envoyer la commande'}</button></div>
+      <div className="cart-test-actions"><button type="button" className="secondary cart-cta" disabled={sending} onClick={()=>changeCheckoutStep('delivery')}>Retour</button><button type="button" className="dark cart-cta" disabled={sending} onClick={confirmCheckout}>{sending?'Envoi…':'Envoyer la commande'}</button></div>
      </>}
     </dialog>
    </section>;
