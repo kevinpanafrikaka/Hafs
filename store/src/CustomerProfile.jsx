@@ -4,14 +4,53 @@ import {toast} from './Toast';
 import {accountLoginUrl} from './account-navigation';
 
 import {preparePhoto} from './prepare-profile-photo.js';
+import {Eye} from './CustomerSignIn';
 
 function Icon({type}){
  const paths={camera:'M3 7h4l2-3h6l2 3h4v13H3z M15 13a3 3 0 1 0-6 0 3 3 0 1 0 6 0',edit:'m4 20 4-.9L20 7l-3-3L5 16l-1 4Zm10-13 3 3',check:'m5 12 4 4L19 6',arrow:'M4 12h15m-6-6 6 6-6 6'};
  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={paths[type]}/></svg>;
 }
+// Formulaire « Modifier le mot de passe » : ancien mot de passe, nouveau, confirmation.
+function PasswordForm({onDone,onCancel}){
+ const [values,setValues]=useState({current:'',password:'',confirmation:''}),[visible,setVisible]=useState({}),[busy,setBusy]=useState(false);
+ const refs={current:useRef(null),password:useRef(null),confirmation:useRef(null)};
+ useEffect(()=>{refs.current.current?.focus();},[]);
+ async function submit(e){
+  e.preventDefault();
+  if(busy)return;
+  if(values.password!==values.confirmation){toast('Mots de passe différents.','error');refs.confirmation.current?.focus();return;}
+  setBusy(true);
+  try{
+   await customerRequest('profile/password',{current:values.current,password:values.password});
+   toast('Mot de passe modifié');onDone();
+  }catch(error){
+   toast(error.message,'error');setBusy(false);
+   // Ancien mot de passe faux : on le vide et on replace le curseur dedans.
+   if(/actuel/.test(error.message)){setValues(v=>({...v,current:''}));requestAnimationFrame(()=>refs.current.current?.focus());}
+  }
+ }
+ const field=(key,label,autoComplete,hint)=><div className="signup-field">
+  <label htmlFor={'profile-pw-'+key}>{label}</label>
+  <div className="signup-password">
+   <input id={'profile-pw-'+key} ref={refs[key]} type={visible[key]?'text':'password'} autoComplete={autoComplete} required minLength={key==='current'?1:8} maxLength={128} disabled={busy}
+    value={values[key]} onChange={e=>setValues({...values,[key]:e.target.value})} aria-describedby={hint?'profile-pw-hint':undefined}/>
+   <button type="button" aria-label={(visible[key]?'Masquer ':'Afficher ')+label.toLowerCase()} onClick={()=>setVisible({...visible,[key]:!visible[key]})}><Eye visible={Boolean(visible[key])}/></button>
+  </div>
+  {hint&&<small id="profile-pw-hint">{hint}</small>}
+ </div>;
+ return <form className="signin-form profile-password-form" onSubmit={submit}>
+  <h3>Modifier le mot de passe</h3>
+  {field('current','Mot de passe actuel','current-password')}
+  {field('password','Nouveau mot de passe','new-password','Au moins 8 caractères.')}
+  {field('confirmation','Confirmer le nouveau mot de passe','new-password')}
+  <p className="profile-password-note">Vos autres appareils seront déconnectés.</p>
+  <div className="profile-save-actions"><button type="submit" className="dark profile-gold" disabled={busy}>{busy?'Enregistrement…':'Enregistrer'}</button><button type="button" className="outline" disabled={busy} onClick={onCancel}>Annuler</button></div>
+ </form>;
+}
+
 export default function CustomerProfile(){
- const [state,setState]=useState({loading:true}),[editing,setEditing]=useState(false),[busy,setBusy]=useState(''),[photoVersion,bump]=useState(0);
- const title=useRef(null),input=useRef(null),firstInput=useRef(null),editButton=useRef(null),locked=useRef(false);
+ const [state,setState]=useState({loading:true}),[editing,setEditing]=useState(false),[passwordOpen,setPasswordOpen]=useState(false),[busy,setBusy]=useState(''),[photoVersion,bump]=useState(0);
+ const title=useRef(null),input=useRef(null),firstInput=useRef(null),editButton=useRef(null),passwordButton=useRef(null),locked=useRef(false);
  useEffect(()=>{
   let active=true;
   title.current?.focus();
@@ -71,7 +110,6 @@ export default function CustomerProfile(){
    <section className="customer-profile-panel" aria-labelledby="profile-info-title">
     <div className="customer-profile-panel-head">
      <h2 id="profile-info-title">Mes informations</h2>
-     {!editing&&<button type="button" className="outline profile-edit" ref={editButton} disabled={!!busy} onClick={()=>setEditing(true)}><Icon type="edit"/>Modifier</button>}
     </div>
     {editing?<form className="signin-form profile-edit-form" onSubmit={save}>
      <div className="signup-pair">
@@ -79,9 +117,19 @@ export default function CustomerProfile(){
       <div className="signup-field"><label htmlFor="profile-last">Nom</label><input id="profile-last" name="last" defaultValue={user.lastName} autoComplete="family-name" maxLength={80} required disabled={!!busy}/></div>
      </div>
      <div className="profile-save-actions"><button type="submit" className="dark profile-gold" disabled={!!busy}>{busy?'Enregistrement…':'Enregistrer'}</button><button type="button" className="outline" disabled={!!busy} onClick={()=>{setEditing(false);requestAnimationFrame(()=>editButton.current?.focus());}}>Annuler</button></div>
-    </form>:<dl className="profile-name"><dt>Nom complet</dt><dd>{user.firstName} {user.lastName}</dd></dl>}
+    </form>:<div className="profile-row profile-name">
+     <dl><dt>Nom complet</dt><dd>{user.firstName} {user.lastName}</dd></dl>
+     <button type="button" className="outline profile-edit" ref={editButton} disabled={!!busy||passwordOpen} aria-label="Modifier le nom" onClick={()=>setEditing(true)}><Icon type="edit"/>Modifier</button>
+    </div>}
     <div className="profile-email"><dl><dt>Adresse e-mail</dt><dd>{user.email}</dd></dl><span className="profile-verified"><Icon type="check"/>Vérifiée</span></div>
-    <a href="/" className="dark profile-gold profile-back">Retour à la boutique<Icon type="arrow"/></a>
+    {/* Mot de passe : une ligne avec son propre bouton « Modifier », qui ouvre le formulaire. */}
+    {passwordOpen?<PasswordForm onDone={()=>{setPasswordOpen(false);requestAnimationFrame(()=>passwordButton.current?.focus());}} onCancel={()=>{setPasswordOpen(false);requestAnimationFrame(()=>passwordButton.current?.focus());}}/>:
+    <div className="profile-row profile-password">
+     <dl><dt>Mot de passe</dt><dd aria-label="Masqué">••••••••</dd></dl>
+     <button type="button" className="outline profile-edit" ref={passwordButton} disabled={!!busy||editing} aria-label="Modifier le mot de passe" onClick={()=>setPasswordOpen(true)}><Icon type="edit"/>Modifier</button>
+    </div>}
+    {/* Pendant une modification, on masque « Retour à la boutique » (pas deux boutons dorés côte à côte). */}
+    {!editing&&!passwordOpen&&<a href="/" className="dark profile-gold profile-back">Retour à la boutique<Icon type="arrow"/></a>}
    </section>
   </div>}
  </section>;

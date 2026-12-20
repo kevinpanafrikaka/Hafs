@@ -95,6 +95,16 @@
 .customer-profile-panel dt{font-size:.93rem;color:#555;font-weight:600}
 .customer-profile-panel dd{font-size:1.22rem;margin:.15rem 0 0;overflow-wrap:anywhere}
 .profile-name dd{font-weight:600}
+/* Lignes du profil avec leur bouton « Modifier » à droite, même sur mobile (le texte passe à la ligne). */
+.profile-row{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.profile-row dl{min-width:0;margin:0}
+.profile-row .profile-edit{flex:none}
+.profile-password,.profile-password-form{padding:1rem 0;margin:0;border-top:1px solid #dedede}
+.profile-password dd{letter-spacing:.15em}
+.profile-password-form{display:grid;gap:.8rem}
+.profile-password-form h3{margin:0;font:1.15rem Fraunces,Georgia,serif}
+.profile-password-form small,.profile-password-note{color:#555;font-size:.88rem}
+.profile-back{margin-top:.5rem}
 .profile-verified{display:inline-flex;align-items:center;gap:.3rem;padding:.32rem .7rem;border-radius:2rem;background:#f1f1f1;font-size:.88rem;font-weight:600;white-space:nowrap}
 .profile-save-actions{display:flex;flex-wrap:wrap;gap:.7rem}
 .profile-save-actions button{min-height:44px}
