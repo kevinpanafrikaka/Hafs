@@ -6,7 +6,7 @@ import {publicSiteSettingsRoute} from './public-site-settings.js';
 // The upload metadata is not always sufficient for correct browser MIME handling.
 const assetTypes={
  js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',
- webp:'image/webp',png:'image/png',woff2:'font/woff2',txt:'text/plain; charset=utf-8'
+ webp:'image/webp',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8'
 };
 const shop={async fetch(request,env,ctx){
  const target=new URL(request.url).pathname;
