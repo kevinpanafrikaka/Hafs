@@ -10,6 +10,13 @@ export function Eye({visible}){
  </svg>;
 }
 
+// Indicateur d'étapes (inscription et mot de passe oublié), même style que la fenêtre de commande.
+export function AuthSteps({labels,current}){
+ return <ol className="auth-steps" aria-label="Étapes">{labels.map((label,i)=><li key={label} className={i<current?'done':i===current?'current':undefined} aria-current={i===current?'step':undefined}>
+  <span className="auth-step-dot">{i<current?<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>:i+1}</span><span className="auth-step-label">{label}</span>
+ </li>)}</ol>;
+}
+
 export default function CustomerSignIn(){
  const [step,setStep]=useState('signup'),[values,setValues]=useState({}),[visible,setVisible]=useState({});
  const [entered,setEntered]=useState(''),[challenge,setChallenge]=useState(''),[proof,setProof]=useState(''),[error,setError]=useState(null),[busy,setBusy]=useState(false);
@@ -55,7 +62,7 @@ export default function CustomerSignIn(){
    const {first,last,email}=values;
    const result=await customerRequest('signup/start',{first,last,email});
    setChallenge(result.id);setEntered('');setError(null);
-   setResendFeedback({text:'Nouveau code envoyé. Utilise le dernier reçu.'});
+   setResendFeedback({text:'Nouveau code envoyé. Utilisez le dernier reçu.'});
    code.current?.focus();
   }catch(e){
    setResendFeedback({text:e.message,error:true});
@@ -82,14 +89,15 @@ export default function CustomerSignIn(){
   });
  }
  const requestError=error?.field==='global'&&<p className="signin-error" role="alert">{error.text}</p>;
- const titles={signup:'Créer un compte',code:'Vérifier ton e-mail',profile:'Créer ton mot de passe'};
+ const titles={signup:'Créer un compte',code:'Vérifier votre e-mail',profile:'Créer votre mot de passe'};
  return <section className="customer-login customer-signup" aria-labelledby="signup-title">
   <div className="customer-login-layout">
    <div className="customer-login-art" aria-hidden="true"/>
    <div className="customer-login-inner signin-content">
+    <AuthSteps labels={['E-mail','Code','Mot de passe']} current={['signup','code','profile'].indexOf(step)}/>
     <h1 id="signup-title" tabIndex={-1} ref={title}>{titles[step]}</h1>
   {step==='signup'?<>
-   <p>Saisis ton adresse e-mail pour recevoir un code de vérification.</p>
+   <p>Saisissez votre adresse e-mail pour recevoir un code de vérification.</p>
    <form className="signin-form" onSubmit={requestCode} autoComplete="off">
     <div className="signup-pair">
      {field('first','Prénom',{placeholder:'Aïcha'})}
@@ -101,7 +109,7 @@ export default function CustomerSignIn(){
    </form>
    <p className="customer-login-signup">Déjà un compte ? <a href="/connexion">Se connecter</a></p>
   </>:step==='code'?<>
-   <p>Saisis le code à 6 chiffres envoyé à <strong>{values.email}</strong>.</p>
+   <p>Saisissez le code à 6 chiffres envoyé à <strong>{values.email}</strong>.</p>
    <form className="signin-form" onSubmit={verify}>
     <label htmlFor="signin-code">Code à 6 chiffres</label>
     <input id="signin-code" ref={code} type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required maxLength={6} value={entered}
@@ -124,7 +132,7 @@ export default function CustomerSignIn(){
     {resendFeedback&&<p className="signup-code-feedback" role={resendFeedback.error?'alert':'status'}>{resendFeedback.text}</p>}
    </div>
   </>:step==='profile'?<>
-   <p>Ton adresse e-mail est vérifiée.</p>
+   <p>Votre adresse e-mail est vérifiée.</p>
    <form className="signin-form" onSubmit={finish} autoComplete="off">
     <div className="signup-password-pair">
      {field('password','Mot de passe',{type:'password',autoComplete:'new-password',minLength:8,maxLength:128})}

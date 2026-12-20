@@ -1,0 +1,33 @@
+// Mot de passe oublié : test local (SQLite en mémoire, Brevo simulé). Lancer : node design/test-password-reset.mjs
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {customerApi} from '../worker/customer.js';
+const sql=new DatabaseSync(':memory:');
+sql.exec('PRAGMA foreign_keys=ON;'+readFileSync(new URL('../migrations/001-customer-auth.sql',import.meta.url),'utf8'));
+sql.exec(readFileSync(new URL('../migrations/007-password-reset.sql',import.meta.url),'utf8'));
+const db={prepare(query){const stmt=sql.prepare(query);const wrap=(args=[])=>({bind:(...a)=>wrap(a),first:async()=>stmt.get(...args)??null,all:async()=>({results:stmt.all(...args)}),run:async()=>stmt.run(...args)});return wrap();},batch:async list=>{sql.exec('BEGIN');try{const r=[];for(const s of list)r.push(await s.all());sql.exec('COMMIT');return r;}catch(e){sql.exec('ROLLBACK');throw e;}}};
+const env={RECIPE_DB:db,REVIEW_KEY:'k'.repeat(32),CUSTOMER_PASSWORD_PEPPER:'p'.repeat(32),BREVO_API_KEY:'test',BREVO_SENDER_EMAIL:'boutique@example.com'};
+const sent=[];globalThis.fetch=async(url,init)=>{sent.push(JSON.parse(init.body));return new Response('{}',{status:201});};
+const origin='https://store.example.test';
+const call=(action,data,headers={})=>customerApi(new Request(origin+'/api/customer/'+action,{method:'POST',headers:{origin,'content-type':'application/json','CF-Connecting-IP':'1.2.3.4',...headers},body:JSON.stringify(data)}),env,{});
+const check=async(name,test)=>{await test();console.log('OK '+name);};
+// Compte existant, créé par le vrai parcours d'inscription.
+let r=await call('signup/start',{first:'Awa',last:'Camara',email:'awa@gmail.com'});const sid=(await r.json()).id;
+const code=()=>sent.at(-1).textContent.match(/(\d{6})/)[1];
+r=await call('signup/verify',{id:sid,code:code()});const sproof=(await r.json()).proof;
+r=await call('signup/finish',{proof:sproof,password:'ancien-mdp-123'});assert.equal(r.status,201);
+const login=pw=>call('login',{email:'awa@gmail.com',password:pw});
+await check('login with old password',async()=>assert.equal((await login('ancien-mdp-123')).status,200));
+assert.ok(sql.prepare('SELECT count(*) n FROM hafs_customer_sessions').get().n>=1);
+let rid,proof;
+await check('unknown email gives same answer, no e-mail sent',async()=>{const before=sent.length;const x=await call('reset/start',{email:'inconnu@gmail.com'});assert.equal(x.status,201);assert.match((await x.json()).id,/^[A-Za-z0-9_-]{43}$/);assert.equal(sent.length,before);});
+await check('reset e-mail sent with reset wording',async()=>{const x=await call('reset/start',{email:'AWA@gmail.com'});assert.equal(x.status,201);rid=(await x.json()).id;assert.equal(sent.at(-1).subject,'HAFS · Réinitialiser votre mot de passe');assert.match(sent.at(-1).htmlContent,/Nouveau mot de passe/);});
+await check('wrong code rejected',async()=>assert.equal((await call('reset/verify',{id:rid,code:code()==='000000'?'111111':'000000'})).status,400));
+await check('right code gives proof',async()=>{const x=await call('reset/verify',{id:rid,code:code()});assert.equal(x.status,200);proof=(await x.json()).proof;});
+await check('signup proof cannot finish a reset',async()=>assert.equal((await call('reset/finish',{proof:sproof,password:'nouveau-mdp-456'})).status,400));
+await check('short password rejected',async()=>assert.equal((await call('reset/finish',{proof,password:'court'})).status,400));
+await check('new password saved and sessions closed',async()=>{const x=await call('reset/finish',{proof,password:'nouveau-mdp-456'});assert.equal(x.status,200);assert.equal(sql.prepare('SELECT count(*) n FROM hafs_customer_sessions').get().n,0);assert.equal(sql.prepare('SELECT count(*) n FROM hafs_password_reset').get().n,0);});
+await check('old password refused, new one accepted',async()=>{assert.equal((await login('ancien-mdp-123')).status,401);assert.equal((await login('nouveau-mdp-456')).status,200);});
+await check('proof cannot be reused',async()=>assert.equal((await call('reset/finish',{proof,password:'encore-un-mdp-789'})).status,400));
+console.log('All password reset tests passed.');

@@ -19,12 +19,12 @@ with sync_playwright() as p:
  page.locator('#signup-email').fill(email)
  assert not page.locator('#signup-password').count()
  page.get_by_role('button',name='Recevoir le code').click()
- page.get_by_role('heading',name='Vérifier ton e-mail').wait_for()
+ page.get_by_role('heading',name='Vérifier votre e-mail').wait_for()
  assert email in page.locator('main').inner_text()
  page.get_by_role('button',name='Modifier l’adresse').click()
  assert page.locator('#signup-email').input_value()==email
  page.get_by_role('button',name='Recevoir le code').click()
- page.get_by_role('heading',name='Vérifier ton e-mail').wait_for()
+ page.get_by_role('heading',name='Vérifier votre e-mail').wait_for()
  for width in (320,390,768,1366):
   page.set_viewport_size({'width':width,'height':850})
   assert page.evaluate('document.documentElement.scrollWidth === window.innerWidth')
@@ -42,7 +42,7 @@ with sync_playwright() as p:
  assert not page.locator('#signup-password').count()
  field.fill(code)
  page.get_by_role('button',name='Vérifier le code').click()
- page.get_by_role('heading',name='Créer ton mot de passe').wait_for()
+ page.get_by_role('heading',name='Créer votre mot de passe').wait_for()
  primary=page.locator('#signup-password')
  repeat=page.get_by_label('Répéter le mot de passe',exact=True)
  for width in (320,390,768,1024,1366):

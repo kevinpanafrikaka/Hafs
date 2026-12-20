@@ -48,7 +48,7 @@ async function bound(env,kind,key,limit,seconds=900){
  const n=now(), end=(Math.floor(n/seconds)+1)*seconds, id=mac(env,[kind,key,end].join(':'));
  const db=env.RECIPE_DB;
  const record=await db.prepare('INSERT INTO hafs_customer_limits(id,attempts,expires) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET attempts=attempts+1 WHERE attempts<? RETURNING attempts').bind(id,end,limit).first();
- if(!record)throw err('Trop de tentatives. Réessaie dans quelques minutes.',429);
+ if(!record)throw err('Trop de tentatives. Réessayez dans quelques minutes.',429);
 }
 async function prune(db){
  const n=now();
@@ -58,14 +58,14 @@ async function prune(db){
   db.prepare('DELETE FROM hafs_customer_limits WHERE expires<=?').bind(n),
  ]);
 }
-async function sendCode(env,email,code,sandbox=false){
+async function sendCode(env,email,code,sandbox=false,purpose='signup'){
  if(!env.BREVO_API_KEY)throw err('Le service d’e-mail n’est pas configuré.',503);
  const res=await fetch('https://api.brevo.com/v3/smtp/email',{
   method:'POST',headers:{'content-type':'application/json','api-key':env.BREVO_API_KEY},signal:AbortSignal.timeout(10000),
-  body:JSON.stringify({sender:senderFor(env),to:[{email}],...verificationEmail(code),
+  body:JSON.stringify({sender:senderFor(env),to:[{email}],...verificationEmail(code,purpose),
    ...(sandbox?{headers:{'X-Sib-Sandbox':'drop'}}:{})}),
  }).catch(()=>null);
- if(!res||!res.ok)throw err('L’e-mail n’a pas pu être envoyé. Réessaie un peu plus tard.',502);
+ if(!res||!res.ok)throw err('L’e-mail n’a pas pu être envoyé. Réessayez un peu plus tard.',502);
  await res.body?.cancel();
 }
 export async function customerApi(req,env,ctx){
@@ -76,7 +76,7 @@ export async function customerApi(req,env,ctx){
    if(action==='checkout')return json({user:await profileRow(req,db,'c.first_name AS firstName, c.last_name AS lastName, c.email, c.phone')});
    if(action==='orders'){
     const account=await profileRow(req,db,'c.id');
-    if(!account)throw err('Connecte-toi pour retrouver tes achats.',401);
+    if(!account)throw err('Connectez-vous pour retrouver vos achats.',401);
     const rows=await db.prepare('SELECT reference,created_at AS createdAt,subtotal_gnf AS subtotal,lines FROM orders WHERE customer_id=? ORDER BY created_at DESC,reference DESC LIMIT 50').bind(account.id).all();
     return json({orders:rows.results.map(({lines,...order})=>({...order,lines:JSON.parse(lines)}))});
    }
@@ -92,7 +92,7 @@ export async function customerApi(req,env,ctx){
   if(req.headers.get('Origin')!==url.origin)return json({error:'Demande refusée.'},403);
   if(['profile','profile/photo','profile/photo/remove'].includes(action)){
    const account=await profileRow(req,db,'c.id');
-   if(!account)throw err('Reconnecte-toi pour modifier ton profil.',401);
+   if(!account)throw err('Reconnectez-vous pour modifier votre profil.',401);
    const data=await body(req,action==='profile/photo'?132096:4096);
    if(action==='profile'){
     const first=normalize(data.first,80), last=normalize(data.last,80);
@@ -100,7 +100,7 @@ export async function customerApi(req,env,ctx){
     await bound(env,'profile-update',account.id,30);
     await db.prepare('UPDATE hafs_customers SET first_name=?,last_name=? WHERE id=?').bind(first,last,account.id).run();
    }else if(action==='profile/photo'){
-    if(!avatarBytes(data.image))throw err('La photo n’a pas pu être lue. Choisis une autre image.',400);
+    if(!avatarBytes(data.image))throw err('La photo n’a pas pu être lue. Choisissez une autre image.',400);
     await bound(env,'profile-photo',account.id,20);
     await db.prepare('INSERT INTO hafs_customer_avatars(customer_id,image_base64) VALUES(?,?) ON CONFLICT(customer_id) DO UPDATE SET image_base64=excluded.image_base64').bind(account.id,data.image).run();
    }else{
@@ -120,10 +120,56 @@ export async function customerApi(req,env,ctx){
    await sendCode(env,senderFor(env).email,'000000',true);
    return json({ok:true,sandbox:true});
   }
+  // Mot de passe oublié, en 3 étapes comme l'inscription : e-mail → code à 6 chiffres → nouveau mot de passe.
+  if(action==='reset/start'){
+   const email=mail(data.email);
+   if(!email)throw err('Vérifiez votre adresse e-mail.',400);
+   await bound(env,'reset-ip',ip,12,3600);
+   await bound(env,'reset-email',email,3,3600);
+   ctx?.waitUntil?.(db.prepare('DELETE FROM hafs_password_reset WHERE expires<=?').bind(now()).run().catch(()=>{}));
+   const id=token(), account=await db.prepare('SELECT id FROM hafs_customers WHERE email=?').bind(email).first();
+   // Même réponse si l'adresse n'a pas de compte : on ne révèle pas qui est client de la boutique.
+   if(!account)return json({id},201);
+   const code=String(randomInt(100000,1000000));
+   await db.prepare('INSERT INTO hafs_password_reset(id,customer_id,code_hash,expires) VALUES(?,?,?,?)').bind(id,account.id,mac(env,id+':'+code),now()+verificationMinutes*60).run();
+   try{await sendCode(env,email,code,false,'reset');}catch(e){await db.prepare('DELETE FROM hafs_password_reset WHERE id=?').bind(id).run();throw e;}
+   return json({id},201);
+  }
+  if(action==='reset/verify'){
+   const {id,code}=data;
+   if(typeof id!=='string'||!idPattern.test(id)||typeof code!=='string'||!/^\d{6}$/.test(code))throw err('Saisissez les 6 chiffres du code.',400);
+   await bound(env,'verify-ip',ip,45);
+   const proof=token(), codeHash=mac(env,id+':'+code), proofHash=await digest(proof);
+   const row=await db.prepare(`UPDATE hafs_password_reset SET tries=tries+1,
+    proof_hash=CASE WHEN code_hash=? THEN ? ELSE NULL END,
+    expires=CASE WHEN code_hash=? THEN ? ELSE expires END,
+    code_hash=CASE WHEN code_hash=? THEN NULL ELSE code_hash END
+    WHERE id=? AND expires>? AND tries<5 AND code_hash IS NOT NULL RETURNING proof_hash`)
+    .bind(codeHash,proofHash,codeHash,now()+900,codeHash,id,now()).first();
+   if(!row?.proof_hash)throw err('Code incorrect, expiré ou déjà utilisé. Demandez un nouveau code si nécessaire.',400);
+   return json({proof});
+  }
+  if(action==='reset/finish'){
+   const {proof,password}=data;
+   if(typeof proof!=='string'||!idPattern.test(proof))throw err('Vérifiez votre e-mail avant de continuer.',400);
+   if(typeof password!=='string'||password.length<8||password.length>128)throw err('Le mot de passe doit contenir entre 8 et 128 caractères.',400);
+   await bound(env,'finish-ip',ip,20);
+   const ph=await digest(proof);
+   const pending=await db.prepare('SELECT id,customer_id FROM hafs_password_reset WHERE proof_hash=? AND expires>?').bind(ph,now()).first();
+   if(!pending)throw err('La vérification a expiré. Recommencez depuis « Mot de passe oublié ».',400);
+   const salt='p2:'+token(16), hash=await passwordKey(env,password,salt);
+   // Nouveau mot de passe, puis fermeture de toutes les sessions ouvertes de ce compte (sécurité).
+   await db.batch([
+    db.prepare('UPDATE hafs_customers SET password_hash=?,password_salt=? WHERE id=?').bind(hash,salt,pending.customer_id),
+    db.prepare('DELETE FROM hafs_customer_sessions WHERE customer_id=?').bind(pending.customer_id),
+    db.prepare('DELETE FROM hafs_password_reset WHERE customer_id=?').bind(pending.customer_id),
+   ]);
+   return json({ok:true});
+  }
   if(action==='signup/start'){
    const email=mail(data.email), first=normalize(data.first,80), last=normalize(data.last,80);
-   if(!first||!last||!email)throw err('Vérifie ton prénom, ton nom et ton adresse e-mail.',400);
-   if(/\.(test|invalid|example|localhost)$/.test(email))throw err('Utilise une adresse où tu peux recevoir le code.',400);
+   if(!first||!last||!email)throw err('Vérifiez votre prénom, votre nom et votre adresse e-mail.',400);
+   if(/\.(test|invalid|example|localhost)$/.test(email))throw err('Utilisez une adresse où vous pouvez recevoir le code.',400);
    await bound(env,'start-ip',ip,12,3600);
    await bound(env,'start-email',email,3,3600);
    ctx?.waitUntil?.(prune(db).catch(()=>{}));
@@ -134,7 +180,7 @@ export async function customerApi(req,env,ctx){
   }
   if(action==='signup/verify'){
    const {id,code}=data;
-   if(typeof id!=='string'||!idPattern.test(id)||typeof code!=='string'||!/^\d{6}$/.test(code))throw err('Saisis les 6 chiffres du code.',400);
+   if(typeof id!=='string'||!idPattern.test(id)||typeof code!=='string'||!/^\d{6}$/.test(code))throw err('Saisissez les 6 chiffres du code.',400);
    await bound(env,'verify-ip',ip,45);
    const proof=token(), codeHash=mac(env,id+':'+code), proofHash=await digest(proof);
    const row=await db.prepare(`UPDATE hafs_signup SET tries=tries+1,
@@ -143,18 +189,18 @@ export async function customerApi(req,env,ctx){
     code_hash=CASE WHEN code_hash=? THEN NULL ELSE code_hash END
     WHERE id=? AND expires>? AND tries<5 AND code_hash IS NOT NULL RETURNING proof_hash`)
     .bind(codeHash,proofHash,codeHash,now()+900,codeHash,id,now()).first();
-   if(!row?.proof_hash)throw err('Code incorrect, expiré ou déjà utilisé. Demande un nouveau code si nécessaire.',400);
+   if(!row?.proof_hash)throw err('Code incorrect, expiré ou déjà utilisé. Demandez un nouveau code si nécessaire.',400);
    return json({proof});
   }
   if(action==='signup/finish'){
    const {proof,password}=data, residence=normalize(data.residence,100), phone=normalize(data.phone,32);
-   if(typeof proof!=='string'||!idPattern.test(proof))throw err('Vérifie ton e-mail avant de continuer.',400);
+   if(typeof proof!=='string'||!idPattern.test(proof))throw err('Vérifiez votre e-mail avant de continuer.',400);
    if(typeof password!=='string'||password.length<8||password.length>128)throw err('Le mot de passe doit contenir entre 8 et 128 caractères.',400);
-   if((data.residence&&!residence)||(data.phone&&(!phone||!/^\+?[\d\s().-]{6,32}$/.test(phone))))throw err('Vérifie la résidence et le numéro de téléphone.',400);
+   if((data.residence&&!residence)||(data.phone&&(!phone||!/^\+?[\d\s().-]{6,32}$/.test(phone))))throw err('Vérifiez la résidence et le numéro de téléphone.',400);
    await bound(env,'finish-ip',ip,20);
    const ph=await digest(proof);
    const pending=await db.prepare('SELECT id FROM hafs_signup WHERE proof_hash=? AND expires>?').bind(ph,now()).first();
-   if(!pending)throw err('La vérification a expiré. Recommence l’inscription.',400);
+   if(!pending)throw err('La vérification a expiré. Recommencez l’inscription.',400);
    const salt='p2:'+token(16), hash=await passwordKey(env,password,salt), id=token();
    const raw=token(), previous=getCookie(req);
    const d=await db.batch([
@@ -165,7 +211,7 @@ export async function customerApi(req,env,ctx){
     ...(previous?[db.prepare('DELETE FROM hafs_customer_sessions WHERE id_hash=? AND EXISTS(SELECT 1 FROM hafs_customers WHERE id=?)').bind(await digest(previous),id)]:[]),
     db.prepare('DELETE FROM hafs_signup WHERE id=? AND proof_hash=?').bind(pending.id,ph),
    ]);
-   if(!d[0]?.results?.length)throw err('Cette inscription n’a pas pu être finalisée. Si tu as déjà un compte, connecte-toi.',409);
+   if(!d[0]?.results?.length)throw err('Cette inscription n’a pas pu être finalisée. Si vous avez déjà un compte, connectez-vous.',409);
    return json({ok:true},201,{'set-cookie':sessionCookie(raw)});
   }
   if(action==='login'){

@@ -21,7 +21,7 @@ const mf=new Miniflare({host:'127.0.0.1',port,https:true,modules:true,modulesRul
     if(process.env.HAFS_FIXTURE_INBOX)await writeFile(process.env.HAFS_FIXTURE_INBOX,JSON.stringify(data),{mode:0o600});}
  else assert.equal(data.headers['X-Sib-Sandbox'],'drop');
  const code=data.textContent.match(/\b\d{6}\b/)[0];
- assert.match(data.htmlContent,/Vérifie ton adresse e-mail/);
+ assert.match(data.htmlContent,/Vérifiez votre adresse e-mail/);
  assert.ok(data.htmlContent.includes('>'+code+'</td>'));
  assert.match(data.htmlContent,/10 minutes/);
  assert.doesNotMatch(data.htmlContent,/<img\b|<script\b|<a\b/i);

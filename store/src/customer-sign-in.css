@@ -104,3 +104,39 @@
 .order-date{color:#555;margin:0}
 .customer-order-total{display:grid;overflow-wrap:anywhere;border-top:1px solid #dedede;padding-top:.7rem;margin-bottom:0}
 .customer-order-total small{color:#555}
+
+/* Connexion / Inscription / Mot de passe oublié v2 (20/12/2026) : images chaudes, doré, étapes. */
+.auth-steps{display:flex;align-items:center;gap:.5rem;margin:0 0 1.1rem;padding:0;list-style:none;font-size:.82rem;font-weight:600;color:#9a9a9a}
+.auth-steps li{display:inline-flex;align-items:center;gap:.4rem}
+.auth-steps li+li:before{content:"";width:1.1rem;height:1px;background:#d9d9d9;margin-inline-end:.1rem}
+.auth-steps li.done,.auth-steps li.current{color:#111}
+.auth-steps li.done+li:before{background:#111}
+.auth-step-dot{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:50%;border:1px solid #cfcfcf;font-size:.75rem}
+.auth-steps .done .auth-step-dot{background:#111;border-color:#111;color:#fff}
+.auth-steps .current .auth-step-dot{background:#c9a36a;border-color:#c9a36a;color:#171717}
+@media (max-width:420px){.auth-steps li:not(.current) .auth-step-label{display:none}}
+.customer-login .signin-cta{background:#c9a36a;border-color:#c9a36a;color:#171717;border-radius:.75rem;min-height:3.25rem;font-weight:700;font-size:1rem}
+.customer-login .signin-cta:hover:not(:disabled){background:#b8915a;border-color:#b8915a}
+.customer-login .signin-form input{border-color:#d0d0d0;border-radius:.6rem;min-height:3.1rem}
+.customer-login .signin-form input[aria-invalid="true"]{border-color:#111}
+.customer-login .signup-code-actions button{border-radius:999px;border-color:#d9d9d9}
+.customer-login #signin-code,.customer-login .auth-code{font-size:1.6rem;letter-spacing:.5em;text-align:center;font-weight:700;min-height:3.75rem;padding-inline-start:.5em}
+.login-password-head{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
+.login-password-head a{font-size:.88rem;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:.16em}
+.login-reset-done{margin:.8rem 0 0;padding:.6rem .8rem;border-radius:.6rem;background:#f4ecdf;color:#5c4524;font-size:.9rem}
+.auth-hint{color:#555;font-size:.85rem}
+/* Images : bandeau 16:9 en haut sur mobile et tablette, colonne de gauche sur ordinateur. */
+@media (max-width:1023px){
+ .customer-login{padding-top:1rem}
+ .customer-login-layout{width:min(100%,28rem)}
+ .customer-signup .customer-login-layout{width:min(100%,36rem)}
+ .customer-login-art{display:block;width:100%;aspect-ratio:16/9;max-height:15rem;border-radius:.85rem .85rem 0 0;background:#e9dcc8 url('/assets/connexion-hafs-mobile.webp') center / cover no-repeat}
+ .customer-signup .customer-login-art{background-image:url('/assets/inscription-hafs-mobile.webp')}
+ .customer-login-art+.customer-login-inner{border-top:0;border-radius:0 0 .85rem .85rem}
+}
+@media (min-width:1024px){
+ .customer-login-art{background:#e9dcc8 url('/assets/connexion-hafs.webp') center 55% / cover no-repeat}
+ .customer-signup .customer-login-art{background:#e9dcc8 url('/assets/inscription-hafs.webp') center center / cover no-repeat}
+}
+@media (max-width:1023px){.customer-reset .customer-login-art{background-image:url('/assets/connexion-hafs-mobile.webp')}}
+@media (min-width:1024px){.customer-reset .customer-login-art{background-image:url('/assets/connexion-hafs.webp');background-position:center 55%}}
