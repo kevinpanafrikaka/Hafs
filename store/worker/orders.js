@@ -66,7 +66,7 @@ function cleanText(value,max){
 function cleanDelivery(value){
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['recipient','phone','email','address'].includes(k)))return null;
  const recipient=cleanText(value.recipient,80),address=cleanText(value.address,140),rawPhone=cleanText(value.phone,24),rawEmail=cleanText(value.email??'',254);
- if(!recipient||!address||!rawPhone||rawEmail===null)return null;
+ if(!recipient||!address||address.length<10||!rawPhone||rawEmail===null)return null;
  let phone=rawPhone.replace(/[\s().-]/g,'').replace(/^00(?=\d{8,})/,'+');
  if(/^\d{9}$/.test(phone))phone='+224'+phone;
  if(!(phone.startsWith('+224')?/^\+224\d{9}$/.test(phone):/^\+[1-9]\d{7,14}$/.test(phone)))return null;

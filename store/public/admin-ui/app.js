@@ -334,10 +334,16 @@ async function restoreSession(){
  try{
   const state=await api('state',undefined,AbortSignal.timeout(8000));
   await load(undefined,state);
+  // Lien du message WhatsApp : /admin?commande=HAFS-261220-01 ouvre directement cette commande.
+  const linked=new URLSearchParams(location.search).get('commande');
+  if(/^HAFS-[0-9A-Z-]{6,20}$/.test(linked??'')){
+   showView('orders',false);
+   openOrder(linked).then(()=>$('order-title').focus?.()).catch(()=>note('Commande '+linked+' introuvable.'));
+  }
   loadSite().catch(()=>note('Impossible de charger les réglages. Actualisez la page pour réessayer.'));
  }catch(e){
   if(e.status===401||e.status===403){
-   location.replace(e.status===401?'/connexion?retour=%2Fadmin':'/');
+   location.replace(e.status===401?'/connexion?retour='+encodeURIComponent('/admin'+location.search):'/');
   }else{
    $('session-status').textContent='Impossible de vérifier votre session. Réessayez dans un instant.';
    retry.hidden=false;

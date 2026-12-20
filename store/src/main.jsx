@@ -93,6 +93,8 @@ const deliveryFields=[
  ['address','Adresse de livraison',140,'Quartier, commune, point de repère'],
  ['email','E-mail (facultatif)',254,'nom@exemple.com'],
 ];
+// +224620000000 → +224 620 00 00 00 (autres indicatifs : inchangés).
+const readablePhone=phone=>{const d=phone.replace(/\D/g,'');return /^224\d{9}$/.test(d)?'+224 '+d.slice(3,6)+' '+d.slice(6,8)+' '+d.slice(8,10)+' '+d.slice(10):phone;};
 const checkoutSteps=['Coordonnées','Vérification','Confirmation'];
 function App(){
  const [category,setCategory]=useState(null),[bandId,setBandId]=useState(null);
@@ -258,6 +260,7 @@ function App(){
   const errors={};
   const fields=e.currentTarget.elements;
   for(const key of ['recipient','address'])if(!delivery[key].trim())errors[key]='Renseigne ce champ.';
+  if(!errors.address&&delivery.address.trim().length<10)errors.address='Précise le quartier et un point de repère, par exemple « Kipé, près de la pharmacie ».';
   const phone=delivery.phone.replace(/[\s().-]/g,'').replace(/^00(?=\d{8,})/,'+');
   const formattedPhone=/^\d{9}$/.test(phone)?'+224 '+delivery.phone.trim():delivery.phone.trim();
   const validPhone=phone.startsWith('+224')?/^\+224\d{9}$/.test(phone):/^(?:\d{9}|\+[1-9]\d{7,14})$/.test(phone);
@@ -283,8 +286,9 @@ function App(){
    if(!response.ok||!result?.reference)throw new Error(result?.error||'Impossible d’enregistrer la commande. Réessaie.');
    checkoutAttempt.current=null;
    // Message WhatsApp déjà rédigé : référence, produits, total et coordonnées de livraison.
-   const lines=products.filter(item=>cart[item.id]).map(item=>'- '+cart[item.id]+' × '+item.name);
-   const message=['Bonjour HAFS, voici ma commande '+result.reference+' :',...lines,'Total des produits : '+money(result.subtotal),'','Nom : '+delivery.recipient,'Téléphone : '+delivery.phone,'Adresse : '+delivery.address].join('\n');
+   // *texte* = gras dans WhatsApp. Le lien final ouvre la commande dans l'admin (connexion obligatoire).
+   const lines=products.filter(item=>cart[item.id]).map(item=>'• '+cart[item.id]+' × '+item.name+' : '+money(item.price*cart[item.id]));
+   const message=['Bonjour HAFS 👋','Je souhaite confirmer ma commande *'+result.reference+'* du '+new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Conakry'}).format(new Date())+'.','','*Articles*',...lines,'*Total des produits : '+money(result.subtotal)+'*','Livraison : à discuter · Paiement : à la livraison','','*Livraison*','Nom : '+delivery.recipient,'Téléphone : '+readablePhone(delivery.phone),'Adresse : '+delivery.address,'','Merci de me confirmer les frais et le jour de livraison.','','Lien pour HAFS : '+location.origin+'/admin?commande='+result.reference].join('\n');
    const whatsappUrl='https://wa.me/'+settings.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(message);
    const ordered=products.filter(item=>cart[item.id]);
    flushSync(()=>{setReceipt({...result,whatsappUrl,firstName:delivery.recipient.trim().split(/\s+/)[0],count:ordered.reduce((n,item)=>n+cart[item.id],0),images:ordered.slice(0,3).map(item=>item.image)});setCart({});setRemoved(null);setDelivery(emptyDelivery)});
@@ -393,7 +397,7 @@ function App(){
        <div className="checkout-card-head"><h3 id="checkout-delivery-title" className="checkout-card-title">Livraison</h3><button type="button" className="checkout-link" disabled={sending} onClick={()=>changeCheckoutStep('delivery')}>Modifier</button></div>
        <ul className="checkout-contact">
         <li><Icon name="profile" size={17}/><strong>{delivery.recipient}</strong></li>
-        <li><Icon name="phone" size={17}/>{delivery.phone}</li>
+        <li><Icon name="phone" size={17}/>{readablePhone(delivery.phone)}</li>
         <li><Icon name="pin" size={17}/>{delivery.address}</li>
         {delivery.email&&<li><Icon name="mail" size={17}/>{delivery.email}</li>}
        </ul>
