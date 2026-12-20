@@ -144,16 +144,15 @@ with sync_playwright() as p:
   assert pg.locator('.product-price').text_content()=='280 000 GNF'
   assert not pg.locator('.product-hero').get_by_text('50 ml',exact=True).count()
   assert not pg.locator('.product-hero').get_by_text('En stock',exact=True).count()
-  social=pg.get_by_role('list',name='Avis et ventes')
   payment=pg.get_by_role('region',name='Paiement',exact=True)
   purchase=pg.get_by_role('region',name='Achat',exact=True)
-  assert social.get_by_role('listitem').all_text_contents()==['Aucun avis pour le moment','Ventes non renseignées']
+  assert not pg.get_by_role('list',name='Avis et ventes').count()  # masqué tant qu'il n'y a ni avis ni ventes
   timing=payment.get_by_text('Paiement à la livraison',exact=True)
   assert timing.count()==1
   assert payment.get_by_role('heading',name='Paiement à la livraison').locator('svg[aria-hidden=true]').count()==1
   assert payment.evaluate("(el)=>getComputedStyle(el,'::before').content==='none'")
   assert purchase.evaluate("(el)=>getComputedStyle(el).borderTopWidth==='0px'")
-  methods=payment.get_by_role('list',name='Moyens de paiement')
+  methods=payment.get_by_role('list',name='Payez à la livraison par')
   assert methods.get_by_role('img').evaluate_all("(images)=>images.map(i=>i.alt)")==['Orange Money','MoMo','PayCard','Kulu']
   methods.locator('img').evaluate_all('(images)=>Promise.all(images.map(i=>i.decode()))')
   assert not methods.get_by_role('link').count()
@@ -161,7 +160,7 @@ with sync_playwright() as p:
   t1,t2,t3,t4=[tile.bounding_box() for tile in tiles]
   assert t1['y']==t2['y']<t3['y']==t4['y'] and t1['x']==t3['x']<t2['x']==t4['x']
   description=payment.get_by_text('Commandez maintenant, payez à la réception.',exact=True)
-  methods_title=payment.get_by_role('heading',name='Moyens de paiement')
+  methods_title=payment.get_by_role('heading',name='Payez à la livraison par')
   assert timing.bounding_box()['y']<description.bounding_box()['y']<methods_title.bounding_box()['y']<methods.bounding_box()['y']
   assert abs(t4['x']+t4['width']-payment.bounding_box()['x']-payment.bounding_box()['width'])<=1
   assert all(i['width']<=92.1 for i in [img.bounding_box() for img in methods.get_by_role('img').all()])
