@@ -11,8 +11,8 @@ assert.deepEqual(filterProducts(items,{status:'pending'}),[items[2]]);
 assert.deepEqual(filterProducts(items,{status:'draft',query:'eclat'}),[items[0]]);
 assert.deepEqual(filterProducts(items,{category:'soins',query:'bois'}),[]);
 const shell=await readFile(new URL('../public/admin-ui/page.txt',import.meta.url),'utf8');
-assert.ok(shell.indexOf('id="title-products"')<shell.indexOf('class="admin-filter-buttons"'));
-assert.ok(shell.indexOf('class="admin-filter-buttons"')<shell.indexOf('class="admin-product-grid"'));
+assert.ok(shell.indexOf('id="title-products"')<shell.indexOf('class="prod-filters"'));
+assert.ok(shell.indexOf('class="prod-filters"')<shell.indexOf('class="admin-product-grid"'));
 assert.deepEqual(productPreview({name:'  Fleur  ',notes:' Odeur florale ',price:'260000',stock:'5',category:'parfums'},[{slug:'parfums',label:'Parfums'}]),{
  name:'Fleur',notes:'Odeur florale',price:260000,category:'Parfums',stock:5,
 });
