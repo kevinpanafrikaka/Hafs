@@ -57,15 +57,15 @@
     </section>
    </section>
    <section id="view-products" class="dash-view" aria-labelledby="title-products" hidden>
-    <header class="dash-header"><div><h1 id="title-products" tabindex="-1">Produits</h1><p>Créez, prévisualisez et publiez vos fiches produits.</p></div><button type="button" id="new" hidden>Ajouter un produit</button></header>
+    <header class="dash-header"><div><h1 id="title-products" tabindex="-1">Produits</h1><p id="products-summary">Créez, prévisualisez et publiez vos fiches produits.</p></div><button type="button" id="new" class="gold" hidden>+ Ajouter un produit</button></header>
     <div class="dash-products">
      <section id="product-list-panel" class="admin-product-list" aria-label="Catalogue de produits">
       <div class="admin-product-toolbar">
        <div class="admin-filter-buttons" role="group" aria-label="Statut de publication">
-        <button type="button" data-filter="all" aria-pressed="true">Tous</button>
-        <button type="button" data-filter="draft" aria-pressed="false">Brouillons</button>
-        <button type="button" data-filter="published" aria-pressed="false">Publiés</button>
-        <button type="button" data-filter="pending" aria-pressed="false">À republier</button>
+        <button type="button" data-filter="all" aria-pressed="true">Tous <b data-count="all"></b></button>
+        <button type="button" data-filter="published" aria-pressed="false">En ligne <b data-count="published"></b></button>
+        <button type="button" data-filter="pending" aria-pressed="false">À republier <b data-count="pending"></b></button>
+        <button type="button" data-filter="draft" aria-pressed="false">Brouillons <b data-count="draft"></b></button>
        </div>
        <div class="admin-filter-tools">
         <input id="product-search" type="search" maxlength="100" aria-label="Rechercher un produit" placeholder="Rechercher…" hidden>

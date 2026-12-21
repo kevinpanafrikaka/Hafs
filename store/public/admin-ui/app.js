@@ -185,24 +185,23 @@ function productCard(x){
   const img=el('img');img.src=image;img.alt='';img.width=240;img.height=300;img.loading='lazy';img.decoding='async';
   empty.hidden=true;img.addEventListener('error',()=>{img.remove();empty.hidden=false;},{once:true});visual.prepend(img);
  }
- const title=el('h2','admin-card-title',x.draft.name);
+ const title=el('h2','admin-card-title',x.draft.name);title.title=x.draft.name;
  const category=categories.find(c=>c.slug===(x.draft.category??'parfums'))?.label;
  const price=el('p','admin-card-price',typeof x.draft.price==='number'?money(x.draft.price):'Prix à renseigner');
  const state=publicationState(x),label={draft:'Brouillon',pending:'À republier',live:'En ligne'}[state];
- const badge=el('span','admin-card-publication',label);badge.dataset.state=state;
+ // Pastille de couleur sur la photo : vert = en ligne (fixe), ambre = à republier, gris = brouillon (ces deux-là clignotent).
+ const badge=el('span','admin-card-dot');badge.dataset.state=state;badge.title=label;badge.setAttribute('role','img');badge.setAttribute('aria-label',label);visual.append(badge);
  const quantity=stockQuantity(x.draft.stock);
- const stock=el('span','admin-card-stock',quantity>0?String(quantity):stockText(x.draft.stock));
- if(quantity>0){const label=el('span','admin-stock-reader',' en stock');stock.append(label);}
+ const stock=el('p','admin-card-stock',stockText(x.draft.stock));
  const metrics=el('div','admin-card-metrics');metrics.append(price,stock);
- const button=el('button','admin-card-open','Ouvrir');
- const arrow=el('span','admin-card-arrow','→');arrow.setAttribute('aria-hidden','true');button.append(arrow);
+ // Bouton invisible qui couvre toute la carte : un clic n'importe où ouvre la fiche.
+ const button=el('button','admin-card-open');
  button.type='button';button.dataset.slug=x.slug;
  button.setAttribute('aria-label','Ouvrir la fiche : '+x.draft.name);button.setAttribute('aria-controls','editor-panel');
  button.addEventListener('click',()=>openEditor(x,button));
  const body=el('div','admin-card-body');
  if(category&&categories.length>1)body.append(el('p','admin-card-category',category));
- const foot=el('footer','admin-card-footer');foot.append(badge,button);
- body.append(title,metrics,foot);card.append(visual,body);
+ body.append(title,metrics);card.append(visual,body,button);
  return card;
 }
 function renderProducts(){
@@ -211,6 +210,10 @@ function renderProducts(){
  $('product-list-panel').querySelector('.admin-filter-tools').classList.toggle('has-products',!!items.length);
  $('new').hidden=!items.length;$('products-empty').hidden=!!items.length;$('products-no-results').hidden=!items.length||!!shown.length;
  productSearch.hidden=!items.length;
+ const count={all:items.length,published:0,pending:0,draft:0};
+ for(const x of items){const s=publicationState(x);if(x.live)count.published++;if(s!=='live')count[s]++;}
+ for(const b of document.querySelectorAll('[data-count]'))b.textContent=count[b.dataset.count];
+ $('products-summary').textContent=items.length?[count.all+' produit'+(count.all>1?'s':''),count.published+' en ligne',count.pending&&count.pending+' à republier',count.draft&&count.draft+' brouillon'+(count.draft>1?'s':'')].filter(Boolean).join(' · '):'Créez, prévisualisez et publiez vos fiches produits.';
  $('product-result-count').textContent=items.length?(shown.length+' produit'+(shown.length!==1?'s':'')):'';
  $('items').hidden=!shown.length;
  $('items').replaceChildren(...shown.map(productCard));
