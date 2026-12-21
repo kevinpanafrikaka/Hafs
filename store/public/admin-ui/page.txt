@@ -57,21 +57,23 @@
     </section>
    </section>
    <section id="view-products" class="dash-view" aria-labelledby="title-products" hidden>
-    <header class="dash-header"><div><h1 id="title-products" tabindex="-1">Produits</h1><p id="products-summary">Créez, prévisualisez et publiez vos fiches produits.</p></div><button type="button" id="new" class="gold" hidden>+ Ajouter un produit</button></header>
+    <header class="dash-header"><div><h1 id="title-products" tabindex="-1">Produits</h1><p id="products-summary">Créez, prévisualisez et publiez vos fiches produits.</p></div><div class="prod-actions"><button type="button" id="new-category" class="gold-outline">+ Créer une catégorie</button><button type="button" id="new" class="gold" hidden>+ Ajouter un produit</button></div></header>
     <div class="dash-products">
      <section id="product-list-panel" class="admin-product-list" aria-label="Catalogue de produits">
       <div class="admin-product-toolbar">
-       <div class="admin-filter-buttons" role="group" aria-label="Statut de publication">
-        <button type="button" data-filter="all" aria-pressed="true">Tous <b data-count="all"></b></button>
-        <button type="button" data-filter="published" aria-pressed="false">En ligne <b data-count="published"></b></button>
-        <button type="button" data-filter="pending" aria-pressed="false">À republier <b data-count="pending"></b></button>
-        <button type="button" data-filter="draft" aria-pressed="false">Brouillons <b data-count="draft"></b></button>
+       <div class="prod-filters" role="group" aria-label="Filtrer les produits">
+        <button type="button" id="filter-reset" class="pf-pill" aria-pressed="true">Tous</button>
+        <div class="pf-menu"><button type="button" id="status-toggle" class="pf-pill" aria-expanded="false" aria-controls="status-menu"><span>Statut</span> <span aria-hidden="true">▾</span></button>
+         <ul id="status-menu" class="pf-pop" hidden>
+          <li><button type="button" data-filter="all" aria-pressed="true"><span class="pf-ck" aria-hidden="true">✓</span>Tous les statuts<b data-count="all"></b></button></li>
+          <li><button type="button" data-filter="published" aria-pressed="false"><span class="pf-dot" data-state="live" aria-hidden="true"></span>En ligne<b data-count="published"></b></button></li>
+          <li><button type="button" data-filter="pending" aria-pressed="false"><span class="pf-dot" data-state="pending" aria-hidden="true"></span>À republier<b data-count="pending"></b></button></li>
+          <li><button type="button" data-filter="draft" aria-pressed="false"><span class="pf-dot" data-state="draft" aria-hidden="true"></span>Brouillons<b data-count="draft"></b></button></li>
+         </ul></div>
+        <div class="pf-menu"><button type="button" id="category-toggle" class="pf-pill" aria-expanded="false" aria-controls="category-menu"><span>Catégories</span> <span aria-hidden="true">▾</span></button>
+         <ul id="category-menu" class="pf-pop" hidden></ul></div>
        </div>
-       <div class="admin-filter-tools">
-        <input id="product-search" type="search" maxlength="100" aria-label="Rechercher un produit" placeholder="Rechercher…" hidden>
-        <select id="product-category-filter" aria-label="Filtrer par catégorie" hidden></select>
-        <details class="catalogue-categories"><summary>Catégories</summary><form id="add-category"><label>Nouvelle catégorie<input name="label" required minlength="2" maxlength="48"></label><button type="submit" class="secondary">Créer la catégorie</button></form></details>
-       </div>
+       <input id="product-search" type="search" maxlength="100" aria-label="Rechercher un produit" placeholder="Rechercher…" hidden>
       </div>
       <p id="product-result-count" class="admin-product-result" role="status"></p>
       <div id="products-empty" class="admin-product-empty">
@@ -202,6 +204,15 @@
    <button id="publish-confirm" type="button">Publier</button>
   </div>
  </div>
+</dialog>
+<dialog id="category-dialog" class="hafs-publish-dialog" aria-labelledby="category-dialog-title" aria-describedby="category-dialog-description">
+ <form id="add-category" class="hafs-publish-dialog-content">
+  <h2 id="category-dialog-title">Créer une catégorie</h2>
+  <p id="category-dialog-description">Elle apparaîtra dans la fiche produit et dans les filtres de la boutique.</p>
+  <label class="category-dialog-field">Nom de la catégorie<input name="label" required minlength="2" maxlength="48" autocomplete="off" placeholder="Ex. : Coffrets, Brumes"></label>
+  <p id="category-error" role="alert" hidden></p>
+  <div class="hafs-publish-actions"><button id="category-cancel" type="button" class="secondary">Annuler</button><button type="submit" class="gold">Créer</button></div>
+ </form>
 </dialog>
 <dialog id="cancel-dialog" class="hafs-publish-dialog" aria-labelledby="cancel-title" aria-describedby="cancel-description">
  <div class="hafs-publish-dialog-content">
