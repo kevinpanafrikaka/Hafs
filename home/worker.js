@@ -1,6 +1,16 @@
 const store = 'https://store.hafsa.workers.dev';
 const mediaPath = /^\/media\/[a-f0-9]{64}\.(?:jpg|jpeg|png|webp|avif)$/;
 const methods = ['GET', 'HEAD'];
+// Pages de la vitrine (les mêmes que dans src/App.jsx). Toute autre adresse HTML = 404.
+const pages = ['/', '/a-propos/', '/contact/', '/faq/'];
+const isKnownPage = (path) => {
+ const p = path.replace(/\/+$/,'') + '/';
+ return pages.includes(p) || p === '/index.html/' || p === '/notre-histoire/' || p.startsWith('/parfums/');
+};
+const sitemap = (origin) => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+ + pages.map((p) => `  <url><loc>${origin}${p}</loc></url>`).join('\n') + '\n</urlset>\n';
+const textFile = (request, type, body) => new Response(request.method === 'HEAD' ? null : body,
+ {headers:{'Content-Type':`${type}; charset=utf-8`,'Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'}});
 const noCache = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 export default {async fetch(request,env) {
  const {pathname:path} = new URL(request.url);
@@ -31,7 +41,18 @@ export default {async fetch(request,env) {
   }
  }
  if (methods.includes(request.method) && (path === '/boutique' || path === '/boutique/')) return Response.redirect(store+'/',302);
+ // Fichiers pour les moteurs de recherche, écrits avec l'adresse de la requête :
+ // ils resteront justes le jour où la vitrine passera sur son nom de domaine.
+ const origin = new URL(request.url).origin;
+ if (path === '/robots.txt') return textFile(request,'text/plain',`User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+ if (path === '/sitemap.xml') return textFile(request,'application/xml',sitemap(origin));
  const asset=await env.ASSETS.fetch(request);
  const h=new Headers(asset.headers);h.set('X-Content-Type-Options','nosniff');h.set('Referrer-Policy','strict-origin-when-cross-origin');h.set('X-Frame-Options','SAMEORIGIN');
- return new Response(asset.body,{status:asset.status,headers:h});
+ // Adresse inconnue : Cloudflare renvoie index.html (React affiche « Page introuvable »).
+ // On garde cette page, mais avec le vrai code 404, et Google ne la range pas.
+ let status = asset.status;
+ if (status === 200 && (h.get('Content-Type')||'').includes('text/html') && !isKnownPage(path)) {
+  status = 404; h.set('X-Robots-Tag','noindex'); h.set('Cache-Control','no-store');
+ }
+ return new Response(asset.body,{status,headers:h});
 }};
