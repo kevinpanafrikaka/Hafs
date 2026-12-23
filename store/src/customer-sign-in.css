@@ -5,7 +5,7 @@
 .signin-content p{font-size:.95rem}
 .signin-form{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem;margin-top:1rem}
 .signin-form label{font-weight:650}
-.signin-form input{width:100%;min-width:0;min-height:46px;border:1px solid #767676;background:#fff;border-radius:.4rem;padding:.55rem .7rem}
+.signin-form input{width:100%;min-width:0;min-height:46px;border:1px solid #767676;background:#fffff0;border-radius:.4rem;padding:.55rem .7rem}
 .signin-form input::placeholder{color:#565656}
 .signin-form .signin-cta{width:100%;min-height:46px}
 .signin-sample{background:var(--mist);padding:.6rem .75rem;border-radius:.4rem}
@@ -26,11 +26,11 @@
 .signup-password{position:relative}
 .signin-form .signup-password input{padding-inline-end:3.25rem}
 .signup-password input::-ms-reveal{display:none}
-.signup-password button{position:absolute;inset:0 0 0 auto;display:grid;place-items:center;width:44px;margin:1px;border:0;color:#111;background:transparent}
-.signin-form input[aria-invalid="true"]{border-color:#111;border-width:2px}
+.signup-password button{position:absolute;inset:0 0 0 auto;display:grid;place-items:center;width:44px;margin:1px;border:0;color:#1e3c33;background:transparent}
+.signin-form input[aria-invalid="true"]{border-color:#1e3c33;border-width:2px}
 @media (max-width:460px){.signup-pair{grid-template-columns:1fr;gap:.65rem}}
 .customer-login{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:clamp(2rem,6vw,5rem) .25rem;min-height:clamp(29rem,66svh,43rem)}
-.customer-login-inner{width:min(100%,28rem);padding:clamp(1.2rem,4vw,2rem);border:1px solid var(--line);border-radius:.85rem;background:#fff;color:#111}
+.customer-login-inner{width:min(100%,28rem);padding:clamp(1.2rem,4vw,2rem);border:1px solid var(--line);border-radius:.85rem;background:#fffff0;color:#1e3c33}
 .customer-login h1{font-family:Fraunces,Georgia,serif;font-size:clamp(2rem,5vw,2.8rem);line-height:1.05;margin:0}
 .customer-login-preview{margin:.65rem 0 0;color:#555;font-size:.9rem}
 .customer-login .signin-form{margin-top:1.35rem;gap:.9rem}
@@ -53,12 +53,12 @@
 .signup-code-help{margin-top:1.25rem;padding-top:.9rem;border-top:1px solid var(--line)}
 .signup-code-help p{margin:0;color:#525252;font-size:.88rem}
 .signup-code-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.55rem}
-.signup-code-actions button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.38rem .55rem;border:1px solid #9a9a9a;border-radius:.4rem;background:#fff;color:#111;font:inherit;font-size:.88rem;font-weight:650;line-height:1.18;text-align:center}
-.signup-code-actions button:hover:not(:disabled){background:#f3f3f3;border-color:#111}
-.signup-code-actions button:focus-visible{outline:2px solid #111;outline-offset:2px}
+.signup-code-actions button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.38rem .55rem;border:1px solid #9a9a9a;border-radius:.4rem;background:#fffff0;color:#1e3c33;font:inherit;font-size:.88rem;font-weight:650;line-height:1.18;text-align:center}
+.signup-code-actions button:hover:not(:disabled){background:#f2e6d0;border-color:#1e3c33}
+.signup-code-actions button:focus-visible{outline:2px solid #1e3c33;outline-offset:2px}
 .signup-code-actions button:disabled{opacity:.65;cursor:wait}
 .signup-code-actions svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.signup-code-help .signup-code-feedback{margin-top:.55rem;color:#111}
+.signup-code-help .signup-code-feedback{margin-top:.55rem;color:#1e3c33}
 @media (max-width:359px){.signup-code-actions{grid-template-columns:1fr}}
 @media (min-width:1024px){
  .customer-signup .customer-login-art{background:#e7e7e7 url('/assets/inscription-hafs.webp') center center / cover no-repeat}
@@ -70,15 +70,15 @@
 .profile-intro{font-size:clamp(1rem,1.7vw,1.2rem);color:#555;margin:0 0 clamp(1.4rem,3vw,2.4rem)}
 .customer-profile h1,.profile-intro{text-align:center}
 /* Boutons principaux du profil en doré, comme « Ajouter au panier » et « Se connecter ». */
-.profile-gold.dark{background:#c9a36a;border-color:#c9a36a;color:#171717;font-weight:700}
+.profile-gold.dark{background:#c9a36a;border-color:#c9a36a;color:#1e3c33;font-weight:700}
 .profile-gold.dark:not(:disabled):hover{background:#b8915a;border-color:#b8915a}
 .customer-profile-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(1rem,3vw,3rem)}
-.customer-identity{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;min-width:0;min-height:340px;padding:4.2rem 1.25rem 2rem;border-radius:1rem;color:#fff;background:#181818}
+.customer-identity{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;min-width:0;min-height:340px;padding:4.2rem 1.25rem 2rem;border-radius:1rem;color:#fffff0;background:#1e3c33}
 .customer-identity::before{content:"";position:absolute;z-index:-1;width:115%;aspect-ratio:1;left:-24%;top:-54%;border-radius:50%;opacity:.65;background:repeating-radial-gradient(ellipse at center,transparent 0 16px,#404040 17px 18px)}
 .customer-identity-label{display:flex;justify-content:space-between;gap:.5rem;position:absolute;inset:1rem 1.25rem auto;text-transform:uppercase;font-size:.72rem;letter-spacing:.16em;color:#f5f5f5}
-.customer-avatar{display:grid;place-items:center;position:relative;width:8.2rem;aspect-ratio:1;border:1px solid #e0e0e0;border-radius:50%;background:#1d1d1d;font:2.95rem Fraunces,Georgia,serif;box-shadow:inset 0 0 0 5px #1d1d1d,inset 0 0 0 6px #777}
+.customer-avatar{display:grid;place-items:center;position:relative;width:8.2rem;aspect-ratio:1;border:1px solid #e0e0e0;border-radius:50%;background:#1e3c33;font:2.95rem Fraunces,Georgia,serif;box-shadow:inset 0 0 0 5px #1d1d1d,inset 0 0 0 6px #777}
 .customer-avatar img{width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;border-radius:50%}
-.customer-avatar-camera{position:absolute;right:-.35rem;bottom:-.15rem;display:grid;place-items:center;width:44px;height:44px;border:2px solid #181818;border-radius:50%;color:#161616;background:#fff}
+.customer-avatar-camera{position:absolute;right:-.35rem;bottom:-.15rem;display:grid;place-items:center;width:44px;height:44px;border:2px solid #1e3c33;border-radius:50%;color:#1e3c33;background:#fffff0}
 .customer-avatar-actions{display:flex;flex-wrap:wrap;justify-content:center;margin-top:.3rem}
 .customer-avatar-actions button{background:transparent;border:0;color:#f5f5f5;min-height:44px;padding:.3rem .55rem;font-weight:600}
 .customer-avatar-actions button:hover:not(:disabled){text-decoration:underline}
@@ -105,34 +105,34 @@
 .profile-password-form h3{margin:0;font:1.15rem Fraunces,Georgia,serif}
 .profile-password-form small,.profile-password-note{color:#555;font-size:.88rem}
 .profile-back{margin-top:.5rem}
-.profile-verified{display:inline-flex;align-items:center;gap:.3rem;padding:.32rem .7rem;border-radius:2rem;background:#f1f1f1;font-size:.88rem;font-weight:600;white-space:nowrap}
+.profile-verified{display:inline-flex;align-items:center;gap:.3rem;padding:.32rem .7rem;border-radius:2rem;background:#f2e6d0;font-size:.88rem;font-weight:600;white-space:nowrap}
 .profile-save-actions{display:flex;flex-wrap:wrap;gap:.7rem}
 .profile-save-actions button{min-height:44px}
 @media(max-width:760px){.customer-profile-grid{grid-template-columns:minmax(0,1fr)}.customer-identity{min-height:290px;padding-top:3.4rem}.customer-avatar{width:7rem}}
 
 /* Mes achats : une carte par commande (référence, statut, articles, total, question WhatsApp). */
 .customer-orders-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:1rem;list-style:none;padding:0;margin:0 0 2rem}
-.customer-orders-list>li{display:flex;flex-direction:column;min-width:0;padding:1.3rem 1.5rem;border:1px solid #dedede;border-radius:.9rem;background:#fff}
+.customer-orders-list>li{display:flex;flex-direction:column;min-width:0;padding:1.3rem 1.5rem;border:1px solid #dedede;border-radius:.9rem;background:#fffff0}
 .order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;flex-wrap:wrap}
 .customer-orders-list h2{font:1.35rem Fraunces,Georgia,serif;margin:0;overflow-wrap:anywhere}
 .order-date{color:#555;font-size:.93rem;margin-top:.25rem}
-.order-status{padding:.3rem .75rem;border-radius:2rem;font-size:.85rem;font-weight:700;white-space:nowrap;background:#f1f1f1;color:#333}
-.order-status.progress{background:#f4ecdf;color:#6b4f22}
+.order-status{padding:.3rem .75rem;border-radius:2rem;font-size:.85rem;font-weight:700;white-space:nowrap;background:#f2e6d0;color:#1e3c33}
+.order-status.progress{background:#f2e6d0;color:#6b4f22}
 .order-status.done{background:#e6f3ec;color:#1e7a46}
-.order-status.cancelled{background:#fdecea;color:#b42318}
+.order-status.cancelled{background:#f2e6d0;color:#b42318}
 .order-lines{margin:1rem 0 0;padding:0;list-style:none;border-top:1px solid #ececec}
 .order-lines li{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid #ececec}
-.order-lines li span:last-child{white-space:nowrap;color:#333}
-.order-delivery{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid #ececec;color:#333}
+.order-lines li span:last-child{white-space:nowrap;color:#1e3c33}
+.order-delivery{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid #ececec;color:#1e3c33}
 .order-total{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:.8rem;font-size:1.1rem}
 .order-note{color:#555;font-size:.88rem;margin-top:.25rem}
 .order-question{display:inline-flex;align-items:center;gap:.45rem;align-self:flex-start;margin-top:1rem;min-height:44px;padding:.4rem .9rem;border:1px solid #cfcfcf;border-radius:999px;text-decoration:none;font-weight:600;font-size:.92rem}
-.order-question:hover{border-color:#111}
+.order-question:hover{border-color:#1e3c33}
 .order-question svg{width:18px;height:18px;flex:none;color:#1DA851}
 .orders-back{display:flex;justify-content:center}
 .orders-back .profile-back{min-height:48px;padding-inline:1.2rem}
 .orders-empty{display:flex;flex-direction:column;align-items:center;gap:.9rem;max-width:30rem;margin:0 auto 2rem;padding:2.2rem 1.5rem;border:1px solid #dedede;border-radius:.9rem;text-align:center}
-.orders-empty-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#f4ecdf;color:#6b4f22}
+.orders-empty-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#f2e6d0;color:#6b4f22}
 .orders-empty h2{font:1.4rem Fraunces,Georgia,serif;margin:0}
 .orders-empty p{color:#555}
 .orders-empty .dark{display:inline-flex;align-items:center;min-height:48px;padding-inline:1.2rem;text-decoration:none}
@@ -141,21 +141,21 @@
 .auth-steps{display:flex;align-items:center;gap:.5rem;margin:0 0 1.1rem;padding:0;list-style:none;font-size:.82rem;font-weight:600;color:#9a9a9a}
 .auth-steps li{display:inline-flex;align-items:center;gap:.4rem}
 .auth-steps li+li:before{content:"";width:1.1rem;height:1px;background:#d9d9d9;margin-inline-end:.1rem}
-.auth-steps li.done,.auth-steps li.current{color:#111}
-.auth-steps li.done+li:before{background:#111}
+.auth-steps li.done,.auth-steps li.current{color:#1e3c33}
+.auth-steps li.done+li:before{background:#1e3c33}
 .auth-step-dot{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:50%;border:1px solid #cfcfcf;font-size:.75rem}
-.auth-steps .done .auth-step-dot{background:#111;border-color:#111;color:#fff}
-.auth-steps .current .auth-step-dot{background:#c9a36a;border-color:#c9a36a;color:#171717}
+.auth-steps .done .auth-step-dot{background:#1e3c33;border-color:#1e3c33;color:#fffff0}
+.auth-steps .current .auth-step-dot{background:#c9a36a;border-color:#c9a36a;color:#1e3c33}
 @media (max-width:420px){.auth-steps li:not(.current) .auth-step-label{display:none}}
-.customer-login .signin-cta{background:#c9a36a;border-color:#c9a36a;color:#171717;border-radius:.75rem;min-height:3.25rem;font-weight:700;font-size:1rem}
+.customer-login .signin-cta{background:#c9a36a;border-color:#c9a36a;color:#1e3c33;border-radius:.75rem;min-height:3.25rem;font-weight:700;font-size:1rem}
 .customer-login .signin-cta:hover:not(:disabled){background:#b8915a;border-color:#b8915a}
 .customer-login .signin-form input{border-color:#d0d0d0;border-radius:.6rem;min-height:3.1rem}
-.customer-login .signin-form input[aria-invalid="true"]{border-color:#111}
+.customer-login .signin-form input[aria-invalid="true"]{border-color:#1e3c33}
 .customer-login .signup-code-actions button{border-radius:999px;border-color:#d9d9d9}
 .customer-login #signin-code,.customer-login .auth-code{font-size:1.6rem;letter-spacing:.5em;text-align:center;font-weight:700;min-height:3.75rem;padding-inline-start:.5em}
 .login-password-head{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
 .login-password-head a{font-size:.88rem;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:.16em}
-.login-reset-done{margin:.8rem 0 0;padding:.6rem .8rem;border-radius:.6rem;background:#f4ecdf;color:#5c4524;font-size:.9rem}
+.login-reset-done{margin:.8rem 0 0;padding:.6rem .8rem;border-radius:.6rem;background:#f2e6d0;color:#5c4524;font-size:.9rem}
 .auth-hint{color:#555;font-size:.85rem}
 /* Images : sur ordinateur seulement (colonne de gauche). Sur mobile et tablette, pas d'image : le formulaire est visible tout de suite (choix de Kevin, 20/12). */
 @media (min-width:1024px){
