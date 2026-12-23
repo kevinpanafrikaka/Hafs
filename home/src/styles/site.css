@@ -20,8 +20,8 @@
   font-display: swap;
 }
 :root {
-  --paper: #fff;
-  --ink: #000;
+  --paper: #fffff0;
+  --ink: #1e3c33;
   --serif: "Fraunces", Georgia, serif;
   --sans: "Source Sans 3", Arial, sans-serif;
   --gutter: clamp(1.25rem, 5vw, 5.5rem);
@@ -442,7 +442,7 @@ main {
 @media (forced-colors: active) {
   .hero-seal img {
     forced-color-adjust: none;
-    background: #000;
+    background: #1e3c33;
   }
   .button {
     border: 1px solid buttontext;
@@ -600,11 +600,11 @@ main {
 .site-header nav a,
 .button.glass-action {
   --glass-hi: #433f33e6;
-  --glass-lo: #2a2e26f0;
+  --glass-lo: #1e3c33f0;
   background-color: var(--glass-lo);
   background-image: linear-gradient(180deg, var(--glass-hi), transparent);
   color: var(--paper);
-  border: 1px solid #fffc;
+  border: 1px solid #fffff0cc;
   border-radius: 0.35rem;
   text-decoration: none;
   transition:
@@ -620,7 +620,7 @@ main {
 .site-header nav a:focus-visible,
 .button.glass-action:focus-visible {
   outline-offset: -4px;
-  outline: 2px solid #fff;
+  outline: 2px solid #fffff0;
 }
 .site-header nav a:focus-visible,
 .button.glass-action:focus-visible,
@@ -628,7 +628,7 @@ main {
 .button.glass-action:active {
   --glass-hi: #5e5b4edb;
   background-color: #47493ef0;
-  border-color: #fff;
+  border-color: #fffff0;
   box-shadow:
     inset 0 0 14px #ffffff2e,
     0 0 13px #fff3;
@@ -638,7 +638,7 @@ main {
   .button.glass-action:hover {
     --glass-hi: #5e5b4edb;
     background-color: #47493ef0;
-    border-color: #fff;
+    border-color: #fffff0;
     box-shadow:
       inset 0 0 14px #ffffff2e,
       0 0 13px #fff3;
@@ -686,13 +686,13 @@ main {
     justify-self: start;
   }
   .site-header .menu-toggle {
-    color: #fff;
+    color: #fffff0;
     min-width: 5.5rem;
     min-height: 44px;
     font: 600 0.875rem/1 var(--sans);
     white-space: nowrap;
     background: linear-gradient(#2f2f2ff0, #111111f7);
-    border: 1px solid #ffffff70;
+    border: 1px solid #fffff070;
     border-radius: 99rem;
     grid-area: 1/2;
     justify-content: center;
@@ -709,7 +709,7 @@ main {
       0 3px 12px #0000002e;
   }
   .site-header .menu-toggle:is(:active, [aria-expanded="true"]) {
-    border-color: #fffc;
+    border-color: #fffff0cc;
   }
   .menu-toggle:focus-visible {
     outline-offset: -4px;
@@ -742,7 +742,7 @@ main {
     min-width: 0;
     max-width: calc(100% - 2 * var(--gutter));
     background: linear-gradient(145deg, #272727, #121212 72%);
-    border: 1px solid #ffffff3d;
+    border: 1px solid #fffff03d;
     border-radius: 0.75rem;
     max-height: calc(100svh - 84px);
     padding: 0.125rem 0.22rem;
@@ -777,16 +777,16 @@ main {
   }
   .site-header nav a:is(:focus-visible, :active) {
     box-shadow: none;
-    background: #363636;
+    background: #1e3c33;
   }
   @media (hover: hover) {
     .site-header .menu-toggle:hover {
-      border-color: #fff;
+      border-color: #fffff0;
       box-shadow: 0 0 13px #ffffff3d;
     }
     .site-header nav a:hover {
       box-shadow: none;
-      background: #363636;
+      background: #1e3c33;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -860,7 +860,7 @@ main {
   margin-top: 1.45rem;
 }
 .universe-lead {
-  color: #343434;
+  color: #1e3c33;
   max-width: 38ch;
   font-size: clamp(1.08rem, 1.55vw, 1.31rem);
   line-height: 1.48;
@@ -903,7 +903,7 @@ main {
 }
 .collection-link:focus-visible {
   outline-offset: 3px;
-  outline: 2px solid #fff;
+  outline: 2px solid #fffff0;
 }
 .perfume-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
@@ -922,7 +922,7 @@ main {
 .perfume-card img {
   aspect-ratio: 1;
   object-fit: cover;
-  background: #242424;
+  background: #1e3c33;
   width: 100%;
   height: auto;
 }
@@ -954,7 +954,7 @@ main {
   width: clamp(5.4rem, 10vw, 8.75rem);
 }
 .footer-brand p {
-  color: #363636;
+  color: #1e3c33;
   max-width: 35ch;
   margin-top: 0.65rem;
   font-size: clamp(1rem, 1.2vw, 1.14rem);
@@ -1026,9 +1026,9 @@ main {
   color: #626262;
 }
 .footer-socials a:hover {
-  color: #fff;
-  background: #000;
-  border-color: #000;
+  color: #fffff0;
+  background: #1e3c33;
+  border-color: #1e3c33;
 }
 @media (max-width: 760px) {
   .footer-main {
@@ -1085,9 +1085,9 @@ main {
   background: 0 0;
 }
 .site-header[data-position]:not([data-position="top"]) {
-  color: #fff;
-  background: #090909f5;
-  border-bottom: 1px solid #ffffff24;
+  color: #fffff0;
+  background: #1e3c33f5;
+  border-bottom: 1px solid #fffff024;
 }
 .site-header[data-position]:not([data-position="top"]) .header-layout {
   min-height: 58px;
@@ -1123,8 +1123,8 @@ main {
 }
 .about-hero {
   isolation: isolate;
-  color: #fff;
-  background: #080605;
+  color: #fffff0;
+  background: #1e3c33;
   position: relative;
   overflow: hidden;
 }
@@ -1167,7 +1167,7 @@ main {
   display: block;
 }
 .about-hero .about-lead {
-  color: #f7f4f0;
+  color: #f2e6d0;
   max-width: 48ch;
   margin: 1.25rem 0 0.62rem;
   font-size: clamp(1.05rem, 1.65vw, 1.3rem);
@@ -1241,8 +1241,8 @@ main {
 }
 .story-chapter {
   isolation: isolate;
-  color: #151515;
-  background: #f3f2ef;
+  color: #1e3c33;
+  background: #f2e6d0;
   border: 1px solid #d8d8d8;
   border-radius: 0.35rem;
   min-width: 0;
@@ -1251,9 +1251,9 @@ main {
   overflow: hidden;
 }
 .story-chapter-turn {
-  color: #fff;
-  background: #171717;
-  border-color: #232323;
+  color: #fffff0;
+  background: #1e3c33;
+  border-color: #1e3c33;
 }
 .story-motif {
   z-index: -1;
@@ -1316,8 +1316,8 @@ main {
   }
 }
 .about-page .founder-section {
-  color: #fff;
-  background: #141414;
+  color: #fffff0;
+  background: #1e3c33;
   scroll-margin-top: 64px;
 }
 .founder-editorial {
@@ -1343,9 +1343,9 @@ main {
 }
 .founder-editorial .founder-note {
   isolation: isolate;
-  color: #181818;
+  color: #1e3c33;
   text-wrap: balance;
-  background: #f5f3ee;
+  background: #f2e6d0;
   border: 1px solid #d8d5ce;
   border-radius: 0.3rem;
   margin: 0;
@@ -1399,7 +1399,7 @@ main {
   }
 }
 .about-page .about-vision {
-  background: #faf9f6;
+  background: #f2e6d0;
   border: 0;
   scroll-margin-top: 64px;
 }
@@ -1442,7 +1442,7 @@ main {
 }
 .vision-principles li:before {
   content: "";
-  background: #35302b;
+  background: #1e3c33;
   border-radius: 50%;
   width: 5px;
   height: 5px;
@@ -1466,7 +1466,7 @@ main {
   scroll-margin-top: 64px;
 }
 .about-shop-panel {
-  background: #f3f1ec;
+  background: #f2e6d0;
   border: 1px solid #ded9cf;
   border-radius: 0.55rem;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1508,8 +1508,8 @@ main {
 }
 .shop-hero {
   isolation: isolate;
-  color: #fff;
-  background: #201911;
+  color: #fffff0;
+  background: #1e3c33;
   padding-top: 76px;
   position: relative;
 }
@@ -1554,7 +1554,7 @@ main {
   font-weight: 400;
 }
 .shop-hero p {
-  color: #fff;
+  color: #fffff0;
   max-width: 42ch;
   margin: 0.9rem 0 0;
   font-size: clamp(1.06rem, 1.65vw, 1.35rem);
@@ -1585,8 +1585,8 @@ main {
 }
 .contact-hero {
   isolation: isolate;
-  color: #fff;
-  background: #1e140e;
+  color: #fffff0;
+  background: #1e3c33;
   padding-top: 76px;
   position: relative;
   overflow: hidden;
@@ -1632,7 +1632,7 @@ main {
   font-weight: 400;
 }
 .contact-hero p {
-  color: #fff;
+  color: #fffff0;
   max-width: 42ch;
   margin: 0.95rem 0 0;
   font-size: clamp(1.06rem, 1.65vw, 1.28rem);
@@ -1699,7 +1699,7 @@ main {
 }
 .contact-channel {
   background: var(--paper);
-  color: #131313;
+  color: #1e3c33;
   border: 1px solid #9e9e9e;
   border-radius: 0.35rem;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -1713,21 +1713,21 @@ main {
   display: grid;
 }
 .contact-channel:hover {
-  background: #efefef;
-  border-color: #151515;
+  background: #f2e6d0;
+  border-color: #1e3c33;
 }
 .contact-channel-primary {
-  color: #fff;
-  background: #171717;
-  border-color: #171717;
+  color: #fffff0;
+  background: #1e3c33;
+  border-color: #1e3c33;
 }
 .contact-channel-primary:hover {
-  background: #343434;
-  border-color: #343434;
+  background: #1e3c33;
+  border-color: #1e3c33;
 }
 .contact-channel:focus-visible {
   outline-offset: 3px;
-  outline: 2px solid #171717;
+  outline: 2px solid #1e3c33;
 }
 .contact-channel-icon {
   border: 1px solid;
@@ -1771,9 +1771,9 @@ main {
   }
 }
 .site-footer.site-footer-dark {
-  color: #fff;
-  background: #000;
-  border-color: #000;
+  color: #fffff0;
+  background: #1e3c33;
+  border-color: #1e3c33;
 }
 .site-footer-dark .brand img {
   filter: none;
@@ -1790,9 +1790,9 @@ main {
   border-color: #747474;
 }
 .site-footer-dark .footer-socials a:hover {
-  color: #000;
-  background: #fff;
-  border-color: #fff;
+  color: #1e3c33;
+  background: #fffff0;
+  border-color: #fffff0;
 }
 
 @media (min-width: 1200px) {
@@ -1821,7 +1821,7 @@ main {
 }
 #collection .perfume-card {
   overflow: hidden;
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgb(255 255 240 / 0.2);
   max-width: none;
 }
 #collection .perfume-card img {
@@ -1884,14 +1884,14 @@ main {
 
 /* Pied de page : séparation fine avec une section noire juste au-dessus (accueil). */
 .site-footer.site-footer-dark {
-  border-top: 1px solid #ffffff2e;
+  border-top: 1px solid #fffff02e;
 }
 
 @media (max-width: 760px) {
   /* Menu mobile : « Boutique » en dernier, séparé par un trait. */
   .site-header nav .nav-shop {
     margin: 0.2rem 0 0;
-    border-top: 1px solid #ffffff2e;
+    border-top: 1px solid #fffff02e;
     border-radius: 0 0 0.48rem 0.48rem;
   }
   .site-header nav a:not(.nav-shop) {
@@ -1926,7 +1926,7 @@ main {
   padding-inline: 1.3rem;
 }
 .button.hero-primary:hover {
-  background: #fff;
+  background: #fffff0;
   color: var(--ink);
 }
 .hero-secondary {
@@ -1965,12 +1965,12 @@ main {
 
 /* Section « Imaginé par Hafsa » : fond crème pleine largeur et lien texte souligné. */
 .universe-band {
-  background: #f5f0e8;
+  background: #f2e6d0;
 }
 .universe-link {
   display: inline-block;
   margin-top: 1.6rem;
-  color: #111;
+  color: #1e3c33;
   font-size: 1.05rem;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -1999,7 +1999,7 @@ main {
 }
 .masthead:after {
   background:
-    linear-gradient(to top, #f5f0e8 0, #f5f0e8e6 2.5rem, #f5f0e800 9rem),
+    linear-gradient(to top, #f2e6d0 0, #f2e6d0e6 2.5rem, #f2e6d000 9rem),
     linear-gradient(#00000099 0%, #0000 22%),
     linear-gradient(90deg, #000000d9 0%, #00000080 40%, #0000 72%);
 }
@@ -2012,7 +2012,7 @@ main {
   }
   .masthead:after {
     background:
-      linear-gradient(to top, #f5f0e8 0, #f5f0e8e6 2rem, #f5f0e800 7rem),
+      linear-gradient(to top, #f2e6d0 0, #f2e6d0e6 2rem, #f2e6d000 7rem),
       linear-gradient(#000000b3 0%, #00000099 55%, #00000040 100%),
       linear-gradient(90deg, #00000080, #0000);
   }
@@ -2065,9 +2065,9 @@ main {
   place-items: center;
   width: 2.1rem;
   height: 2.1rem;
-  border: 1px solid #ffffff59;
+  border: 1px solid #fffff059;
   border-radius: 50%;
-  color: #fff;
+  color: #fffff0;
   transition: background 0.3s, color 0.3s, transform 0.3s;
 }
 .x-eye svg {
@@ -2085,14 +2085,14 @@ main {
   45% { transform: scaleY(0.1); }
 }
 #collection .perfume-grid-linked .perfume-card:is(:hover, :focus-within) {
-  border-color: #ffffff80;
+  border-color: #fffff080;
 }
 #collection .perfume-grid-linked .perfume-card:is(:hover, :focus-within) img {
   transform: scale(1.05);
 }
 #collection .perfume-card:is(:hover, :focus-within) .x-eye {
-  background: #fff;
-  color: #000;
+  background: #fffff0;
+  color: #1e3c33;
   transform: scale(1.08);
 }
 #collection .perfume-card:is(:hover, :focus-within) .x-eye .lid {
@@ -2102,7 +2102,7 @@ main {
   transform: translateX(1.5px);
 }
 #collection .card-link:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid #fffff0;
   outline-offset: -4px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2192,7 +2192,7 @@ main {
   border-left: 2px solid #c9a36a;
   border-radius: 0;
   box-shadow: none;
-  color: #f5f0e8;
+  color: #f2e6d0;
   font-family: var(--serif);
   font-size: clamp(1.5rem, 2.1vw, 2.05rem);
   line-height: 1.3;
@@ -2251,14 +2251,14 @@ main {
 }
 .about-hero:after {
   background:
-    linear-gradient(to top, #f5f0e8 0, #f5f0e8e6 2.5rem, #f5f0e800 9rem),
+    linear-gradient(to top, #f2e6d0 0, #f2e6d0e6 2.5rem, #f2e6d000 9rem),
     linear-gradient(#00000099 0%, #0000 22%),
     linear-gradient(90deg, #000000c7 0%, #00000080 40%, #0000 72%);
 }
 
 /* Frise « De la découverte à la création » : fond crème, ligne et points dorés. */
 .story-band {
-  background: #f5f0e8;
+  background: #f2e6d0;
 }
 .about-page .story-section {
   padding-top: clamp(1rem, 2vw, 2rem);
@@ -2284,7 +2284,7 @@ main {
   overflow: visible;
   isolation: auto;
   padding: 0;
-  color: #151515;
+  color: #1e3c33;
   background: none;
   border: 0;
   border-radius: 0;
@@ -2298,7 +2298,7 @@ main {
   height: 0.7rem;
   border-radius: 50%;
   background: #c9a36a;
-  box-shadow: 0 0 0 0.35rem #f5f0e8;
+  box-shadow: 0 0 0 0.35rem #f2e6d0;
 }
 .story-step {
   display: block;
@@ -2309,7 +2309,7 @@ main {
 }
 .about-page .story-chapter h3 {
   margin: 0 0 0.9rem;
-  color: #151515;
+  color: #1e3c33;
   font-size: clamp(1.8rem, 2.4vw, 2.4rem);
   font-style: normal;
 }
@@ -2325,7 +2325,7 @@ main {
   }
   .about-hero:after {
     background:
-      linear-gradient(to top, #f5f0e8 0, #f5f0e8e6 2rem, #f5f0e800 7rem),
+      linear-gradient(to top, #f2e6d0 0, #f2e6d0e6 2rem, #f2e6d000 7rem),
       linear-gradient(#000000b3 0%, #00000099 55%, #00000059 100%),
       linear-gradient(90deg, #00000080, #0000);
   }
@@ -2352,7 +2352,7 @@ main {
 /* Notre histoire : valeurs en crème et doré (coupure nette après la section Hafsa),
    appel final avec une image en fond. */
 .about-page .about-vision {
-  background: #f5f0e8;
+  background: #f2e6d0;
 }
 .about-page #vision-title {
   font-size: clamp(2.4rem, 3.6vw, 4rem);
@@ -2382,7 +2382,7 @@ main {
   isolation: isolate;
   overflow: hidden;
   padding: clamp(7rem, 11vw, 10rem) 1.5rem;
-  background: #f5f0e8;
+  background: #f2e6d0;
 }
 .about-shop-picture,
 .about-shop-picture img {
@@ -2400,8 +2400,8 @@ main {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(#f5f0e8 0, #f5f0e800 7rem),
-    radial-gradient(ellipse 45% 60% at 50% 50%, #f5f0e8cc, #f5f0e800);
+    linear-gradient(#f2e6d0 0, #f2e6d000 7rem),
+    radial-gradient(ellipse 45% 60% at 50% 50%, #f2e6d0cc, #f2e6d000);
 }
 .about-page .about-shop-panel {
   display: flex;
@@ -2417,7 +2417,7 @@ main {
 }
 .about-page .about-shop-panel h2 {
   font-size: clamp(2.4rem, 3.6vw, 4rem);
-  color: #151515;
+  color: #1e3c33;
 }
 .about-page .about-shop-panel p {
   margin: 0;
@@ -2427,15 +2427,15 @@ main {
   margin-top: 0.4rem;
   min-height: 44px;
   padding: 0.8rem 1.5rem;
-  color: #151515;
-  background: #fff;
+  color: #1e3c33;
+  background: #fffff0;
   border: 0;
   border-radius: 0.35rem;
   /* Ombre légère : sans elle, le bouton blanc se perd sur le fond clair. */
   box-shadow: 0 6px 18px #5a3c1a33;
 }
 .about-page .about-shop-button:is(:hover, :focus-visible) {
-  background: #f5f0e8;
+  background: #f2e6d0;
   box-shadow: 0 8px 22px #5a3c1a4d;
 }
 @media (max-width: 760px) {
@@ -2447,7 +2447,7 @@ main {
     object-position: 50% 100%;
   }
   .about-page .about-shop:before {
-    background: linear-gradient(#f5f0e8 0, #f5f0e8e0 45%, #f5f0e800 75%);
+    background: linear-gradient(#f2e6d0 0, #f2e6d0e0 45%, #f2e6d000 75%);
   }
 }
 
@@ -2466,12 +2466,12 @@ main {
 }
 .contact-hero:after {
   background:
-    linear-gradient(to top, #f5f0e8 0, #f5f0e8e6 2.5rem, #f5f0e800 9rem),
+    linear-gradient(to top, #f2e6d0 0, #f2e6d0e6 2.5rem, #f2e6d000 9rem),
     linear-gradient(#0c0806b3, #0000 30%),
     linear-gradient(90deg, #0c0806cc, #0c080699 45%, #0c080600 80%);
 }
 .contact-band {
-  background: #f5f0e8;
+  background: #f2e6d0;
 }
 .contact-band .contact-channels {
   padding-top: clamp(1.5rem, 3vw, 3rem);
@@ -2491,8 +2491,8 @@ main {
   gap: 0.8rem;
 }
 .contact-band .contact-channel {
-  background: #fff;
-  color: #151515;
+  background: #fffff0;
+  color: #1e3c33;
   border: 1px solid #e6dccb;
   border-radius: 0.5rem;
   min-height: 5.2rem;
@@ -2502,7 +2502,7 @@ main {
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 .contact-band .contact-channel:hover {
-  background: #fff;
+  background: #fffff0;
   border-color: #c9a36a;
   transform: translateY(-2px);
   box-shadow: 0 8px 22px #5a3c1a22;
@@ -2522,7 +2522,7 @@ main {
 }
 .contact-shop-link a {
   margin-left: 0.3rem;
-  color: #151515;
+  color: #1e3c33;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: #c9a36a;
@@ -2540,7 +2540,7 @@ main {
   }
   .contact-hero:after {
     background:
-      linear-gradient(to top, #f5f0e8 0, #f5f0e8e6 2rem, #f5f0e800 7rem),
+      linear-gradient(to top, #f2e6d0 0, #f2e6d0e6 2rem, #f2e6d000 7rem),
       linear-gradient(#0c0806b3, #0000 35%),
       linear-gradient(90deg, #0c0806d9, #0c0806a6 70%, #0c080666);
   }

@@ -1,4 +1,4 @@
-.shop-footer{margin-top:2.3rem;background:#000;color:#fff}
+.shop-footer{margin-top:2.3rem;background:#1e3c33;color:#fffff0}
 .shop-footer .footer-layout{padding-top:clamp(2.45rem,5vw,5.5rem)}
 .shop-footer .footer-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,.9fr);align-items:start;gap:clamp(1.25rem,4vw,4rem);padding-bottom:clamp(1.5rem,4vw,3.5rem)}
 .shop-footer .footer-brand img{width:clamp(5.4rem,10vw,8.75rem);height:auto}
@@ -14,8 +14,8 @@
 .shop-footer .footer-bottom small{color:#c8c8c8}
 .shop-footer .footer-socials{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .shop-footer .footer-socials :is(a,span){display:grid;min-height:0;place-items:center;width:44px;height:44px;border:1px solid #747474;border-radius:50%;color:#c8c8c8}
-.shop-footer .footer-socials a{color:#fff}
-.shop-footer .footer-socials a:is(:hover,:focus-visible){border-color:#fff;text-decoration:none}
+.shop-footer .footer-socials a{color:#fffff0}
+.shop-footer .footer-socials a:is(:hover,:focus-visible){border-color:#fffff0;text-decoration:none}
 @media(max-width:760px){
  .shop-footer .footer-main{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:1.55rem .85rem}
  .shop-footer .footer-brand{grid-column:1/-1}
