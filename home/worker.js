@@ -5,7 +5,9 @@ const methods = ['GET', 'HEAD'];
 const pages = ['/', '/a-propos/', '/contact/', '/faq/'];
 const isKnownPage = (path) => {
  const p = path.replace(/\/+$/,'') + '/';
- return pages.includes(p) || p === '/index.html/' || p === '/notre-histoire/' || p.startsWith('/parfums/');
+ return pages.includes(p) || p === '/index.html/' || p === '/notre-histoire/' || p.startsWith('/parfums/')
+  // Page de signature e-mail à copier dans Gmail (fichier réel, hors sitemap).
+  || p === '/assets/signature-email/' || p === '/assets/signature-email.html/';
 };
 const sitemap = (origin) => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
  + pages.map((p) => `  <url><loc>${origin}${p}</loc></url>`).join('\n') + '\n</urlset>\n';
