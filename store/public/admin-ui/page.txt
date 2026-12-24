@@ -164,9 +164,46 @@
     </section>
    </section>
    <section id="view-partners" class="dash-view" aria-labelledby="title-partners" hidden>
+    <div id="partners-panel">
     <header class="dash-header pa-head"><div><h1 id="title-partners" tabindex="-1">Partenaires</h1><p>Affichés en bas de la page d’accueil de la vitrine.</p></div><button type="button" id="partner-new" class="gold">+ Ajouter un partenaire</button></header>
     <p id="partners-status" class="dash-muted" role="status"></p>
     <ul id="partners-items" class="admin-product-grid pa-cards" aria-label="Partenaires"></ul>
+    </div>
+    <section id="partner-panel" class="dash-card dash-editor admin-editor" aria-labelledby="partner-title" hidden>
+     <div class="admin-editor-head">
+      <button type="button" id="partner-close" class="admin-editor-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Partenaires</button>
+      <div class="admin-editor-titlerow"><h2 id="partner-title" tabindex="-1">Nouveau partenaire</h2><span id="partner-state" class="admin-state-pill" data-state="draft"><i aria-hidden="true"></i><span></span></span></div>
+     </div>
+     <form id="partner-form" novalidate>
+      <div class="admin-editor-layout">
+       <div class="admin-editor-fields">
+        <fieldset><legend>Informations</legend>
+         <label>Nom<input name="name" maxlength="60" autocomplete="off" placeholder="Ex. : ToutPrêt"></label>
+         <label>Phrase courte (facultatif)<textarea name="note" maxlength="140" rows="3" placeholder="Ce que ce partenaire apporte à HAFS" aria-describedby="partner-note-count"></textarea></label>
+         <p id="partner-note-count" class="admin-editor-count">0 / 140 caractères</p>
+         <label>Site internet (facultatif)<input name="url" type="text" inputmode="url" autocomplete="off" maxlength="300" placeholder="https://exemple.com"></label>
+        </fieldset>
+        <fieldset><legend>Affichage</legend>
+         <label class="pa-switch"><input name="visible" type="checkbox" role="switch" checked><i aria-hidden="true"></i><span>Afficher sur le site<small>Désactivez pour le masquer. Sa fiche reste dans l’admin.</small></span></label>
+        </fieldset>
+       </div>
+       <aside class="pa-side" aria-labelledby="partner-preview-title">
+        <div class="admin-preview-heading"><h2 id="partner-preview-title">Logo et aperçu</h2><p>Tel que vos clientes le verront sur l’accueil.</p><button type="button" id="partner-logo-change" class="admin-text-link" aria-describedby="partner-upload-status" hidden>Changer le logo</button></div>
+        <div class="pa-stage"><article class="pa-preview">
+         <div id="partner-logo-zone" class="pa-logo"><img id="partner-logo-img" alt="" hidden><button type="button" id="partner-logo-drop" class="admin-photo-drop" aria-describedby="partner-upload-status"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-4 3 2 4-4 4 4"/></svg><strong>Ajouter le logo</strong><span>Glissez une image ici ou touchez pour choisir</span><small>PNG ou WebP à fond transparent, jusqu’à 4 Mo</small></button></div>
+         <div class="pa-bar"><h3 id="partner-preview-name">Nom</h3><span id="partner-preview-link" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+        </article></div>
+        <input id="partner-upload" type="file" accept="image/png,image/webp,image/jpeg" hidden>
+        <p id="partner-upload-status" class="dash-muted product-help" role="status"></p>
+       </aside>
+      </div>
+      <div class="admin-editor-save">
+       <p id="partner-status" class="admin-editor-status"></p>
+       <div class="admin-editor-cta pa-cta"><button id="partner-save" type="submit" class="gold" aria-describedby="partner-status" disabled>Enregistrer</button></div>
+       <p id="partner-error" class="hafs-action-error" role="alert" hidden></p>
+      </div>
+     </form>
+    </section>
    </section>
    <section id="view-settings" class="dash-view" aria-labelledby="site-heading" hidden>
     <header class="dash-header"><div><h1 id="site-heading" tabindex="-1">Réglages</h1><p>Coordonnées et réseaux sociaux affichés dans le pied de page de la vitrine et de la boutique.</p></div></header>
@@ -238,19 +275,6 @@
   <p id="cancel-error" role="alert" hidden></p>
   <div class="hafs-publish-actions"><button id="cancel-keep" type="button" class="secondary" autofocus>Non, la garder</button><button id="cancel-confirm" type="button" class="danger">Oui, annuler</button></div>
  </div>
-</dialog>
-<dialog id="partner-dialog" class="hafs-publish-dialog pa-dialog" aria-labelledby="partner-title">
- <form id="partner-form" class="hafs-publish-dialog-content" novalidate>
-  <h2 id="partner-title">Ajouter un partenaire</h2>
-  <button type="button" id="partner-logo-pick" class="pa-drop" aria-describedby="partner-logo-help"><span class="pa-logo"><img id="partner-logo-img" alt="" hidden></span><span><b id="partner-logo-label">Choisir le logo</b><small id="partner-logo-help">PNG ou WebP à fond transparent, 4 Mo maximum.</small></span></button>
-  <input id="partner-upload" type="file" accept="image/png,image/webp,image/jpeg" hidden>
-  <label class="st-f"><span>Nom</span><input name="name" maxlength="60" autocomplete="off" placeholder="Ex. : ToutPrêt"></label>
-  <label class="st-f"><span>Phrase courte (facultatif)</span><textarea name="note" maxlength="140" rows="2" placeholder="Ce que ce partenaire apporte à HAFS"></textarea></label>
-  <label class="st-f"><span>Site internet (facultatif)</span><input name="url" type="text" inputmode="url" autocomplete="off" maxlength="300" placeholder="https://exemple.com"></label>
-  <label class="pa-switch"><input name="visible" type="checkbox" role="switch" checked><i aria-hidden="true"></i><span>Afficher sur le site<small>Désactivez pour le masquer. Sa fiche reste dans l’admin.</small></span></label>
-  <p id="partner-error" class="pa-error" role="alert" hidden></p>
-  <div class="hafs-publish-actions"><button id="partner-cancel" type="button" class="secondary">Annuler</button><button id="partner-save" type="submit" class="gold">Enregistrer</button></div>
- </form>
 </dialog>
 <dialog id="site-publish-dialog" class="hafs-publish-dialog" aria-labelledby="site-publish-title" aria-describedby="site-publish-description">
  <div class="hafs-publish-dialog-content">

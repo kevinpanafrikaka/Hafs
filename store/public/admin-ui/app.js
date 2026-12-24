@@ -824,9 +824,11 @@ function renderCatalogue(){
  $('cat-more').hidden=todo.length<=2;$('cat-more').textContent=todo.length>2?'+ '+plural(todo.length-2,'autre produit à traiter','autres produits à traiter'):'';
 }
 
-// --- Partenaires : même grille de cartes que les produits, une fenêtre pour ajouter ou modifier.
-const partnerForm=$('partner-form'),partnerDialog=$('partner-dialog');
-let partner=null,partnerLogo='',partnerBusy=false;
+// --- Partenaires : mêmes écrans que les produits, une grille de cartes puis une fiche en page.
+const partnerForm=$('partner-form');
+// partner : version enregistrée (null pour un nouveau). partnerEpoch change à chaque fiche ouverte :
+// une réponse du serveur arrivée après un changement de fiche est ainsi ignorée.
+let partner=null,partnerLogo='',partnerSaving=false,partnerUploading=false,partnerEpoch=0;
 // Logo envoyé depuis l'admin (/media/…) ou livré avec le site (/assets/partenaire-…).
 const partnerImage=path=>productImage(path)??(/^\/assets\/partenaire-[a-z0-9-]+\.(?:png|webp)$/.test(path)?path:null);
 function partnerCard(x){
@@ -852,46 +854,77 @@ async function loadPartners(){
  }catch(e){status.textContent=e.message||'Impossible de charger les partenaires.';}
 }
 function partnerError(message=''){const node=$('partner-error');node.textContent=message;node.hidden=!message;}
-function showPartnerLogo(path){
- partnerLogo=path;const src=partnerImage(path),img=$('partner-logo-img');
- img.hidden=!src;if(src)img.src=src;else img.removeAttribute('src');
- $('partner-logo-label').textContent=src?'Changer le logo':'Choisir le logo';
+function partnerValues(){
+ const f=partnerForm.elements;
+ return {name:f.name.value.trim(),note:f.note.value.trim(),url:f.url.value.trim(),visible:f.visible.checked,logo:partnerLogo};
 }
-function setPartnerBusy(busy){partnerBusy=busy;$('partner-save').disabled=$('partner-logo-pick').disabled=busy;}
+function partnerChanged(){
+ const saved=partner??{name:'',note:'',url:'',visible:true,logo:''},form=partnerValues();
+ return Object.keys(form).some(k=>form[k]!==saved[k]);
+}
+// Met à jour l'aperçu, l'état et le bouton Enregistrer d'après la saisie.
+function renderPartner(){
+ const form=partnerValues(),src=partnerImage(form.logo),img=$('partner-logo-img');
+ img.hidden=!src;$('partner-logo-drop').hidden=!!src;$('partner-logo-change').hidden=!src;
+ if(!src)img.removeAttribute('src');else if(img.getAttribute('src')!==src)img.src=src;
+ $('partner-preview-name').textContent=form.name||'Nom';
+ $('partner-preview-link').hidden=!form.url;
+ $('partner-note-count').textContent=partnerForm.elements.note.value.length+' / 140 caractères';
+ $('partner-title').textContent=partner?partner.name:'Nouveau partenaire';
+ const pill=$('partner-state');pill.dataset.state=partner?.visible?'live':'draft';
+ pill.querySelector('span').textContent=!partner?'Pas encore enregistré':partner.visible?'Affiché sur le site':'Masqué';
+ const missing=!form.logo&&!form.name?'le logo et le nom':!form.logo?'le logo':!form.name?'le nom':'',changed=partnerChanged();
+ $('partner-status').textContent=partnerSaving?'Enregistrement…':partnerUploading?'Envoi du logo…':missing?'Ajoutez '+missing+' pour enregistrer.':changed?'Modifications non enregistrées.':'Aucune modification.';
+ $('partner-save').disabled=partnerSaving||partnerUploading||!!missing||!changed;
+ $('partner-logo-drop').disabled=$('partner-logo-change').disabled=partnerSaving||partnerUploading;
+}
 function openPartner(x){
- partner=x??null;partnerForm.reset();partnerError();setPartnerBusy(false);
- $('partner-title').textContent=x?'Modifier le partenaire':'Ajouter un partenaire';
+ partner=x??null;partnerLogo=x?.logo??'';partnerEpoch++;partnerSaving=partnerUploading=false;
+ partnerForm.reset();partnerError();$('partner-upload-status').textContent='';
  if(x){for(const k of ['name','note','url'])partnerForm.elements[k].value=x[k];partnerForm.elements.visible.checked=x.visible;}
- showPartnerLogo(x?.logo??'');partnerDialog.showModal();
+ renderPartner();
+ $('partners-panel').hidden=true;$('partner-panel').hidden=false;
+ $('partner-title').focus({preventScroll:true});window.scrollTo(0,0);
 }
 $('partner-new').addEventListener('click',()=>openPartner());
-$('partner-cancel').addEventListener('click',()=>partnerDialog.close());
-// Pas de fermeture (touche Échap) pendant un envoi : on ne saurait pas s'il a réussi.
-partnerDialog.addEventListener('cancel',e=>{if(partnerBusy)e.preventDefault();});
-$('partner-logo-pick').addEventListener('click',()=>$('partner-upload').click());
-$('partner-upload').addEventListener('change',async e=>{
- const file=e.currentTarget.files[0];e.currentTarget.value='';
- if(!file)return;
- if(!['image/png','image/webp','image/jpeg'].includes(file.type)){partnerError('Choisissez une image PNG, WebP ou JPG.');return;}
- partnerError();setPartnerBusy(true);$('partner-logo-label').textContent='Envoi du logo…';
+$('partner-close').addEventListener('click',()=>{
+ if(partnerChanged()&&!confirm('Quitter cette fiche sans enregistrer les changements ?'))return;
+ partnerEpoch++;$('partner-panel').hidden=true;$('partners-panel').hidden=false;
+ $('title-partners').focus({preventScroll:true});window.scrollTo(0,0);
+});
+partnerForm.addEventListener('input',()=>{partnerError();renderPartner();});
+for(const id of ['partner-logo-drop','partner-logo-change'])$(id).addEventListener('click',()=>$('partner-upload').click());
+$('partner-upload').addEventListener('change',e=>{const file=e.currentTarget.files[0];e.currentTarget.value='';if(file)uploadPartnerLogo(file);});
+const logoZone=$('partner-logo-zone');
+logoZone.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();logoZone.classList.add('is-over');}});
+logoZone.addEventListener('dragleave',()=>logoZone.classList.remove('is-over'));
+logoZone.addEventListener('drop',e=>{e.preventDefault();logoZone.classList.remove('is-over');const file=e.dataTransfer?.files[0];if(file&&!partnerSaving&&!partnerUploading)uploadPartnerLogo(file);});
+async function uploadPartnerLogo(file){
+ const epoch=partnerEpoch,status=$('partner-upload-status');
+ if(!['image/png','image/webp','image/jpeg'].includes(file.type)){status.textContent='Choisissez une image PNG, WebP ou JPG.';return;}
+ partnerUploading=true;status.textContent='';renderPartner();
  try{
   const r=await fetch('/admin/api/photo',{method:'POST',headers:{'content-type':file.type},body:file});
   const j=await r.json();
   if(!r.ok)throw new Error(j.error);
-  showPartnerLogo(j.path);
- }catch(e){showPartnerLogo(partnerLogo);partnerError(e.message||'Le logo n’a pas pu être envoyé.');}finally{setPartnerBusy(false);}
-});
+  if(epoch===partnerEpoch){partnerLogo=j.path;status.textContent='Logo ajouté. Enregistrez pour le conserver.';}
+ }catch(e){if(epoch===partnerEpoch)status.textContent=e.message||'Le logo n’a pas pu être envoyé.';}
+ finally{if(epoch===partnerEpoch){partnerUploading=false;renderPartner();}}
+}
 partnerForm.addEventListener('submit',async e=>{
  e.preventDefault();
- if(partnerBusy)return;
- const f=partnerForm.elements;
- if(!partnerLogo){partnerError('Ajoutez le logo du partenaire.');return;}
- if(!f.name.value.trim()){partnerError('Indiquez le nom du partenaire.');f.name.focus();return;}
- partnerError();setPartnerBusy(true);
+ if($('partner-save').disabled)return;
+ const epoch=partnerEpoch,sent=partnerValues();
+ partnerSaving=true;partnerError();renderPartner();
  try{
-  const saved=await api('partners',{...(partner?{id:partner.id,rev:partner.rev}:{}),name:f.name.value,note:f.note.value,url:f.url.value,visible:f.visible.checked,logo:partnerLogo});
-  partnerDialog.close();
-  successToast(saved.visible?'Partenaire affiché sur le site.':'Partenaire enregistré, masqué sur le site.',$('partner-new'));
-  await loadPartners();
- }catch(e){partnerError(e.message||'Une erreur est survenue.');}finally{setPartnerBusy(false);}
+  const saved=await api('partners',{...(partner?{id:partner.id,rev:partner.rev}:{}),...sent});
+  if(epoch===partnerEpoch){
+   // Le serveur peut compléter l'adresse (https://) : on l'affiche, sauf si elle a été retouchée entre-temps.
+   partner=saved;if(partnerValues().url===sent.url)partnerForm.elements.url.value=saved.url;
+   $('partner-upload-status').textContent='';
+  }
+  successToast(saved.visible?'Partenaire affiché sur le site.':'Partenaire enregistré, masqué sur le site.',$('partner-title'));
+  loadPartners();
+ }catch(e){if(epoch===partnerEpoch)partnerError(e.message||'Une erreur est survenue.');}
+ finally{if(epoch===partnerEpoch){partnerSaving=false;renderPartner();}}
 });
