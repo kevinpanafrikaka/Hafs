@@ -35,7 +35,7 @@ export default {async fetch(request,env) {
    if (path !== '/api/catalogue' || !response.ok || request.method === 'HEAD') return response;
    const {products} = await response.json();
    if (!Array.isArray(products)) throw new Error('Format catalogue');
-   return Response.json({products:products.slice(0,6).map(({slug,status,name,notes,image})=>({slug,status,name,notes,image}))},{headers:noCache});
+   return Response.json({products:products.map(({slug,status,name,notes,image})=>({slug,status,name,notes,image}))},{headers:noCache});
   } catch {
    return Response.json({error:'Catalogue momentanément indisponible.'},{status:503,headers:noCache});
   }

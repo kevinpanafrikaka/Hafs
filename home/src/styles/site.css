@@ -2617,3 +2617,90 @@ main {
     font-size: 2rem;
   }
 }
+
+/* Accueil : tous les produits tournent en ronde (PerfumeCarousel.jsx, useOrbit.js).
+   Le JavaScript règle `translate`, `scale` et --shade ; il ne touche pas à
+   `transform`, réservé à l'effet « brume » : les deux se combinent sans conflit. */
+.perfume-carousel {
+  --card: clamp(11.5rem, 56vw, 18.5rem);
+}
+@media (min-width: 1000px) {
+  /* Ordinateur : 3 cartes devant + 2 derrière tiennent dans la largeur. */
+  .perfume-carousel { --card: min(19.5vw, 18.5rem); }
+}
+#collection .perfume-carousel .perfume-grid {
+  display: grid;
+  grid-template-columns: var(--card);
+  justify-content: center;
+  overflow: clip;
+  overflow-clip-margin: 1.5rem;
+  touch-action: pan-y; /* le doigt fait tourner à l'horizontale, la page défile à la verticale */
+  user-select: none;
+  cursor: grab;
+}
+#collection .perfume-carousel .perfume-grid:active {
+  cursor: grabbing;
+}
+#collection .perfume-carousel .perfume-card {
+  grid-area: 1 / 1; /* toutes les cartes au même endroit, puis décalées */
+  border-radius: 0.9rem;
+  background: #1e3c33;
+  will-change: translate, scale;
+}
+/* Ombre des cartes qui s'éloignent. */
+#collection .perfume-carousel .perfume-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #14291f;
+  opacity: var(--shade, 0);
+  pointer-events: none;
+}
+#collection .perfume-carousel .card-link {
+  cursor: inherit;
+  border-radius: inherit;
+}
+#collection .perfume-carousel .perfume-card h3 { font-size: 1.15rem; }
+#collection .perfume-carousel .perfume-card > div { padding: 0.8rem 0.9rem; }
+#collection .perfume-carousel .x-eye { width: 2rem; height: 2rem; }
+#collection .perfume-carousel .x-eye svg { width: 1.15rem; height: 1.15rem; }
+@media (max-width: 359px), (min-width: 1000px) and (max-width: 1199px) {
+  /* Cartes plus étroites : « Éclat d’Agrumes » doit tenir en entier. */
+  #collection .perfume-carousel .perfume-card h3 { font-size: 1rem; }
+  #collection .perfume-carousel .perfume-card > div { padding-inline: 0.7rem; gap: 0.35rem; }
+  #collection .perfume-carousel .x-eye { width: 1.7rem; height: 1.7rem; }
+}
+@media (max-width: 1199px) {
+  /* Mobile et tablette : la ronde va jusqu'aux bords de l'écran. */
+  #collection .perfume-carousel .perfume-grid { margin-inline: calc(-1 * var(--gutter)); }
+}
+.carousel-controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+.carousel-controls button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: #fffff0;
+  background: none;
+  border: 1px solid #fffff059;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+.carousel-controls button:focus-visible {
+  outline: 2px solid #fffff0;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .carousel-controls button:hover {
+    color: #1e3c33;
+    background: #fffff0;
+  }
+}
