@@ -16,6 +16,13 @@ export default {async fetch(request,env) {
  const {pathname:path} = new URL(request.url);
  // www.maisonhafs.com → maisonhafs.com (une seule adresse pour Google et les clientes).
  const requestUrl = new URL(request.url);
+ // Ancienne adresse home.hafsa.workers.dev → maisonhafs.com (même chemin).
+ if (requestUrl.hostname.endsWith('.workers.dev')) {
+  requestUrl.protocol = 'https:';
+  requestUrl.hostname = 'maisonhafs.com';
+  requestUrl.port = '';
+  return new Response(null, { status: methods.includes(request.method) ? 301 : 308, headers: { Location: requestUrl.toString(), 'Cache-Control': 'no-store' } });
+ }
  if (requestUrl.hostname === 'www.maisonhafs.com') {
   requestUrl.hostname = 'maisonhafs.com';
   return Response.redirect(requestUrl.toString(), 301);
