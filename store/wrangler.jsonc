@@ -44,7 +44,7 @@
   // Adresse de la boutique sur le domaine maisonhafs.com (acheté le 24/12/2026).
   // Au déploiement, Cloudflare crée lui-même l'enregistrement DNS et le certificat.
   "routes": [
-    { "pattern": "boutique.maisonhafs.com", "custom_domain": true }
+    { "pattern": "store.maisonhafs.com", "custom_domain": true }
   ]
 
   // Secrets réglés dans le tableau de bord (jamais ici) : REVIEW_KEY, CUSTOMER_PASSWORD_PEPPER.

@@ -1,4 +1,4 @@
-const store = 'https://boutique.maisonhafs.com';
+const store = 'https://store.maisonhafs.com';
 const mediaPath = /^\/media\/[a-f0-9]{64}\.(?:jpg|jpeg|png|webp|avif)$/;
 const methods = ['GET', 'HEAD'];
 // Pages de la vitrine (les mêmes que dans src/App.jsx). Toute autre adresse HTML = 404.
