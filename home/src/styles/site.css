@@ -663,9 +663,6 @@ main {
   max-width: none;
   font-size: clamp(1rem, 3.7cqi, 1.375rem);
 }
-.site-header .menu-toggle {
-  display: none;
-}
 @media (max-width: 760px) {
   :root {
     --gutter: clamp(1rem, 5vw, 2rem);
@@ -685,127 +682,45 @@ main {
     grid-area: 1/1;
     justify-self: start;
   }
-  .site-header .menu-toggle {
-    color: #fffff0;
-    min-width: 5.5rem;
-    min-height: 44px;
-    font: 600 0.875rem/1 var(--sans);
-    white-space: nowrap;
-    background: linear-gradient(#2f2f2ff0, #111111f7);
-    border: 1px solid #fffff070;
-    border-radius: 99rem;
-    grid-area: 1/2;
-    justify-content: center;
-    justify-self: end;
-    align-items: center;
-    gap: 0.44rem;
-    padding: 0.1rem 0.65rem;
-    transition:
-      border-color 0.18s,
-      box-shadow 0.18s;
-    display: inline-flex;
-    box-shadow:
-      inset 0 1px #ffffff1f,
-      0 3px 12px #0000002e;
-  }
-  .site-header .menu-toggle:is(:active, [aria-expanded="true"]) {
-    border-color: #fffff0cc;
-  }
-  .menu-toggle:focus-visible {
-    outline-offset: -4px;
-    outline: 2px solid;
-  }
-  .menu-close-glyph {
-    flex: none;
-    width: 14px;
-    height: 14px;
-    display: block;
-    position: relative;
-  }
-  .menu-close-glyph:before,
-  .menu-close-glyph:after {
-    content: "";
-    background: currentColor;
-    border-radius: 2px;
-    height: 1.5px;
-    position: absolute;
-    inset: 6.25px 0 auto;
-  }
-  .menu-close-glyph:before {
-    transform: rotate(45deg);
-  }
-  .menu-close-glyph:after {
-    transform: rotate(-45deg);
-  }
+  /* Les 3 onglets restent visibles : texte simple, sans cadre.
+     Un filet doré souligne la page en cours. */
   .site-header nav {
-    width: max-content;
-    min-width: 0;
-    max-width: calc(100% - 2 * var(--gutter));
-    background: linear-gradient(145deg, #272727, #121212 72%);
-    border: 1px solid #fffff03d;
-    border-radius: 0.75rem;
-    max-height: calc(100svh - 84px);
-    padding: 0.125rem 0.22rem;
-    display: none;
-    position: absolute;
-    inset-block-start: calc(100% + 1px);
-    inset-inline-end: var(--gutter);
-    overflow: auto;
-    box-shadow:
-      inset 0 1px #ffffff14,
-      0 14px 32px #00000061;
-  }
-  .site-header nav[data-open="true"] {
-    grid-template-columns: minmax(0, 1fr);
-    justify-content: normal;
-    gap: 0;
-    animation: 0.18s ease-out both menu-reveal;
-    display: grid;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: clamp(0.7rem, 4.2vw, 1.5rem);
+    width: auto;
   }
   .site-header nav a {
-    width: 100%;
-    min-height: 44px;
-    color: var(--paper);
-    font: 500 1.12rem/1.2 var(--serif);
-    letter-spacing: -0.025em;
-    white-space: normal;
-    background: 0 0;
+    width: auto;
+    min-height: 44px; /* taille minimale confortable pour le pouce */
+    padding: 0;
+    font: 600 clamp(0.875rem, 3.9vw, 1rem)/1 var(--sans);
+    white-space: nowrap;
+    color: inherit;
+    background: none;
     border: 0;
-    border-radius: 0.48rem;
-    justify-content: flex-start;
-    padding: 0.32rem 0.65rem;
+    border-radius: 0;
   }
-  .site-header nav a:is(:focus-visible, :active) {
+  .site-header nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.45rem;
+    height: 2px;
+    background: #c9a36a;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+  .site-header nav a:is([aria-current="page"], :active)::after {
+    transform: scaleX(1);
+  }
+  .site-header nav a:is(:hover, :active, :focus-visible) {
+    background: none;
     box-shadow: none;
-    background: #1e3c33;
   }
-  @media (hover: hover) {
-    .site-header .menu-toggle:hover {
-      border-color: #fffff0;
-      box-shadow: 0 0 13px #ffffff3d;
-    }
-    .site-header nav a:hover {
-      box-shadow: none;
-      background: #1e3c33;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .site-header nav[data-open="true"] {
-      animation: none;
-    }
-    .menu-toggle {
-      transition: none;
-    }
-  }
-  @keyframes menu-reveal {
-    0% {
-      opacity: 0;
-      transform: translateY(-5px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .site-header nav a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
   .masthead {
     padding-top: 72px;
@@ -1097,7 +1012,7 @@ main {
   filter: none;
   width: clamp(4.45rem, 6vw, 5.35rem);
 }
-.site-header[data-position="hidden"][data-menu-open="false"]:not(
+.site-header[data-position="hidden"]:not(
     :has(:focus-visible)
   ) {
   pointer-events: none;
@@ -2617,6 +2532,28 @@ main {
   transition: none;
 }
 
+/* Phrase sous le titre : elle change avec le mot, sans fond. Les lettres
+   arrivent l'une après l'autre (--i = numéro de la lettre) ; elles sortent ensemble. */
+.hero-phrase-word {
+  white-space: nowrap;
+}
+.hero-letter {
+  display: inline-block;
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(0.35s + var(--i) * 0.03s);
+}
+.hero-phrase.out .hero-letter {
+  opacity: 0;
+  transform: translateY(-0.25em);
+  transition-duration: 0.3s;
+  transition-delay: 0s;
+}
+.hero-phrase.in .hero-letter {
+  opacity: 0;
+  transform: translateY(0.4em);
+  transition: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Entrée du haut de page : titre, phrase, puis boutons. */
   .hero-enter {
@@ -2653,5 +2590,13 @@ main {
   from {
     opacity: 0;
     transform: translateY(26px);
+  }
+}
+
+/* Très petits téléphones : titre un peu réduit pour que « a son caractère »
+   tienne sur une ligne. Sinon la page saute à chaque changement de mot. */
+@media (max-width: 359px) {
+  .masthead .hero h1 {
+    font-size: 2rem;
   }
 }

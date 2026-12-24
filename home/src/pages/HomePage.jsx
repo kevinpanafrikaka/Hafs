@@ -1,12 +1,16 @@
 import Button from '../components/Button.jsx';
+import HeroTitle from '../components/HeroTitle.jsx';
 import PerfumeGrid from '../components/PerfumeGrid.jsx';
-import RotatingWord from '../components/RotatingWord.jsx';
 import { useCatalogue } from '../hooks/useCatalogue.js';
 import { useReveal } from '../hooks/useReveal.js';
 import { STORE_URL } from '../lib/links.js';
 
-// Mots qui défilent dans le titre (à choisir avec Hafsa).
-const HERO_WORDS = ['caractère', 'histoire', 'secret'];
+// Titre du haut de page : [mot qui change, phrase qui va avec] (à valider avec Hafsa).
+const HERO_PAIRS = [
+  ['caractère', 'Trouvez le vôtre.'],
+  ['histoire', 'Écrivez la vôtre.'],
+  ['secret', 'Gardez le vôtre.'],
+];
 
 // Page d'accueil : grande image, présentation de la marque, aperçu de la collection.
 export default function HomePage() {
@@ -24,16 +28,9 @@ export default function HomePage() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-content">
             <div>
-              <h1 id="hero-title" tabIndex={-1} className="hero-enter">
-                {/* Phrase lue par les lecteurs d'écran ; à l'écran, le mot change. */}
-                <span className="sr-only">Chaque parfum a son caractère.</span>
-                <span aria-hidden="true">Chaque parfum a son </span>
-                <RotatingWord words={HERO_WORDS} />
-                <span aria-hidden="true">.</span>
-                <br /><em>Trouvez le vôtre.</em>
-              </h1>
+              <HeroTitle pairs={HERO_PAIRS} />
               <p className="hero-lead hero-enter">
-                Sur la peau, chaque parfum HAFS prend vie et se mêle, au fil des heures, à votre propre histoire.
+                Sur la peau, chaque création HAFS prend vie et se mêle, au fil des heures, à votre propre histoire.
               </p>
               <div className="hero-actions hero-enter">
                 {/* Un seul bouton principal, puis un lien secondaire plus discret. */}
