@@ -190,24 +190,54 @@ function eventRow(e){
  text.append(who,verb,what,when);li.append(dot,text);
  return li;
 }
+// Prix : on affiche « 185 000 » dans un champ texte ; le champ caché « price » garde les chiffres seuls (185000).
+const priceInput=$('product-price');
+const groupDigits=v=>v.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function syncPriceInput(){priceInput.value=groupDigits(editor.elements.price.value);}
+priceInput.addEventListener('input',()=>{
+ const digits=priceInput.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,9);
+ editor.elements.price.value=digits;priceInput.value=groupDigits(digits);
+});
+// Pastille d'état en haut de la fiche : mêmes couleurs que la liste (vert en ligne, ambre à republier, gris brouillon).
+function renderEditorState(){
+ const state=selected?publicationState(selected):'draft',pill=$('editor-state');
+ pill.dataset.state=state;pill.querySelector('span').textContent={draft:'Brouillon',pending:'À republier',live:'En ligne'}[state];
+}
+// « Prêt à publier ? » : se coche pendant la saisie. La photo doit être en 4:5 (largeur / hauteur = 0,8).
+let photoRatio=null;
+function renderReadyList(){
+ const form=values(editor),p=productPreview(form,categories);
+ const photoOk=!!productImage(form.image)&&photoRatio!==null&&Math.abs(photoRatio-.8)<.02;
+ const checks={photo:photoOk,price:p.price!==null,stock:stockQuantity(form.stock)!==null,notes:form.notes.trim().length>=100};
+ for(const li of $('ready-list').children){
+  const ok=checks[li.dataset.check];li.classList.toggle('ok',ok);
+  li.querySelector('i').textContent=ok?'✓':'';
+ }
+ const photoLine=$('ready-list').querySelector('[data-check=photo] small');
+ photoLine.textContent=productImage(form.image)&&photoRatio!==null&&!photoOk?'Cette photo n’est pas en 4:5 : elle sera recadrée.':'Une belle photo fait vendre.';
+}
 function refreshPublishState(){
  const dirty=changedInEditor();
  $('save-draft').disabled=photoPending||draftSaving;
  const status=$('publish-status');
  $('publish').disabled=photoPending||draftSaving||!selected||dirty||!selected.draft.image||!selected.draft.price||stockQuantity(selected.draft.stock)===null||!hasUnpublishedChanges(selected);
- $('choose-photo').disabled=photoPending||draftSaving;
- status.textContent=dirty||!selected?'Enregistrez les changements avant de publier.':
+ $('choose-photo').disabled=$('photo-drop').disabled=photoPending||draftSaving;
+ $('unpublish').hidden=!selected?.live;$('unpublish').disabled=photoPending||draftSaving;
+ status.textContent=!selected&&!dirty?'Ajoutez la photo, le prix et le stock, puis enregistrez.':
+  dirty?'Modifications non enregistrées.':
   !selected.draft.image?'Ajoutez une photo pour publier.':
   !selected.draft.price?'Renseignez le prix pour publier.':
   stockQuantity(selected.draft.stock)===null?'Renseignez le stock pour publier.':
   !hasUnpublishedChanges(selected)?'Cette version est en ligne.':'La fiche est prête à être publiée.';
+ renderEditorState();
 }
 function display(x){
  selected=x??null;editorEpoch++;photoPending=false;draftSaving=false;saveFeedback();
- $('editor-title').textContent=x?'Modifier le produit':'Ajouter un produit';
+ $('editor-title').textContent=x?x.draft.name:'Nouveau produit';
  $('upload').disabled=false;
  editor.reset();
  for(const k of editableKeys)editor.elements[k].value=editorValue(k);
+ syncPriceInput();
  syncAdminSelect(editor.elements.category);
  $('upload-status').textContent='';
  refreshPublishState();renderEditorPreview();
@@ -326,19 +356,21 @@ function renderEditorPreview(){
  $('preview-stock').textContent=stockText(p.stock);
  $('product-notes-count').textContent=editor.elements.notes.value.length+' / 450 caractères';
  if(src!==img.getAttribute('src')){
+  photoRatio=null;
   if(src)img.setAttribute('src',src);else img.removeAttribute('src');
-  img.hidden=!src;$('preview-no-photo').hidden=!!src;
+  img.hidden=!src;$('photo-drop').hidden=!!src;$('choose-photo').hidden=!src;
  }
- const thumb=$('photo-picker-preview');
- if(src!==thumb.getAttribute('src')){
-  if(src)thumb.setAttribute('src',src);else thumb.removeAttribute('src');
-  thumb.hidden=!src;$('photo-picker-icon').toggleAttribute('hidden',!!src);
- }
- $('choose-photo').textContent=src?'Changer l’image':'Choisir une image';
+ renderReadyList();
 }
-$('photo').addEventListener('error',()=>{$('photo').hidden=true;$('preview-no-photo').hidden=false;});
-$('photo-picker-preview').addEventListener('error',()=>{$('photo-picker-preview').hidden=true;$('photo-picker-icon').removeAttribute('hidden');});
+// Sans photo : grande zone « Ajouter la photo » (clic ou glisser-déposer). Avec photo : lien « Changer la photo ».
+$('photo').addEventListener('load',()=>{const img=$('photo');photoRatio=img.naturalWidth/img.naturalHeight;renderReadyList();});
+$('photo').addEventListener('error',()=>{$('photo').hidden=true;$('photo-drop').hidden=false;$('choose-photo').hidden=true;photoRatio=null;renderReadyList();});
 $('choose-photo').addEventListener('click',()=>$('upload').click());
+$('photo-drop').addEventListener('click',()=>$('upload').click());
+const dropZone=document.querySelector('#card .admin-preview-image');
+dropZone.addEventListener('dragover',e=>{if(!photoPending&&!draftSaving&&e.dataTransfer?.types.includes('Files')){e.preventDefault();dropZone.classList.add('is-over');}});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('is-over'));
+dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.classList.remove('is-over');const file=e.dataTransfer?.files[0];if(file&&!photoPending&&!draftSaving)uploadPhoto(file);});
 editor.addEventListener('input',()=>{saveFeedback();refreshPublishState();renderEditorPreview();});
 action(editor,async()=>{
  if(photoPending||draftSaving)return;
@@ -357,7 +389,6 @@ action(editor,async()=>{
   if(editorEpoch===epoch||!draftSaving){draftSaving=false;refreshPublishState();}
  }
 });
-action($('preview'),()=>{$('card-title').focus({preventScroll:true});$('card').scrollIntoView({block:'nearest'});});
 const publishDialog=$('publish-dialog'),publishError=$('publish-dialog-error');
 let publicationTarget=null,publishing=false;
 function setPublishing(state){
@@ -405,6 +436,30 @@ $('publish-confirm').addEventListener('click',async()=>{
  const focus=closeProductEditor(target.slug);
  successToast(updated?'Produit publié':'Produit publié. Actualise la liste pour voir son statut.',focus);
 });
+// « Retirer de la boutique » : la fiche passe hors ligne (live = vide) mais reste dans l'admin.
+const unpublishDialog=$('unpublish-dialog'),unpublishError=$('unpublish-error');
+let unpublishTarget=null,unpublishing=false;
+action($('unpublish'),()=>{
+ if(!selected?.live||photoPending||draftSaving||unpublishDialog.open)return;
+ unpublishTarget={slug:selected.slug,rev:selected.rev};
+ $('unpublish-product').textContent=selected.draft.name;
+ unpublishError.textContent='';unpublishError.hidden=true;
+ unpublishDialog.showModal();$('unpublish-cancel').focus();
+});
+$('unpublish-cancel').addEventListener('click',()=>{if(!unpublishing)unpublishDialog.close();});
+unpublishDialog.addEventListener('cancel',e=>{if(unpublishing)e.preventDefault();});
+unpublishDialog.addEventListener('close',()=>{unpublishTarget=null;if(!$('editor-panel').hidden)$('editor-title').focus({preventScroll:true});});
+$('unpublish-confirm').addEventListener('click',async()=>{
+ if(!unpublishTarget||unpublishing)return;
+ const target=unpublishTarget,buttons=[$('unpublish-cancel'),$('unpublish-confirm')];
+ unpublishing=true;for(const b of buttons)b.disabled=true;$('unpublish-confirm').textContent='Retrait…';
+ try{await api('unpublish',target);}
+ catch(e){unpublishError.textContent=e.message||'Le retrait a échoué. Réessayez.';unpublishError.hidden=false;unpublishing=false;for(const b of buttons)b.disabled=false;$('unpublish-confirm').textContent='Retirer';return;}
+ let updated=true;try{await load(target.slug);}catch{updated=false;}
+ unpublishing=false;for(const b of buttons)b.disabled=false;$('unpublish-confirm').textContent='Retirer';
+ unpublishDialog.close();
+ successToast(updated?'Produit retiré de la boutique':'Produit retiré. Actualisez pour voir son statut.',$('editor-title'));
+});
 // Le serveur a déjà vérifié la session avant d'envoyer cette page : ici, on charge seulement les données.
 // Pendant ce temps, le squelette de l'admin reste affiché ; si le serveur ne répond pas, on propose de réessayer.
 async function restoreSession(){
@@ -436,9 +491,10 @@ async function restoreSession(){
 $('boot-retry').addEventListener('click',restoreSession);
 restoreSession();
 
-$('upload').addEventListener('change',async e=>{
- const f=e.currentTarget,file=f.files[0],epoch=editorEpoch;
- if(!file)return;
+$('upload').addEventListener('change',e=>{const file=e.currentTarget.files[0];if(file)uploadPhoto(file);});
+async function uploadPhoto(file){
+ const f=$('upload'),epoch=editorEpoch;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){$('upload-status').textContent='Choisissez une image JPG, PNG ou WEBP.';return;}
  f.disabled=true;photoPending=true;$('upload-status').textContent='Envoi de la photo…';refreshPublishState();
  try{
   const r=await fetch('/admin/api/photo',{method:'POST',headers:{'content-type':file.type},body:file});
@@ -449,7 +505,7 @@ $('upload').addEventListener('change',async e=>{
    renderEditorPreview();
   }
  }catch(e){if(editorEpoch===epoch)$('upload-status').textContent=e.message;}finally{if(editorEpoch===epoch){f.value='';f.disabled=false;photoPending=false;refreshPublishState();}}
-});
+}
 
 const siteForm=$('site'),siteFields=$('site-fields'),siteDialog=$('site-publish-dialog');
 const siteContact=['email','phone','whatsapp','location'],siteSocial=['instagram','facebook','tiktok'];

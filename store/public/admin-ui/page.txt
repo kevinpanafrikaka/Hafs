@@ -84,41 +84,43 @@
       <ul id="items" class="admin-product-grid" aria-label="Fiches produits" hidden></ul>
      </section>
      <section id="editor-panel" class="dash-card dash-editor admin-editor" aria-labelledby="editor-title" hidden>
-      <div class="dash-card-top admin-editor-head"><div><h2 id="editor-title" tabindex="-1">Ajouter un produit</h2><p>Enregistrez d’abord un brouillon. La publication se fait séparément.</p></div><button type="button" id="close-editor" class="secondary">Retour à la liste</button></div>
+      <div class="admin-editor-head">
+       <button type="button" id="close-editor" class="admin-editor-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Produits</button>
+       <div class="admin-editor-titlerow"><h2 id="editor-title" tabindex="-1">Nouveau produit</h2><span id="editor-state" class="admin-state-pill" data-state="draft"><i aria-hidden="true"></i><span>Brouillon</span></span></div>
+      </div>
       <form id="editor">
        <div class="admin-editor-layout">
         <div class="admin-editor-fields">
          <fieldset><legend>Informations</legend>
-          <label for="product-name">Nom<input id="product-name" name="name" maxlength="100" placeholder="Fleur de Brume" required></label>
-          <div class="form-grid admin-editor-row"><label>Catégorie<select name="category" required></select></label><label>Prix (GNF)<input name="price" type="number" min="1" max="999999999" step="1" inputmode="numeric" placeholder="260000"></label><label>Stock<input name="stock" type="number" min="0" max="9999999" step="1" inputmode="numeric" placeholder="0"></label><input name="availability" type="hidden"></div>
-          <label for="product-notes">Description ou notes olfactives<textarea id="product-notes" name="notes" maxlength="450" rows="4" placeholder="Décrivez le produit et ce qui le distingue." aria-describedby="product-notes-count"></textarea></label>
+          <label for="product-name">Nom<input id="product-name" name="name" maxlength="100" placeholder="Ex. : Fleur de Brume" required></label>
+          <div class="form-grid admin-editor-row"><label>Catégorie<select name="category" required></select></label><label for="product-price">Prix (GNF)<span class="admin-price-field"><input id="product-price" type="text" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="Ex. : 260 000" aria-describedby="product-price-unit"><b id="product-price-unit">GNF</b></span><input name="price" type="hidden"></label><label>Stock<input name="stock" type="number" min="0" max="9999999" step="1" inputmode="numeric" placeholder="Ex. : 10" aria-describedby="product-stock-help"><small id="product-stock-help" class="admin-field-help">0 = « rupture de stock » sur la boutique</small></label><input name="availability" type="hidden"></div>
+          <label for="product-notes">Description ou notes olfactives<textarea id="product-notes" name="notes" maxlength="450" rows="4" placeholder="Ex. : Eau de parfum de 100 ml. Un bouquet de rose et de musc, doux et lumineux…" aria-describedby="product-notes-count"></textarea></label>
           <p id="product-notes-count" class="admin-editor-count">0 / 450 caractères</p>
          </fieldset>
-         <fieldset class="admin-editor-photo"><legend>Photo</legend>
-          <div class="admin-photo-picker">
-           <div class="admin-photo-thumb" aria-hidden="true">
-            <svg id="photo-picker-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-4 3 2 4-4 4 4"/></svg>
-            <img id="photo-picker-preview" alt="" width="64" height="80" hidden>
-           </div>
-           <button type="button" class="secondary" id="choose-photo" aria-describedby="upload-status">Choisir une image</button>
-           <input id="upload" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-          </div>
-          <input name="image" type="hidden"><p id="upload-status" class="dash-muted product-help" role="status"></p>
-         </fieldset>
-         <button type="button" class="secondary" id="preview" aria-controls="card">Voir l’aperçu</button>
+         <section class="admin-ready" aria-labelledby="ready-title">
+          <h3 id="ready-title">Prêt à publier ?</h3>
+          <ul id="ready-list" class="admin-ready-list">
+           <li data-check="photo"><i aria-hidden="true"></i><span><b>Photo au format 4:5</b><small>Une belle photo fait vendre.</small></span></li>
+           <li data-check="price"><i aria-hidden="true"></i><span><b>Prix</b><small>En GNF, sans les frais de livraison.</small></span></li>
+           <li data-check="stock"><i aria-hidden="true"></i><span><b>Stock</b><small>Nombre de flacons disponibles.</small></span></li>
+           <li data-check="notes"><i aria-hidden="true"></i><span><b>Description</b><small>Au moins 100 caractères conseillés.</small></span></li>
+          </ul>
+         </section>
         </div>
         <aside id="card" class="admin-editor-preview" aria-labelledby="card-title">
-         <div class="admin-preview-heading"><h2 id="card-title" tabindex="-1">Aperçu</h2></div>
+         <div class="admin-preview-heading"><h2 id="card-title" tabindex="-1">Photo et aperçu</h2><p>Tel que vos clientes le verront sur la boutique.</p><button type="button" id="choose-photo" class="admin-text-link" aria-describedby="upload-status" hidden>Changer la photo</button></div>
          <article class="admin-preview-card">
-          <div class="admin-preview-image"><img id="photo" alt="" width="480" height="480" hidden><span id="preview-no-photo">La photo apparaîtra ici</span></div>
+          <div class="admin-preview-image"><img id="photo" alt="" width="480" height="600" hidden><button type="button" id="photo-drop" class="admin-photo-drop" aria-describedby="upload-status"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-4 3 2 4-4 4 4"/></svg><strong>Ajouter la photo</strong><span>Glissez une image ici ou touchez pour choisir</span><small>Format 4:5 (ex. 1080 × 1350 px) · JPG, PNG ou WEBP</small></button></div>
           <div class="admin-preview-body"><p id="preview-category"></p><h3 id="preview-name">Nom</h3><p id="preview-notes">La description apparaîtra ici.</p><div class="admin-preview-meta"><strong id="preview-price">Prix à renseigner</strong><span id="preview-stock">Stock à renseigner</span></div></div>
          </article>
+         <input id="upload" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+         <input name="image" type="hidden"><p id="upload-status" class="dash-muted product-help" role="status"></p>
         </aside>
-        <div class="admin-editor-save">
-         <div class="admin-editor-cta"><button id="save-draft" type="submit">Enregistrer</button><button type="button" id="publish" class="secondary" aria-describedby="publish-status" disabled>Publier</button></div>
-         <p id="publish-status" class="dash-muted"></p>
-         <p id="draft-save-error" class="hafs-action-error" role="alert" hidden></p>
-        </div>
+       </div>
+       <div class="admin-editor-save">
+        <p id="publish-status" class="admin-editor-status"></p>
+        <div class="admin-editor-cta"><button type="button" id="unpublish" class="admin-danger-link" hidden>Retirer de la boutique</button><button id="save-draft" type="submit">Enregistrer</button><button type="button" id="publish" class="gold" aria-describedby="publish-status" disabled>Publier</button></div>
+        <p id="draft-save-error" class="hafs-action-error" role="alert" hidden></p>
        </div>
       </form>
      </section>
@@ -197,7 +199,7 @@
   <div class="hafs-publish-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg></div>
   <h2 id="publish-dialog-title">Publier cette fiche ?</h2>
   <p id="publish-dialog-product" class="hafs-publish-product"></p>
-  <p id="publish-dialog-description">La fiche enregistrée deviendra la version publiée du catalogue de test.</p>
+  <p id="publish-dialog-description">La fiche enregistrée sera visible par vos clientes sur la boutique.</p>
   <p id="publish-dialog-error" role="alert" hidden></p>
   <div class="hafs-publish-actions">
    <button id="publish-cancel" type="button" class="secondary" autofocus>Annuler</button>
@@ -213,6 +215,15 @@
   <p id="category-error" role="alert" hidden></p>
   <div class="hafs-publish-actions"><button id="category-cancel" type="button" class="secondary">Annuler</button><button type="submit" class="gold">Créer</button></div>
  </form>
+</dialog>
+<dialog id="unpublish-dialog" class="hafs-publish-dialog" aria-labelledby="unpublish-title" aria-describedby="unpublish-description">
+ <div class="hafs-publish-dialog-content">
+  <h2 id="unpublish-title">Retirer de la boutique ?</h2>
+  <p id="unpublish-product" class="hafs-publish-product"></p>
+  <p id="unpublish-description">Le produit ne sera plus visible par vos clientes. La fiche reste dans l’admin : vous pourrez la publier à nouveau.</p>
+  <p id="unpublish-error" role="alert" hidden></p>
+  <div class="hafs-publish-actions"><button id="unpublish-cancel" type="button" class="secondary" autofocus>Annuler</button><button id="unpublish-confirm" type="button" class="danger">Retirer</button></div>
+ </div>
 </dialog>
 <dialog id="cancel-dialog" class="hafs-publish-dialog" aria-labelledby="cancel-title" aria-describedby="cancel-description">
  <div class="hafs-publish-dialog-content">
