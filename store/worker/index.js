@@ -10,6 +10,13 @@ const assetTypes={
  webp:'image/webp',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8'
 };
 const shop={async fetch(request,env,ctx){
+ // Ancienne adresse store.hafsa.workers.dev → store.maisonhafs.com (même chemin).
+ // 301 pour une simple visite, 308 pour un envoi de formulaire (garde la méthode).
+ const incoming=new URL(request.url);
+ if(incoming.hostname.endsWith('.workers.dev')){
+  incoming.protocol='https:';incoming.hostname='store.maisonhafs.com';incoming.port='';
+  return new Response(null,{status:['GET','HEAD'].includes(request.method)?301:308,headers:{Location:incoming.toString(),'cache-control':'no-store'}});
+ }
  const target=new URL(request.url).pathname;
  if(target==='/admin'||target.startsWith('/admin/'))return adminModule(request,env);
  if(target==='/api/catalogue'||target.startsWith('/media/'))return publishedCatalogueRoute(request,env,target);
