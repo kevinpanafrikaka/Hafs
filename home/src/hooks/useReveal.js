@@ -55,7 +55,9 @@ export function useReveal(deps = []) {
       if (el.getBoundingClientRect().top < limit) continue; // déjà à l'écran
       const rank = staggers.get(el.parentElement) || 0;
       staggers.set(el.parentElement, rank + 1);
-      el.style.transitionDelay = `${Math.min(rank, 4) * 0.09}s`;
+      // Les flacons arrivent l'un après l'autre avec un écart plus marqué (effet « brume »).
+      const isPerfume = el.classList.contains('perfume-card');
+      el.style.transitionDelay = isPerfume ? `${Math.min(rank, 5) * 0.14}s` : `${Math.min(rank, 4) * 0.09}s`;
       el.classList.add('rv');
       observer.observe(el);
     }
