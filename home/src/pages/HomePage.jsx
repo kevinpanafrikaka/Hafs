@@ -1,11 +1,18 @@
 import Button from '../components/Button.jsx';
 import PerfumeGrid from '../components/PerfumeGrid.jsx';
+import RotatingWord from '../components/RotatingWord.jsx';
 import { useCatalogue } from '../hooks/useCatalogue.js';
+import { useReveal } from '../hooks/useReveal.js';
 import { STORE_URL } from '../lib/links.js';
+
+// Mots qui défilent dans le titre (à choisir avec Hafsa).
+const HERO_WORDS = ['caractère', 'histoire', 'secret'];
 
 // Page d'accueil : grande image, présentation de la marque, aperçu de la collection.
 export default function HomePage() {
   const { state, products } = useCatalogue();
+  // On relance la détection quand les flacons du catalogue sont arrivés.
+  useReveal([products.length]);
 
   return (
     <>
@@ -17,13 +24,18 @@ export default function HomePage() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-content">
             <div>
-              <h1 id="hero-title" tabIndex={-1}>
-                Chaque parfum a son caractère.<br /><em>Trouvez le vôtre.</em>
+              <h1 id="hero-title" tabIndex={-1} className="hero-enter">
+                {/* Phrase lue par les lecteurs d'écran ; à l'écran, le mot change. */}
+                <span className="sr-only">Chaque parfum a son caractère.</span>
+                <span aria-hidden="true">Chaque parfum a son </span>
+                <RotatingWord words={HERO_WORDS} />
+                <span aria-hidden="true">.</span>
+                <br /><em>Trouvez le vôtre.</em>
               </h1>
-              <p className="hero-lead">
+              <p className="hero-lead hero-enter">
                 Sur la peau, chaque parfum HAFS prend vie et se mêle, au fil des heures, à votre propre histoire.
               </p>
-              <div className="hero-actions">
+              <div className="hero-actions hero-enter">
                 {/* Un seul bouton principal, puis un lien secondaire plus discret. */}
                 <Button href={STORE_URL} className="hero-primary" showArrow={false}>Découvrir la collection</Button>
                 <a className="hero-secondary" href="/a-propos/">Notre histoire</a>

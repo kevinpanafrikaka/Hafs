@@ -2545,3 +2545,70 @@ main {
       linear-gradient(90deg, #0c0806d9, #0c0806a6 70%, #0c080666);
   }
 }
+
+/* ------------------------------------------------------------------
+   Animations de l'accueil (approuvées par Kevin le 24/12/2026)
+   ------------------------------------------------------------------ */
+
+/* Texte lu par les lecteurs d'écran, invisible à l'écran. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Mot qui change : ivoire, en italique, sur un petit fond vert émeraude. */
+.hero-word {
+  display: inline-block;
+  padding: 0 0.22em 0.04em;
+  border-radius: 0.14em;
+  color: #fffff0;
+  background: #1e3c33;
+  font-style: italic;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.hero-word.out {
+  opacity: 0;
+  transform: translateY(-0.35em);
+}
+.hero-word.in {
+  opacity: 0;
+  transform: translateY(0.35em);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrée du haut de page : titre, phrase, puis boutons. */
+  .hero-enter {
+    animation: hero-enter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .hero-lead.hero-enter {
+    animation-delay: 0.12s;
+  }
+  .hero-actions.hero-enter {
+    animation-delay: 0.24s;
+  }
+
+  /* Apparition au défilement (classes ajoutées par useReveal.js). */
+  .rv {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .rv.on {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
