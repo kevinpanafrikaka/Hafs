@@ -67,7 +67,7 @@ function action(el,fn){
   }
  });
 }
-const dashViews=['overview','products','orders','settings','history'];
+const dashViews=['overview','products','orders','partners','settings','history'];
 function showView(view,focus=true){
  if(!dashViews.includes(view)||$('dashboard').classList.contains('is-loading'))return;
  for(const id of dashViews)$('view-'+id).hidden=id!==view;
@@ -78,6 +78,7 @@ function showView(view,focus=true){
  note('');
  if(view==='orders'&&$('order-detail').hidden)loadOrders();
  if(view==='overview')loadOverview();
+ if(view==='partners')loadPartners();
  if(focus){
   const heading=[...$('view-'+view).querySelectorAll('h1')].find(h=>!h.closest('[hidden]'));
   heading.focus({preventScroll:true});window.scrollTo(0,0);
@@ -822,3 +823,75 @@ function renderCatalogue(){
  $('cat-items').hidden=!todo.length;
  $('cat-more').hidden=todo.length<=2;$('cat-more').textContent=todo.length>2?'+ '+plural(todo.length-2,'autre produit à traiter','autres produits à traiter'):'';
 }
+
+// --- Partenaires : même grille de cartes que les produits, une fenêtre pour ajouter ou modifier.
+const partnerForm=$('partner-form'),partnerDialog=$('partner-dialog');
+let partner=null,partnerLogo='',partnerBusy=false;
+// Logo envoyé depuis l'admin (/media/…) ou livré avec le site (/assets/partenaire-…).
+const partnerImage=path=>productImage(path)??(/^\/assets\/partenaire-[a-z0-9-]+\.(?:png|webp)$/.test(path)?path:null);
+function partnerCard(x){
+ const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text)node.textContent=text;return node;};
+ const card=el('li','admin-product-card'),visual=el('div','admin-card-photo'),body=el('div','admin-card-body');
+ const src=partnerImage(x.logo);
+ if(src){const img=el('img');img.src=src;img.alt='';img.loading='lazy';visual.append(img);}
+ const label=x.visible?'Affiché sur le site':'Masqué';
+ const dot=el('span','admin-card-dot');dot.dataset.state=x.visible?'live':'draft';dot.title=label;dot.setAttribute('role','img');dot.setAttribute('aria-label',label);visual.append(dot);
+ const title=el('h2','admin-card-title',x.name);title.title=x.name;
+ body.append(title,el('p','admin-card-stock',x.url?new URL(x.url).hostname.replace(/^www\./,''):'Sans site internet'));
+ const open=el('button','admin-card-open');open.type='button';open.setAttribute('aria-label','Modifier le partenaire : '+x.name);
+ open.addEventListener('click',()=>openPartner(x));
+ card.append(visual,body,open);return card;
+}
+async function loadPartners(){
+ const status=$('partners-status');
+ if(!$('partners-items').children.length)status.textContent='Chargement des partenaires…';
+ try{
+  const list=await api('partners');
+  $('partners-items').replaceChildren(...list.map(partnerCard));
+  status.textContent=!list.length?'Aucun partenaire pour l’instant.':list.some(x=>x.visible)?'':'Aucun partenaire affiché : la section n’apparaît pas sur le site.';
+ }catch(e){status.textContent=e.message||'Impossible de charger les partenaires.';}
+}
+function partnerError(message=''){const node=$('partner-error');node.textContent=message;node.hidden=!message;}
+function showPartnerLogo(path){
+ partnerLogo=path;const src=partnerImage(path),img=$('partner-logo-img');
+ img.hidden=!src;if(src)img.src=src;else img.removeAttribute('src');
+ $('partner-logo-label').textContent=src?'Changer le logo':'Choisir le logo';
+}
+function setPartnerBusy(busy){partnerBusy=busy;$('partner-save').disabled=$('partner-logo-pick').disabled=busy;}
+function openPartner(x){
+ partner=x??null;partnerForm.reset();partnerError();setPartnerBusy(false);
+ $('partner-title').textContent=x?'Modifier le partenaire':'Ajouter un partenaire';
+ if(x){for(const k of ['name','note','url'])partnerForm.elements[k].value=x[k];partnerForm.elements.visible.checked=x.visible;}
+ showPartnerLogo(x?.logo??'');partnerDialog.showModal();
+}
+$('partner-new').addEventListener('click',()=>openPartner());
+$('partner-cancel').addEventListener('click',()=>partnerDialog.close());
+// Pas de fermeture (touche Échap) pendant un envoi : on ne saurait pas s'il a réussi.
+partnerDialog.addEventListener('cancel',e=>{if(partnerBusy)e.preventDefault();});
+$('partner-logo-pick').addEventListener('click',()=>$('partner-upload').click());
+$('partner-upload').addEventListener('change',async e=>{
+ const file=e.currentTarget.files[0];e.currentTarget.value='';
+ if(!file)return;
+ if(!['image/png','image/webp','image/jpeg'].includes(file.type)){partnerError('Choisissez une image PNG, WebP ou JPG.');return;}
+ partnerError();setPartnerBusy(true);$('partner-logo-label').textContent='Envoi du logo…';
+ try{
+  const r=await fetch('/admin/api/photo',{method:'POST',headers:{'content-type':file.type},body:file});
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.error);
+  showPartnerLogo(j.path);
+ }catch(e){showPartnerLogo(partnerLogo);partnerError(e.message||'Le logo n’a pas pu être envoyé.');}finally{setPartnerBusy(false);}
+});
+partnerForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(partnerBusy)return;
+ const f=partnerForm.elements;
+ if(!partnerLogo){partnerError('Ajoutez le logo du partenaire.');return;}
+ if(!f.name.value.trim()){partnerError('Indiquez le nom du partenaire.');f.name.focus();return;}
+ partnerError();setPartnerBusy(true);
+ try{
+  const saved=await api('partners',{...(partner?{id:partner.id,rev:partner.rev}:{}),name:f.name.value,note:f.note.value,url:f.url.value,visible:f.visible.checked,logo:partnerLogo});
+  partnerDialog.close();
+  successToast(saved.visible?'Partenaire affiché sur le site.':'Partenaire enregistré, masqué sur le site.',$('partner-new'));
+  await loadPartners();
+ }catch(e){partnerError(e.message||'Une erreur est survenue.');}finally{setPartnerBusy(false);}
+});

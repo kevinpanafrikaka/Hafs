@@ -1,5 +1,6 @@
 import {availableStates,readCategories,addCategory,readOrders,readOrder,updateOrder} from './admin-shop.js';
 import {cleanSite,readSite} from './admin-site-content.js';
+import {readPartners,savePartner} from './partners.js';
 import {mediaPath,videoPath,storePhoto,servePhoto} from './admin-media.js';
 import {now} from './auth.js';
 import {profileRow} from './customer.js';
@@ -93,6 +94,7 @@ export async function adminModule(req,env){
   }
   const output=r=>r.error?err(r.error,r.status):json(r.data,r.status??200);
   if(p==='/api/categories')return req.method==='GET'?json(await readCategories(db)):output(await addCategory(db,await body(req)));
+  if(p==='/api/partners')return req.method==='GET'?json(await readPartners(db)):output(await savePartner(db,env.MEDIA,await body(req),actor.username));
   if(p==='/api/orders'&&req.method==='GET')return output(await readOrders(db,url));
   if(p.startsWith('/api/orders/')){
    const ref=p.slice('/api/orders/'.length);

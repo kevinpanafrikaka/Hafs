@@ -1,7 +1,9 @@
 import Button from '../components/Button.jsx';
 import HeroTitle from '../components/HeroTitle.jsx';
+import PartnersSection from '../components/PartnersSection.jsx';
 import PerfumeCarousel from '../components/PerfumeCarousel.jsx';
 import { useCatalogue } from '../hooks/useCatalogue.js';
+import { usePartners } from '../hooks/usePartners.js';
 import { useReveal } from '../hooks/useReveal.js';
 import { STORE_URL } from '../lib/links.js';
 
@@ -15,8 +17,9 @@ const HERO_PAIRS = [
 // Page d'accueil : grande image, présentation de la marque, aperçu de la collection.
 export default function HomePage() {
   const { state, products } = useCatalogue();
-  // On relance la détection quand les flacons du catalogue sont arrivés.
-  useReveal([products.length]);
+  const partners = usePartners();
+  // On relance la détection quand les flacons du catalogue et les partenaires sont arrivés.
+  useReveal([products.length, partners.length]);
 
   return (
     <>
@@ -72,6 +75,8 @@ export default function HomePage() {
           </Button>
         </div>
       </section>
+
+      {partners.length > 0 && <PartnersSection partners={partners} />}
     </>
   );
 }
