@@ -21,5 +21,13 @@
   // Lien interne vers le Worker "store" qui fournit le catalogue et ses images.
   "services": [
     { "binding": "STORE", "service": "store" }
+  ],
+
+  // Adresses du domaine maisonhafs.com (acheté le 24/12/2026 chez Cloudflare).
+  // Au déploiement, Cloudflare crée lui-même les enregistrements DNS et le certificat.
+  // www.maisonhafs.com est renvoyé vers maisonhafs.com par worker.js.
+  "routes": [
+    { "pattern": "maisonhafs.com", "custom_domain": true },
+    { "pattern": "www.maisonhafs.com", "custom_domain": true }
   ]
 }
