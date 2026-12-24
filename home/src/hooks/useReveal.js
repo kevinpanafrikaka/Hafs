@@ -1,0 +1,59 @@
+import { useEffect } from 'react';
+
+// Apparition au défilement : les blocs de la page arrivent en fondu, avec un
+// léger glissement vers le haut, au moment où ils entrent dans l'écran.
+//
+// Principe :
+// 1. on repère les éléments à animer et on leur ajoute la classe « rv » (cachés) ;
+// 2. IntersectionObserver, un outil du navigateur, nous prévient quand un
+//    élément devient visible : on lui ajoute alors la classe « on » ;
+// 3. le CSS (site.css, « Apparition au défilement ») fait la transition.
+//
+// Sécurités :
+// - rien n'est caché si le visiteur a demandé moins d'animations (réglage du
+//   téléphone ou de l'ordinateur) ;
+// - rien n'est caché si le JavaScript ne tourne pas, puisque c'est lui qui
+//   ajoute la classe « rv » ;
+// - ce qui est déjà visible au chargement n'est pas caché (pas de clignotement).
+const TARGETS = [
+  'main section:not(.hero) h2',
+  'main section:not(.hero) h3',
+  'main section:not(.hero) p',
+  'main section:not(.hero) li',
+  'main section:not(.hero) a.button',
+  'main section:not(.hero) .universe-link',
+  'footer.site-footer > *',
+].join(',');
+
+export function useReveal(deps = []) {
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('on');
+          observer.unobserve(entry.target); // une seule fois : on n'anime pas en remontant
+        }
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
+    );
+
+    const limit = window.innerHeight * 0.9;
+    const staggers = new Map(); // décalage « en cascade » pour les éléments d'un même groupe
+    for (const el of document.querySelectorAll(TARGETS)) {
+      if (el.classList.contains('rv')) continue;
+      if (el.parentElement?.closest('.rv')) continue; // le parent s'anime déjà
+      if (el.getBoundingClientRect().top < limit) continue; // déjà à l'écran
+      const rank = staggers.get(el.parentElement) || 0;
+      staggers.set(el.parentElement, rank + 1);
+      el.style.transitionDelay = `${Math.min(rank, 4) * 0.09}s`;
+      el.classList.add('rv');
+      observer.observe(el);
+    }
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
