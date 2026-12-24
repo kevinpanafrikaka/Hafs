@@ -2581,6 +2581,22 @@ main {
     opacity: 1;
     transform: none;
   }
+
+  /* Flacons de l'accueil : « brume qui se dissipe » (choix de Kevin, 24/12/2026).
+     Chaque flacon sort d'un flou clair et désaturé, comme un parfum vaporisé
+     dont la brume retombe. */
+  #collection .perfume-card.rv {
+    filter: blur(16px) saturate(0.4) brightness(1.25);
+    transform: translateY(18px) scale(0.96);
+    transition:
+      opacity 1.2s ease,
+      filter 1.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  #collection .perfume-card.rv.on {
+    filter: none;
+    transform: none;
+  }
 }
 @keyframes hero-word-draw {
   from {
