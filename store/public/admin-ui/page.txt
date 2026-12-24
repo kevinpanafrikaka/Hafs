@@ -9,6 +9,7 @@
    <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><svg aria-hidden="true" viewBox="0 0 24 24"><rect class="tile-one" x="3" y="3" width="7" height="7" rx="1.25"/><rect class="tile-two" x="14" y="3" width="7" height="7" rx="1.25"/><rect class="tile-three" x="3" y="14" width="7" height="7" rx="1.25"/><rect class="tile-four" x="14" y="14" width="7" height="7" rx="1.25"/></svg><span class="nav-label">Vue d’ensemble</span><span class="nav-short">Accueil</span></button>
    <button type="button" data-view="products" aria-controls="view-products"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5.5" y="9" width="13" height="12" rx="2.75"/><path d="M9 9V6h6v3M9 13h6M9 16h4"/><path class="sprayer" d="M10 6V3h5"/></svg><span class="nav-label">Produits</span></button>
    <button type="button" data-view="orders" aria-controls="view-orders"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h4"/></svg><span class="nav-label">Commandes</span><b class="sb-count" id="nav-order-count" hidden></b></button>
+   <button type="button" data-view="partners" aria-controls="view-partners"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span class="nav-label">Partenaires</span></button>
    <button type="button" data-view="settings" aria-controls="view-settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><rect class="slider-one" x="7" y="3" width="3" height="4" rx="1" fill="var(--icon-bg)"/><rect class="slider-two" x="14" y="10" width="3" height="4" rx="1" fill="var(--icon-bg)"/><rect class="slider-three" x="9" y="17" width="3" height="4" rx="1" fill="var(--icon-bg)"/></svg><span class="nav-label">Réglages</span></button>
 
   </nav>
@@ -162,6 +163,11 @@
      </div>
     </section>
    </section>
+   <section id="view-partners" class="dash-view" aria-labelledby="title-partners" hidden>
+    <header class="dash-header pa-head"><div><h1 id="title-partners" tabindex="-1">Partenaires</h1><p>Affichés en bas de la page d’accueil de la vitrine.</p></div><button type="button" id="partner-new" class="gold">+ Ajouter un partenaire</button></header>
+    <p id="partners-status" class="dash-muted" role="status"></p>
+    <ul id="partners-items" class="admin-product-grid pa-cards" aria-label="Partenaires"></ul>
+   </section>
    <section id="view-settings" class="dash-view" aria-labelledby="site-heading" hidden>
     <header class="dash-header"><div><h1 id="site-heading" tabindex="-1">Réglages</h1><p>Coordonnées et réseaux sociaux affichés dans le pied de page de la vitrine et de la boutique.</p></div></header>
     <form id="site" novalidate>
@@ -232,6 +238,19 @@
   <p id="cancel-error" role="alert" hidden></p>
   <div class="hafs-publish-actions"><button id="cancel-keep" type="button" class="secondary" autofocus>Non, la garder</button><button id="cancel-confirm" type="button" class="danger">Oui, annuler</button></div>
  </div>
+</dialog>
+<dialog id="partner-dialog" class="hafs-publish-dialog pa-dialog" aria-labelledby="partner-title">
+ <form id="partner-form" class="hafs-publish-dialog-content" novalidate>
+  <h2 id="partner-title">Ajouter un partenaire</h2>
+  <button type="button" id="partner-logo-pick" class="pa-drop" aria-describedby="partner-logo-help"><span class="pa-logo"><img id="partner-logo-img" alt="" hidden></span><span><b id="partner-logo-label">Choisir le logo</b><small id="partner-logo-help">PNG ou WebP à fond transparent, 4 Mo maximum.</small></span></button>
+  <input id="partner-upload" type="file" accept="image/png,image/webp,image/jpeg" hidden>
+  <label class="st-f"><span>Nom</span><input name="name" maxlength="60" autocomplete="off" placeholder="Ex. : ToutPrêt"></label>
+  <label class="st-f"><span>Phrase courte (facultatif)</span><textarea name="note" maxlength="140" rows="2" placeholder="Ce que ce partenaire apporte à HAFS"></textarea></label>
+  <label class="st-f"><span>Site internet (facultatif)</span><input name="url" type="text" inputmode="url" autocomplete="off" maxlength="300" placeholder="https://exemple.com"></label>
+  <label class="pa-switch"><input name="visible" type="checkbox" role="switch" checked><i aria-hidden="true"></i><span>Afficher sur le site<small>Désactivez pour le masquer. Sa fiche reste dans l’admin.</small></span></label>
+  <p id="partner-error" class="pa-error" role="alert" hidden></p>
+  <div class="hafs-publish-actions"><button id="partner-cancel" type="button" class="secondary">Annuler</button><button id="partner-save" type="submit" class="gold">Enregistrer</button></div>
+ </form>
 </dialog>
 <dialog id="site-publish-dialog" class="hafs-publish-dialog" aria-labelledby="site-publish-title" aria-describedby="site-publish-description">
  <div class="hafs-publish-dialog-content">

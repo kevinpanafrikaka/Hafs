@@ -28,6 +28,20 @@ export default {async fetch(request,env) {
    return Response.json({error:'Réglages momentanément indisponibles.'},{status:503,headers:noCache});
   }
  }
+ // Partenaires gérés dans l'admin de la boutique. En cas de souci, la vitrine n'affiche pas la section.
+ if (path === '/api/partners') {
+  if (!methods.includes(request.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD',...noCache}});
+  try {
+   const response = await env.STORE.fetch(new Request(store+path,{method:'GET'}));
+   if (!response.ok) throw new Error('Partenaires indisponibles');
+   const {partners} = await response.json();
+   if (!Array.isArray(partners)) throw new Error('Format partenaires');
+   const body = JSON.stringify({partners});
+   return new Response(request.method === 'HEAD' ? null : body,{headers:{'Content-Type':'application/json',...noCache}});
+  } catch {
+   return Response.json({error:'Partenaires momentanément indisponibles.'},{status:503,headers:noCache});
+  }
+ }
  if (path === '/api/catalogue' || mediaPath.test(path)) {
   if (!methods.includes(request.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD',...noCache}});
   try {

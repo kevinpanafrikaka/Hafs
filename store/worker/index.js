@@ -2,6 +2,7 @@ import {adminModule} from './admin.js';
 import {customerApi} from './customer.js';
 import {createOrderRequest} from './orders.js';
 import {publishedCatalogueRoute} from './published-catalogue.js';
+import {publicPartnersRoute} from './partners.js';
 import {publicSiteSettingsRoute} from './public-site-settings.js';
 // The upload metadata is not always sufficient for correct browser MIME handling.
 const assetTypes={
@@ -13,6 +14,7 @@ const shop={async fetch(request,env,ctx){
  if(target==='/admin'||target.startsWith('/admin/'))return adminModule(request,env);
  if(target==='/api/catalogue'||target.startsWith('/media/'))return publishedCatalogueRoute(request,env,target);
  if(target==='/api/site-settings')return publicSiteSettingsRoute(request,env);
+ if(target==='/api/partners')return publicPartnersRoute(request,env);
  // Comme en production : la vérification d'envoi d'e-mail de la recette n'est pas exposée,
  // et l'inscription répond clairement tant que la clé Brevo n'est pas réglée.
  if(target==='/api/customer/mail-check')return new Response(null,{status:404});
