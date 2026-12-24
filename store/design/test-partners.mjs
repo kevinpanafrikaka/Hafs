@@ -55,44 +55,71 @@ await cards.first().waitFor();
 assert.equal(await cards.first().locator('.admin-card-stock').textContent(),'toutpretgn.com');
 await page.waitForFunction(()=>document.querySelector('#partners-items img').naturalWidth>0);
 await shot('admin-ordinateur');
-// Ajout : erreurs claires, puis envoi du logo et enregistrement.
+// Ajout : bouton bloqué tant qu'il manque le logo ou le nom, aperçu en direct, puis enregistrement.
+const status=text=>page.waitForFunction(t=>document.getElementById('partner-status').textContent===t,text);
+const dialogs=[];let accept=true;page.on('dialog',d=>{dialogs.push(d.message());return accept?d.accept():d.dismiss();});
 await page.click('#partner-new');
-await page.click('#partner-save');
-assert.match(await page.textContent('#partner-error'),/logo/);
+assert.equal(await page.isHidden('#partners-panel'),true);
+await status('Ajoutez le logo et le nom pour enregistrer.');
+await shot('admin-nouveau');
 await page.setInputFiles('#partner-upload',{name:'logo.png',mimeType:'image/png',buffer:png});
-await page.waitForFunction(()=>document.getElementById('partner-logo-label').textContent==='Changer le logo');
-await page.click('#partner-save');
-assert.match(await page.textContent('#partner-error'),/nom/);
+await status('Ajoutez le nom pour enregistrer.');
+assert.equal(await page.isDisabled('#partner-save'),true);
 await page.fill('#partner-form [name=name]','Maison <b>Test</b>');
+assert.equal(await page.textContent('#partner-preview-name'),'Maison <b>Test</b>');
 await page.fill('#partner-form [name=url]','http://exemple.com');
 await page.click('#partner-save');
 await page.waitForFunction(()=>/https/.test(document.getElementById('partner-error').textContent));
 await page.fill('#partner-form [name=url]','exemple.com');
 await page.click('#partner-save');
-await page.waitForFunction(()=>document.querySelectorAll('#partners-items li').length===2);
-let added=(await listed())[1];
+await status('Aucune modification.');
+assert.equal(await page.inputValue('#partner-form [name=url]'),'https://exemple.com/');
+assert.equal(await page.textContent('#partner-title'),'Maison <b>Test</b>');
+const added=(await listed())[1];
 assert.equal(added.name,'Maison <b>Test</b>');assert.equal(added.url,'https://exemple.com/');
 assert.match(added.logo,/^\/media\//);
 assert.equal((await publishedCatalogueRoute(new Request('http://hafs.test'+added.logo),env,added.logo)).status,200);
-// Modifier puis masquer : disparaît du site, reste dans l'admin, et son logo n'est plus public.
-await page.click('#partners-items li:nth-child(2) .admin-card-open');
-assert.equal(await page.inputValue('#partner-form [name=name]'),'Maison <b>Test</b>');
+// Masquer : disparaît du site, reste dans l'admin, et son logo n'est plus public. Deux enregistrements de suite sans recharger.
 await page.click('#partner-form .pa-switch');
+await status('Modifications non enregistrées.');
 await page.click('#partner-save');
-await page.waitForFunction(()=>document.querySelectorAll('#partners-items [data-state=draft]').length===1);
+await status('Aucune modification.');
+assert.equal(await page.textContent('#partner-state span'),'Masqué');
 assert.equal((await listed()).length,1);
 assert.equal((await publishedCatalogueRoute(new Request('http://hafs.test'+added.logo),env,added.logo)).status,404);
+// Retour : sans question si tout est enregistré, avec confirmation sinon.
+await page.click('#partner-close');
+assert.deepEqual(dialogs,[]);
+await page.waitForFunction(()=>document.querySelectorAll('#partners-items [data-state=draft]').length===1);
 await page.click('#partners-items li:nth-child(1) .admin-card-open');
-await shot('admin-fenetre');
-await page.keyboard.press('Escape');
-await page.setViewportSize({width:360,height:740});
-await page.waitForTimeout(300);
-await shot('admin-mobile');
-assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
-assert.deepEqual(await page.$$eval('.dash-nav button',l=>l.filter(b=>b.scrollWidth>b.clientWidth).map(b=>b.textContent)),[]);
-await page.click('#partners-items li:nth-child(1) .admin-card-open');
-await page.waitForTimeout(300);
-await shot('admin-fenetre-mobile');
+await page.mouse.move(5,890);
+await shot('admin-fiche');
+await page.fill('#partner-form [name=note]','Autre phrase');
+accept=false;await page.click('#partner-close');
+assert.equal(dialogs.length,1);assert.equal(await page.isVisible('#partner-panel'),true);
+// Fiche modifiée ailleurs entre-temps : refus clair, la saisie est conservée.
+sql.exec("UPDATE partners SET rev=rev+1 WHERE id='toutpret'");
+await page.click('#partner-save');
+await page.waitForFunction(()=>/a changé/.test(document.getElementById('partner-error').textContent));
+assert.equal(await page.inputValue('#partner-form [name=note]'),'Autre phrase');
+accept=true;await page.click('#partner-close');
+await page.waitForFunction(()=>document.getElementById('partner-panel').hidden);
+for(const width of [360,768]){
+ await page.setViewportSize({width,height:width===360?740:1000});
+ await page.click('#partners-items li:nth-child(1) .admin-card-open');
+ await page.waitForTimeout(200);
+ await shot('admin-fiche-'+width);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+ if(width===360){
+  assert.deepEqual(await page.$$eval('.dash-nav button',l=>l.filter(b=>b.scrollWidth>b.clientWidth).map(b=>b.textContent)),[]);
+  // La barre fixe ne doit pas cacher l'interrupteur, dernier champ de la fiche.
+  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(200);
+  await shot('admin-fiche-360-bas');
+  assert.ok(await page.evaluate(()=>document.querySelector('#partner-form .pa-switch').getBoundingClientRect().bottom<=document.querySelector('#partner-form .admin-editor-save').getBoundingClientRect().top));
+ }
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.click('#partner-close');
+}
 assert.deepEqual(errors,[]);
 await browser.close();
-console.log('OK: migration, règles serveur, logo public, ajout, modification, masquage, mobile.');
+console.log('OK: migration, règles serveur, logo public, ajout, aperçu, masquage, départ sans enregistrer, conflit, mobile.');
