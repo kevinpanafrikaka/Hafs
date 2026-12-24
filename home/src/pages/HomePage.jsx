@@ -1,6 +1,6 @@
 import Button from '../components/Button.jsx';
 import HeroTitle from '../components/HeroTitle.jsx';
-import PerfumeGrid from '../components/PerfumeGrid.jsx';
+import PerfumeCarousel from '../components/PerfumeCarousel.jsx';
 import { useCatalogue } from '../hooks/useCatalogue.js';
 import { useReveal } from '../hooks/useReveal.js';
 import { STORE_URL } from '../lib/links.js';
@@ -62,7 +62,7 @@ export default function HomePage() {
           <p>
             Chaque création a ses notes et son histoire : choisissez celle qui vous ressemble.
           </p>
-          {products.length > 0 && <PerfumeGrid products={products} linkTo={STORE_URL} />}
+          {products.length > 0 && <PerfumeCarousel products={products} linkTo={STORE_URL} />}
           {state === 'ready' && !products.length && <p className="collection-status">Catalogue en préparation.</p>}
           {state === 'unavailable' && (
             <p className="collection-status">Le catalogue est momentanément indisponible.</p>

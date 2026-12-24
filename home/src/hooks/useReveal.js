@@ -34,8 +34,15 @@ export function useReveal(deps = []) {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          entry.target.classList.add('on');
-          observer.unobserve(entry.target); // une seule fois : on n'anime pas en remontant
+          // Les flacons de l'accueil se révèlent ensemble : ceux qui attendent derrière
+          // sont ainsi déjà nets quand la ronde les amène devant.
+          const group = entry.target.classList.contains('perfume-card')
+            ? entry.target.parentElement.children
+            : [entry.target];
+          for (const el of group) {
+            el.classList.add('on');
+            observer.unobserve(el); // une seule fois : on n'anime pas en remontant
+          }
         }
       },
       { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },

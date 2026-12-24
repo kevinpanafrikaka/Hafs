@@ -14,9 +14,10 @@ function EyeIcon() {
   );
 }
 
-export default function PerfumeGrid({ products, linkTo }) {
+// Le reste (`ref`, gestes…) est posé tel quel sur la liste.
+export default function PerfumeGrid({ products, linkTo, ...listProps }) {
   return (
-    <ul className={linkTo ? 'perfume-grid perfume-grid-linked' : 'perfume-grid'} aria-label="Parfums HAFS">
+    <ul {...listProps} className={linkTo ? 'perfume-grid perfume-grid-linked' : 'perfume-grid'} aria-label="Produits HAFS">
       {products.map((product) => (
         <li key={product.slug} className="perfume-card" id={'parfum-' + product.slug}>
           <img src={product.image} alt="" width="480" height="480" loading="lazy" decoding="async" />
