@@ -42,9 +42,9 @@
 .customer-login-art{display:none}
 @media (min-width:1024px){
  .customer-login{padding-block:clamp(1.6rem,3vw,3.25rem)}
- .customer-login-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;justify-items:stretch;min-height:clamp(29rem,65vh,37rem);overflow:hidden;border:1px solid var(--line);border-radius:.85rem}
+ .customer-login-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;justify-items:stretch;min-height:clamp(29rem,65vh,37rem);overflow:hidden;border:1px solid var(--line);border-radius:.85rem;background:#fffff0}
  .customer-login-art{display:block;align-self:stretch;background:#161616 url('/assets/connexion-hafs.webp') center 58% / cover no-repeat}
- .customer-login-inner{justify-self:center;width:min(calc(100% - 3rem),27rem);border:none;padding:2rem 0}
+ .customer-login-inner{justify-self:center;width:min(calc(100% - 3rem),27rem);border:none;padding:2rem 0;background:transparent}
 }
 .customer-signup .customer-login-inner{width:min(100%,36rem)}
 .customer-signup .signin-preview{margin-top:.65rem}
