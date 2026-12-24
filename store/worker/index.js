@@ -27,6 +27,8 @@ const shop={async fetch(request,env,ctx){
  const url=new URL(request.url),path=url.pathname;
  const productRoute=/^\/parfums\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(path)&&path.length<=100;
  const cartRoute=path==='/panier'||path==='/panier/';
+ // Google : la boutique est publique, sauf le panier, le compte et l'admin.
+ if(path==='/robots.txt')return new Response('User-agent: *\nDisallow: /admin\nDisallow: /panier\nDisallow: /connexion\nDisallow: /inscription\nDisallow: /mot-de-passe-oublie\nDisallow: /profil\nDisallow: /mes-achats\nAllow: /\n',{headers:{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=3600'}});
  if(path==='/'&&url.searchParams.get('inscription')==='1')return new Response(null,{status:302,headers:{Location:'/inscription'}});
  const loginRoute=['/connexion','/connexion/','/inscription','/inscription/','/mot-de-passe-oublie','/mot-de-passe-oublie/','/profil','/profil/','/mes-achats','/mes-achats/'].includes(path);
  const appRoute=productRoute||cartRoute||loginRoute;
@@ -37,6 +39,8 @@ const shop={async fetch(request,env,ctx){
  const response=new Response(a.body,a);
  const contentType=path==='/'||appRoute?'text/html; charset=utf-8':assetTypes[path.split('.').pop()];
  if(a.ok&&contentType)response.headers.set('content-type',contentType);
+ // Pages personnelles (panier, compte) : jamais dans Google.
+ if(loginRoute||cartRoute)response.headers.set('x-robots-tag','noindex');
  response.headers.set('content-security-policy',"default-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
  return response;
 }};

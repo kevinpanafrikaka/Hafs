@@ -39,7 +39,13 @@
   "keep_vars": true,
 
   // Ouvre les commandes (formulaire → admin, puis WhatsApp). Retirer cette ligne pour les fermer.
-  "vars": { "ORDER_REQUESTS": "enabled" }
+  "vars": { "ORDER_REQUESTS": "enabled" },
+
+  // Adresse de la boutique sur le domaine maisonhafs.com (acheté le 24/12/2026).
+  // Au déploiement, Cloudflare crée lui-même l'enregistrement DNS et le certificat.
+  "routes": [
+    { "pattern": "store.maisonhafs.com", "custom_domain": true }
+  ]
 
   // Secrets réglés dans le tableau de bord (jamais ici) : REVIEW_KEY, CUSTOMER_PASSWORD_PEPPER.
   // Pour ouvrir les inscriptions plus tard : secret BREVO_API_KEY + variable BREVO_SENDER_EMAIL.

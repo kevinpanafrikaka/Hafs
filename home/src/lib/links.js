@@ -1,6 +1,6 @@
 // Adresses utilisées à plusieurs endroits de la vitrine.
 // La boutique est un site séparé : on y renvoie toujours par son adresse complète.
-export const STORE_URL = 'https://store.hafsa.workers.dev/';
+export const STORE_URL = 'https://store.maisonhafs.com/';
 
 // Liens du menu principal : [texte affiché, adresse].
 export const MAIN_LINKS = [

@@ -2,7 +2,7 @@ import React from 'react';
 import {socialPlatforms,formatPhone} from './site-settings.js';
 import './footer.css';
 
-const vitrine = 'https://home.hafsa.workers.dev';
+const vitrine = 'https://maisonhafs.com';
 export const contactUrl = vitrine + '/contact/';
 // Mêmes liens que le pied de page de la vitrine (Accueil, Notre histoire, Boutique, Contact).
 const footerLinks = [['Accueil', vitrine + '/'], ['Notre histoire', vitrine + '/a-propos/'], ['Contact', contactUrl]];

@@ -1,4 +1,4 @@
-const store = 'https://store.hafsa.workers.dev';
+const store = 'https://store.maisonhafs.com';
 const mediaPath = /^\/media\/[a-f0-9]{64}\.(?:jpg|jpeg|png|webp|avif)$/;
 const methods = ['GET', 'HEAD'];
 // Pages de la vitrine (les mêmes que dans src/App.jsx). Toute autre adresse HTML = 404.
@@ -14,6 +14,12 @@ const textFile = (request, type, body) => new Response(request.method === 'HEAD'
 const noCache = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 export default {async fetch(request,env) {
  const {pathname:path} = new URL(request.url);
+ // www.maisonhafs.com → maisonhafs.com (une seule adresse pour Google et les clientes).
+ const requestUrl = new URL(request.url);
+ if (requestUrl.hostname === 'www.maisonhafs.com') {
+  requestUrl.hostname = 'maisonhafs.com';
+  return Response.redirect(requestUrl.toString(), 301);
+ }
  // Coordonnées réglées dans l'admin de la boutique : on les demande au Worker store.
  if (path === '/api/site-settings') {
   if (!methods.includes(request.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD',...noCache}});
