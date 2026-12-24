@@ -44,7 +44,13 @@ export function useReveal(deps = []) {
     const limit = window.innerHeight * 0.9;
     const staggers = new Map(); // décalage « en cascade » pour les éléments d'un même groupe
     for (const el of document.querySelectorAll(TARGETS)) {
-      if (el.classList.contains('rv')) continue;
+      if (el.classList.contains('rv')) {
+        // Déjà préparé lors d'un passage précédent (avant l'arrivée du catalogue).
+        // Son ancien observateur a été arrêté : s'il est encore caché, on le
+        // surveille à nouveau, sinon il resterait invisible pour toujours.
+        if (!el.classList.contains('on')) observer.observe(el);
+        continue;
+      }
       if (el.parentElement?.closest('.rv')) continue; // le parent s'anime déjà
       if (el.getBoundingClientRect().top < limit) continue; // déjà à l'écran
       const rank = staggers.get(el.parentElement) || 0;
