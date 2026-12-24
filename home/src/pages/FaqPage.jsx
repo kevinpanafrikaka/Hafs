@@ -1,7 +1,9 @@
 import PageIntro from '../components/PageIntro.jsx';
+import { useReveal } from '../hooks/useReveal.js';
 
 // Page Questions fréquentes (/faq/). Elle n'est pas encore dans le menu.
 export default function FaqPage() {
+  useReveal([]); // apparition au défilement, comme sur l'accueil
   return (
     <>
       <PageIntro label="Informations" title={<>Questions <em>fréquentes.</em></>} />

@@ -1,9 +1,11 @@
 import { ContactIcon, ChannelArrowIcon } from '../components/Icons.jsx';
 import { STORE_URL } from '../lib/links.js';
 import { formatPhone } from '../lib/siteSettings.js';
+import { useReveal } from '../hooks/useReveal.js';
 
 // Page Contact : trois cartes cliquables, « Appeler », « WhatsApp » et « Écrire ».
 export default function ContactPage({ settings }) {
+  useReveal([settings]); // apparition au défilement, comme sur l'accueil
   return (
     <>
       <section className="contact-hero" aria-labelledby="contact-hero-title">

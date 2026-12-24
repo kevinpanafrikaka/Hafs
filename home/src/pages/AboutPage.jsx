@@ -1,4 +1,5 @@
 import { STORE_URL } from '../lib/links.js';
+import { useReveal } from '../hooks/useReveal.js';
 
 // Section « De la découverte à la création » : une frise chronologique.
 // Chaque étape a un numéro (01, 02…) ; pour en ajouter une, ajouter un <li>.
@@ -28,6 +29,7 @@ function StorySection() {
 
 // Page À propos : histoire de Hafsa et vision de la marque.
 export default function AboutPage() {
+  useReveal([]); // apparition au défilement, comme sur l'accueil
   return (
     <div className="about-page">
       <section className="about-hero" aria-labelledby="about-title">
