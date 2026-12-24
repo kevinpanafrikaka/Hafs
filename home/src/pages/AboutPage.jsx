@@ -1,4 +1,10 @@
+import HeroWord from '../components/HeroWord.jsx';
 import { STORE_URL } from '../lib/links.js';
+import { useReveal } from '../hooks/useReveal.js';
+
+// Mots du titre : tous féminins pluriels, pour s'accorder avec « différentes »
+// (à valider avec Hafsa).
+const HERO_WORDS = ['histoires', 'émotions', 'rencontres'];
 
 // Section « De la découverte à la création » : une frise chronologique.
 // Chaque étape a un numéro (01, 02…) ; pour en ajouter une, ajouter un <li>.
@@ -28,6 +34,7 @@ function StorySection() {
 
 // Page À propos : histoire de Hafsa et vision de la marque.
 export default function AboutPage() {
+  useReveal([]); // apparition au défilement, comme sur l'accueil
   return (
     <div className="about-page">
       <section className="about-hero" aria-labelledby="about-title">
@@ -36,8 +43,17 @@ export default function AboutPage() {
           <img src="/assets/hafs-notre-histoire.webp" alt="" width="1672" height="941" fetchPriority="high" />
         </picture>
         <div className="section-wrap about-hero-content">
-          <h1 id="about-title">Une même création, <em>des histoires différentes.</em></h1>
-          <p className="about-lead">
+          <h1 id="about-title" className="hero-enter">
+            {/* Phrase fixe pour les lecteurs d'écran ; la version animée leur est cachée. */}
+            <span className="sr-only">Une même création, des {HERO_WORDS[0]} différentes.</span>
+            <span aria-hidden="true">
+              Une même création,
+              <br />
+              des <HeroWord words={HERO_WORDS} />
+              <em>différentes.</em>
+            </span>
+          </h1>
+          <p className="about-lead hero-enter hero-enter-late">
             <span>Un parfum peut rappeler un visage,</span>{' '}
             <span>faire revenir un instant oublié</span>{' '}
             <span>ou devenir un souvenir à lui seul.</span>

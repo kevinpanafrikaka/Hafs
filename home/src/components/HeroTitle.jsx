@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useRotation } from '../hooks/useRotation.js';
 
 // Titre de l'accueil : deux morceaux changent ensemble.
 // 1. le mot sur fond vert (caractère, histoire, secret) ;
@@ -6,30 +6,9 @@ import { useEffect, useState } from 'react';
 // Un seul minuteur pilote les deux : ils ne peuvent donc pas se décaler, et la
 // phrase s'accorde toujours avec le mot (son histoire → écrivez LA vôtre).
 const INTERVAL = 4200; // assez long pour lire le mot puis la phrase
-const EXIT = 350; // durée de la sortie, identique à la transition CSS
 
 export default function HeroTitle({ pairs }) {
-  const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState(''); // '' (en place), 'out' (sort) ou 'in' (va entrer)
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let timer;
-    const loop = setInterval(() => {
-      setPhase('out');
-      timer = setTimeout(() => {
-        setIndex((i) => (i + 1) % pairs.length);
-        setPhase('in');
-        // Laisse le navigateur placer le texte en bas avant de le faire remonter.
-        requestAnimationFrame(() => requestAnimationFrame(() => setPhase('')));
-      }, EXIT);
-    }, INTERVAL);
-    return () => {
-      clearInterval(loop);
-      clearTimeout(timer);
-    };
-  }, [pairs.length]);
-
+  const { index, phase } = useRotation(pairs.length, INTERVAL);
   const [word, phrase] = pairs[index];
   let rank = 0; // numéro de la lettre : plus il est grand, plus elle arrive tard
 

@@ -1,9 +1,15 @@
+import HeroWord from '../components/HeroWord.jsx';
 import { ContactIcon, ChannelArrowIcon } from '../components/Icons.jsx';
 import { STORE_URL } from '../lib/links.js';
 import { formatPhone } from '../lib/siteSettings.js';
+import { useReveal } from '../hooks/useReveal.js';
+
+// Mots du titre « Parlons … » (à valider avec Hafsa).
+const HERO_WORDS = ['parfum', 'cadeau', 'envies'];
 
 // Page Contact : trois cartes cliquables, « Appeler », « WhatsApp » et « Écrire ».
 export default function ContactPage({ settings }) {
+  useReveal([settings]); // apparition au défilement, comme sur l'accueil
   return (
     <>
       <section className="contact-hero" aria-labelledby="contact-hero-title">
@@ -12,8 +18,12 @@ export default function ContactPage({ settings }) {
           <img src="/assets/hafs-contact.webp" alt="" width="1672" height="941" fetchPriority="high" />
         </picture>
         <div className="section-wrap contact-hero-content">
-          <h1 id="contact-hero-title">Parlons <em>parfum.</em></h1>
-          <p>Une question sur nos créations ou besoin d’aide pour choisir ? Écrivez-nous ou appelez-nous.</p>
+          <h1 id="contact-hero-title" className="hero-enter">
+            {/* Phrase fixe pour les lecteurs d'écran ; la version animée leur est cachée. */}
+            <span className="sr-only">Parlons {HERO_WORDS[0]}.</span>
+            <span aria-hidden="true">Parlons <HeroWord words={HERO_WORDS} />.</span>
+          </h1>
+          <p className="hero-enter hero-enter-late">Une question sur nos créations ou besoin d’aide pour choisir ? Écrivez-nous ou appelez-nous.</p>
         </div>
       </section>
 
